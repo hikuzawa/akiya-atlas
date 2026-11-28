@@ -36,6 +36,15 @@
     }
     return false;
   };
+  if (!window.__aaAnalyticsOptout && typeof window.gtag === "function") {
+    try {
+      window.gtag("event", "affiliate_redirect", {
+        offer_id: {{ offer.id|tojson }},
+        placement_id: {{ placement.id|tojson }},
+        transport_type: "beacon"
+      });
+    } catch (e) {}
+  }
   try {
     var obs = new PerformanceObserver(function () {
       if (sent()) {

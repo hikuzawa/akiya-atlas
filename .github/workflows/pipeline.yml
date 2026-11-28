@@ -148,6 +148,7 @@ jobs:
         env:
           GOOGLE_MAPS_EMBED_KEY: ${{ secrets.GOOGLE_MAPS_EMBED_KEY }}
           CF_WEB_ANALYTICS_TOKEN: ${{ secrets.CF_WEB_ANALYTICS_TOKEN }}
+          GA4_MEASUREMENT_ID: ${{ secrets.GA4_MEASUREMENT_ID }}
         run: uv run sitemill build
 
       - name: 公開 URL の検査（canonical / sitemap / robots が site.toml の base_url を指す）

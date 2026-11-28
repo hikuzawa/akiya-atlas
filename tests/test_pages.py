@@ -103,6 +103,7 @@ def _listing(source_id: str, code: str, no: str, **kw) -> dict:  # noqa: ANN003
 def ws(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Workspace:
     monkeypatch.delenv("GOOGLE_MAPS_EMBED_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GA4_MEASUREMENT_ID", raising=False)
     shutil.copy(REPO / "site.toml", tmp_path / "site.toml")
     shutil.copytree(REPO / "templates", tmp_path / "templates")
     shutil.copytree(REPO / "static", tmp_path / "static")

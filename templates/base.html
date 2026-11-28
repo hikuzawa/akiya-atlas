@@ -11,6 +11,16 @@
 <title>{{ meta.title }} | {{ site.name }}</title>
 <meta name="description" content="{{ meta.description }}">
 <meta name="theme-color" content="#1B3A6B">
+{% if ga4_id %}
+<script>
+(function(){try{var k="aa_analytics_optout",g={{ ga4_id|tojson }},p=new URLSearchParams(window.location.search),v=p.get("ignore_me")||p.get("optout");if(v==="1"||v==="true"){localStorage.setItem(k,"1");document.cookie=k+"=1; Path=/; Max-Age=315360000; SameSite=Lax";}else if(v==="0"||v==="false"){localStorage.removeItem(k);document.cookie=k+"=; Path=/; Max-Age=0; SameSite=Lax";}var off=localStorage.getItem(k)==="1"||/(?:^|;\s*)aa_analytics_optout=1(?:;|$)/.test(document.cookie);window.__aaAnalyticsOptout=off;if(off&&g){window["ga-disable-"+g]=true;}}catch(e){}})();
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ ga4_id }}"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(!window.__aaAnalyticsOptout){gtag("js",new Date());gtag("config",{{ ga4_id|tojson }});}
+document.addEventListener("click",function(ev){if(window.__aaAnalyticsOptout||typeof window.gtag!=="function")return;var a=ev.target&&ev.target.closest?ev.target.closest("a[href]"):null;if(!a)return;var h=a.getAttribute("href")||"";if(h.indexOf("/go/")===0){var s=h.replace(/^\/go\/|\/$/g,"").split("/");gtag("event","affiliate_click",{offer_id:s[0]||"",placement_id:s[1]||"",page_path:location.pathname,transport_type:"beacon"});}else if(a.classList&&a.classList.contains("owner-cta")){gtag("event","owner_cta_click",{target_path:h,page_path:location.pathname,transport_type:"beacon"});}else if(a.target==="_blank"&&/^https?:\/\//i.test(h)){try{var u=new URL(h);gtag("event","official_link_click",{link_url:h,link_domain:u.hostname,page_path:location.pathname,transport_type:"beacon"});}catch(e){}}});
+</script>
+{% endif %}
 {{ sm.head_meta(meta, site, base_url, analytics=analytics, site_verification=site_verification) }}
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 {# Web フォントは使わない（02 の撤退条件により計測の結果システムフォントに後退。docs/design/05 参照） #}

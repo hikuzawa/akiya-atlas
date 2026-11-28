@@ -409,6 +409,87 @@ def _register(app: typer.Typer) -> None:
                 typer.echo(f"# 提出先: {where}")
             typer.echo(url)
 
+    @app.command("analytics-report")
+    def analytics_report_cmd(
+        report_type: Annotated[
+            str, typer.Option("--type", help="daily / weekly / monthly")
+        ] = "daily",
+        current: Annotated[
+            bool, typer.Option("--current", help="前期確定分ではなく当期（今日・今週・今月）を集計")
+        ] = False,
+        send: Annotated[
+            bool, typer.Option("--send", help="Gmail / SMTP で実際に HTML メールを送信する")
+        ] = False,
+        force: Annotated[
+            bool, typer.Option("--force", help="送信済み期間でも強制的に再送する")
+        ] = False,
+        preview: Annotated[
+            Path | None, typer.Option("--preview", help="生成した HTML メールをファイルに書き出す")
+        ] = None,
+        no_ai: Annotated[
+            bool, typer.Option("--no-ai", help="LLM / agy を呼ばずルールベース分析のみにする")
+        ] = False,
+    ) -> None:
+        """アクセス解析レポート（Cloudflare RUM + GA4 + GSC + AI提案）を生成・送信する。"""
+        from akiya_atlas.analytics_report import (
+            ReportRangeMode,
+            ReportType,
+            build_analytics_report_data,
+        )
+        from akiya_atlas.host_ai_agent import AgentStateStore, send_scheduled_or_manual_report
+        from akiya_atlas.report_email import render_analytics_report_email
+
+        if report_type not in ("daily", "weekly", "monthly"):
+            typer.echo("--type は daily / weekly / monthly のいずれかを指定してください", err=True)
+            raise typer.Exit(code=2)
+
+        rt = commands.Runtime.open()
+        rtype: ReportType = report_type  # type: ignore[assignment]
+        mode: ReportRangeMode = "current" if current else "previous"
+
+        if send:
+            store = AgentStateStore(rt.ws.root / "logs" / "ai_agent.db")
+            sent, info = send_scheduled_or_manual_report(
+                rt.ws, store, rtype, mode=mode, force=force, with_ai=not no_ai
+            )
+            if sent:
+                typer.echo(f"メール送信完了: {rtype} ({mode}) -> {info}")
+                return
+            if info == "already_sent":
+                typer.echo("この期間のレポートは既に送信済みです（再送する場合は --force）")
+                return
+            typer.echo(f"メール送信失敗: {info}", err=True)
+            raise typer.Exit(code=1)
+
+        data = build_analytics_report_data(rt.ws, rtype, mode, with_ai=not no_ai)
+        subject, html, text = render_analytics_report_email(data)
+        if preview is not None:
+            preview.parent.mkdir(parents=True, exist_ok=True)
+            preview.write_text(html, encoding="utf-8")
+            typer.echo(f"HTML プレビューを保存しました: {preview}")
+        typer.echo(subject)
+        typer.echo("")
+        typer.echo(text)
+
+    @app.command("ai-agent")
+    def ai_agent_cmd(
+        check_only: Annotated[
+            bool, typer.Option("--check-only", help="環境診断のみ表示して終了する")
+        ] = False,
+        poll_once: Annotated[
+            bool,
+            typer.Option("--poll-once", help="定時送信判定とIMAPチェックを1回だけ実行して終了"),
+        ] = False,
+    ) -> None:
+        """24時間常駐アクセス解析レポート配信 & Gmail 返信自動改修エージェントを起動する。"""
+        from akiya_atlas.host_ai_agent import print_agent_diagnostics, run_agent_loop
+
+        rt = commands.Runtime.open()
+        if check_only:
+            print_agent_diagnostics(rt.ws)
+            return
+        run_agent_loop(rt.ws, poll_once=poll_once)
+
 
 def main() -> None:
     from sitemill.cli import app
