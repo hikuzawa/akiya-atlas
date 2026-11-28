@@ -58,24 +58,21 @@
     },
     {
       "alternatives": [
-        "https://www.city.aki.kochi.jp/iju/reside/list.php",
         "http://www.city.aki.kochi.jp/",
         "https://www.city.aki.kochi.jp/",
         "https://www.city.aki.kochi.jp/dl/",
-        "https://www.city.aki.kochi.jp/iju/"
+        "https://www.city.aki.kochi.jp/iju/",
+        "https://www.city.aki.kochi.jp/faq/"
       ],
-      "bank_status": "available",
-      "bank_url": "https://www.city.aki.kochi.jp/iju/startbusiness/",
+      "bank_url": "https://www.city.aki.kochi.jp/iju/reside/list.php",
       "code": "392031",
-      "confidence": 0.8554999999999999,
+      "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": "^https?://www\\.city\\.aki\\.kochi\\.jp/iju/info/dtl\\d+\\.php$",
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.aki.kochi.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.aki.kochi.jp/",
       "external_links": [],
-      "extract_gap": false,
-      "listing_rows": 9,
+      "listing_rows": 71,
       "listing_score": 1.0,
       "name": "安芸市",
       "name_kana": "ｱｷｼ",
@@ -88,7 +85,9 @@
       "prefecture_slug": "kochi",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.city.aki.kochi.jp/life/dtl.php?hdnKey=8109"
+      ]
     },
     {
       "alternatives": [
@@ -297,22 +296,17 @@
     },
     {
       "alternatives": [
-        "https://www.city.kami.lg.jp/site/akiya/akiyabank.html"
+        "https://www.city.kami.lg.jp/life/1/16/51/"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.city.kami.lg.jp/site/akiya/akiya.html",
       "code": "392120",
-      "confidence": 0.8835,
+      "confidence": 0.8975,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.kami.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.kami.lg.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 13）。抽出側の課題として保留",
-      "held_since": "2026-11-12",
-      "listing_rows": 13,
+      "listing_rows": 15,
       "listing_score": 1.0,
       "name": "香美市",
       "name_kana": "ｶﾐｼ",
@@ -325,7 +319,11 @@
       "prefecture_slug": "kochi",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.city.kami.lg.jp/soshiki/9/akiyahojo.html",
+        "https://www.city.kami.lg.jp/soshiki/9/taishin.html",
+        "https://www.city.kami.lg.jp/soshiki/9/rokyu.html"
+      ]
     },
     {
       "alternatives": [],
@@ -499,19 +497,14 @@
         "https://www.vill.geisei.kochi.jp/pages/m000813.php",
         "https://www.vill.geisei.kochi.jp/pages/m000812.php"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.vill.geisei.kochi.jp/pages/m001580.php",
       "code": "393070",
       "confidence": 0.8624999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.geisei.kochi.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.geisei.kochi.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 10）。抽出側の課題として保留",
-      "held_since": "2026-11-11",
       "listing_rows": 10,
       "listing_score": 1.0,
       "name": "芸西村",
@@ -525,27 +518,24 @@
       "prefecture_slug": "kochi",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.vill.geisei.kochi.jp/pages/m001633.php",
+        "https://www.vill.geisei.kochi.jp/pages/m001632.php",
+        "https://www.vill.geisei.kochi.jp/pages/m000427.php"
+      ]
     },
     {
-      "alternatives": [
-        "https://www.town.motoyama.kochi.jp/soshikikarasagasu/seisakukikakuka/iju_teiju/427.html"
-      ],
-      "bank_status": "available",
+      "alternatives": [],
       "bank_url": "https://www.town.motoyama.kochi.jp/kurashi_tetsuzuki/iju_teiju/613.html",
       "code": "393410",
-      "confidence": 0.8274999999999999,
+      "confidence": 0.8414999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.motoyama.kochi.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.motoyama.kochi.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 5）。抽出側の課題として保留",
-      "held_since": "2026-11-12",
-      "listing_rows": 5,
-      "listing_score": 0.59,
+      "listing_rows": 7,
+      "listing_score": 0.78,
       "name": "本山町",
       "name_kana": "ﾓﾄﾔﾏﾁｮｳ",
       "official_url": "www.town.motoyama.kochi.jp",
@@ -556,8 +546,7 @@
       "prefecture": "高知県",
       "prefecture_slug": "kochi",
       "proposed_action": "承認",
-      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ"
     },
     {
       "alternatives": [
@@ -737,20 +726,15 @@
       "alternatives": [
         "https://www.town.sakawa.lg.jp/life/dtl.php?hdnKey=1402"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.town.sakawa.lg.jp/life/dtl.php?hdnKey=1336",
       "code": "394025",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.sakawa.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.sakawa.lg.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 38）。抽出側の課題として保留",
-      "held_since": "2026-11-11",
-      "listing_rows": 38,
+      "listing_rows": 34,
       "listing_score": 1.0,
       "name": "佐川町",
       "name_kana": "ｻｶﾜﾁｮｳ",
@@ -763,26 +747,25 @@
       "prefecture_slug": "kochi",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.town.sakawa.lg.jp/life/dtl.php?hdnKey=2416",
+        "https://www.town.sakawa.lg.jp/life/dtl.php?hdnKey=2418"
+      ]
     },
     {
       "alternatives": [
-        "https://www.town.ochi.kochi.jp/ijyu/akiyabank"
+        "https://www.town.ochi.kochi.jp/ijyu/akiyabank",
+        "https://www.town.ochi.kochi.jp/result?q=%E7%A9%BA%E3%81%8D%E5%AE%B6"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.town.ochi.kochi.jp/ijyu/house",
       "code": "394033",
-      "confidence": 0.9324999999999999,
+      "confidence": 0.9185,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.ochi.kochi.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.ochi.kochi.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 30）。抽出側の課題として保留",
-      "held_since": "2026-11-12",
-      "listing_rows": 30,
+      "listing_rows": 18,
       "listing_score": 1.0,
       "name": "越知町",
       "name_kana": "ｵﾁﾁｮｳ",
@@ -794,8 +777,7 @@
       "prefecture": "高知県",
       "prefecture_slug": "kochi",
       "proposed_action": "承認",
-      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ"
     },
     {
       "alternatives": [
@@ -850,30 +832,30 @@
     },
     {
       "alternatives": [],
-      "bank_status": "none",
-      "bank_url": "https://town.kochi-tsuno.lg.jp/",
+      "bank_status": "available",
+      "bank_url": "https://town.kochi-tsuno.lg.jp/kurashi/ijyu/ijyu_residence/house",
       "code": "394114",
-      "confidence": 0.6,
+      "confidence": 0.8205,
       "cross_linked": false,
       "detail_pattern": null,
-      "evidence_checked_on": "2026-11-14",
+      "evidence_checked_on": "2026-09-17",
       "evidence_quote": "高知県 県内市町村に掲載された公式サイト。ページの題名は「津野町 | 高知県津野町の公式ホームページです。イベント情報、町の概要、くらしの」（town.kochi-tsuno.lg.jp）",
       "evidence_url": "https://www.pref.kochi.lg.jp/link/kennai_shichoson.html",
       "external_links": [],
       "extract_gap": false,
-      "listing_rows": null,
-      "listing_score": null,
+      "listing_rows": 4,
+      "listing_score": 0.37,
       "name": "津野町",
       "name_kana": "ﾂﾉﾁｮｳ",
       "official_url": "town.kochi-tsuno.lg.jp",
       "operator_kind": "municipality",
-      "page_class": null,
+      "page_class": "listing_index",
       "pagination_pattern": null,
-      "policy": "link_only",
+      "policy": "crawl",
       "prefecture": "高知県",
       "prefecture_slug": "kochi",
       "proposed_action": "承認",
-      "reason": "物件の一覧ではなかった（0 件・物件番号なし）。公式へのリンクのみ",
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
       "subsidy_urls": []
     },
     {
@@ -881,19 +863,14 @@
         "https://www.town.shimanto.lg.jp/life/detail.php?hdnKey=12282",
         "https://www.town.shimanto.lg.jp/life/detail.php?hdnKey=11725"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.town.shimanto.lg.jp/life/detail.php?hdnKey=10395",
       "code": "394122",
       "confidence": 0.9115,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.shimanto.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.shimanto.lg.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 17）。抽出側の課題として保留",
-      "held_since": "2026-11-10",
       "listing_rows": 17,
       "listing_score": 1.0,
       "name": "四万十町",
@@ -907,26 +884,26 @@
       "prefecture_slug": "kochi",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.town.shimanto.lg.jp/life/detail.php?hdnKey=11772",
+        "https://www.town.shimanto.lg.jp/life/detail.php?hdnKey=4090",
+        "https://www.town.shimanto.lg.jp/life/detail.php?hdnKey=11725",
+        "https://www.town.shimanto.lg.jp/life/detail.php?hdnKey=11416"
+      ]
     },
     {
       "alternatives": [
         "https://www.town.otsuki.kochi.jp/life/dtl.php?hdnKey=1036"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.town.otsuki.kochi.jp/iju/info/akiya.php",
       "code": "394246",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.otsuki.kochi.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.otsuki.kochi.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 63）。抽出側の課題として保留",
-      "held_since": "2026-11-03",
-      "listing_rows": 63,
+      "listing_rows": 66,
       "listing_score": 1.0,
       "name": "大月町",
       "name_kana": "ｵｵﾂｷﾁｮｳ",
@@ -938,8 +915,7 @@
       "prefecture": "高知県",
       "prefecture_slug": "kochi",
       "proposed_action": "承認",
-      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ"
     },
     {
       "alternatives": [

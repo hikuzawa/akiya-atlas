@@ -1,94 +1,31 @@
-"""アクセス解析データ取得クライアント（Cloudflare RUM / GA4 Data API / Search Console）。
+"""アクセス解析データ取得クライアント（Google Analytics 4 専用）。
 
 外部パッケージを増やさず、sitemill が既に持つ `httpx` と `google-auth` のみで動作する。
-いずれのデータソースも「未設定」「権限・通信エラー」「0件（正常稼働）」を明確に区別して返す。
+`GA4_PROPERTY_ID` 未設定でも、`GA4_MEASUREMENT_ID` とサービスアカウント鍵があれば
+Google Analytics Admin API からプロパティ ID を自動解決してキャッシュする。
 """
 
 from __future__ import annotations
 
+import json
 import time
-from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime, timedelta, timezone
+from datetime import date, timedelta, timezone
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
 import httpx
 from sitemill.search.client import load_service_account
-from sitemill.search.report import COVERAGE_LABELS, INDEXED_VERDICT
-from sitemill.search.store import SearchStore
 from sitemill.settings import SecretsError, Workspace
 
-from akiya_atlas.env_config import get_setting
+from akiya_atlas.env_config import get_setting, resolve_ga4_measurement_id
 
 JST = timezone(timedelta(hours=9))
-CF_GRAPHQL_ENDPOINT = "https://api.cloudflare.com/client/v4/graphql"
 GA4_TOKEN_URI = "https://oauth2.googleapis.com/token"
 GA4_SCOPE = "https://www.googleapis.com/auth/analytics.readonly"
-GA4_API_BASE = "https://analyticsdata.googleapis.com/v1beta"
-
-CF_RUM_MULTI_QUERY = """
-query($account: string!, $host: string!, $since: Time!, $until: Time!) {
-  viewer {
-    accounts(filter: {accountTag: $account}) {
-      totals: rumPageloadEventsAdaptiveGroups(
-        filter: {requestHost: $host, datetime_geq: $since, datetime_leq: $until}
-        limit: 1
-      ) {
-        count
-        sum { visits }
-      }
-      byPath: rumPageloadEventsAdaptiveGroups(
-        filter: {requestHost: $host, datetime_geq: $since, datetime_leq: $until}
-        limit: 500
-        orderBy: [count_DESC]
-      ) {
-        count
-        sum { visits }
-        dimensions { requestPath }
-      }
-      byHour: rumPageloadEventsAdaptiveGroups(
-        filter: {requestHost: $host, datetime_geq: $since, datetime_leq: $until}
-        limit: 500
-        orderBy: [datetimeHour_ASC]
-      ) {
-        count
-        dimensions { datetimeHour }
-      }
-      byDevice: rumPageloadEventsAdaptiveGroups(
-        filter: {requestHost: $host, datetime_geq: $since, datetime_leq: $until}
-        limit: 20
-        orderBy: [count_DESC]
-      ) {
-        count
-        dimensions { deviceType }
-      }
-      byReferer: rumPageloadEventsAdaptiveGroups(
-        filter: {requestHost: $host, datetime_geq: $since, datetime_leq: $until}
-        limit: 50
-        orderBy: [count_DESC]
-      ) {
-        count
-        dimensions { refererHost }
-      }
-    }
-  }
-}
-"""
-
-
-@dataclass
-class RumWindowStats:
-    """Cloudflare Web Analytics（RUM）の期間集計。"""
-
-    status: str = "unconfigured"  # "ok" | "unconfigured" | "error"
-    error: str = ""
-    page_views: int = 0
-    visits: int = 0
-    by_path: dict[str, int] = field(default_factory=dict)
-    hourly_jst: dict[int, int] = field(default_factory=lambda: dict.fromkeys(range(24), 0))
-    devices: dict[str, int] = field(default_factory=dict)
-    referrers: dict[str, int] = field(default_factory=dict)
+GA4_DATA_API_BASE = "https://analyticsdata.googleapis.com/v1beta"
+GA4_ADMIN_API_BASE = "https://analyticsadmin.googleapis.com/v1beta"
 
 
 @dataclass
@@ -96,186 +33,21 @@ class Ga4WindowStats:
     """Google Analytics 4（Data API v1beta）の期間集計。"""
 
     status: str = "unconfigured"  # "ok" | "unconfigured" | "error"
+    property_id: str = ""
     error: str = ""
     page_views: int = 0
     active_users: int = 0
     sessions: int = 0
     by_path: dict[str, int] = field(default_factory=dict)
+    users_by_path: dict[str, int] = field(default_factory=dict)
     hourly_jst: dict[int, int] = field(default_factory=lambda: dict.fromkeys(range(24), 0))
     devices: dict[str, int] = field(default_factory=dict)
     referrers: dict[str, int] = field(default_factory=dict)
     events: dict[str, int] = field(default_factory=dict)
 
 
-@dataclass
-class SearchPageStat:
-    """Search Console ページ単位の集計行。"""
-
-    path: str
-    impressions: int = 0
-    clicks: int = 0
-    position_weighted: float = 0.0
-
-    @property
-    def ctr_pct(self) -> float:
-        return round(self.clicks / self.impressions * 100, 1) if self.impressions else 0.0
-
-    @property
-    def position(self) -> float:
-        return round(self.position_weighted / self.impressions, 1) if self.impressions else 0.0
-
-
-@dataclass
-class SearchQueryStat:
-    """Search Console 検索クエリ単位の集計行。"""
-
-    query: str
-    impressions: int = 0
-    clicks: int = 0
-    position_weighted: float = 0.0
-
-    @property
-    def ctr_pct(self) -> float:
-        return round(self.clicks / self.impressions * 100, 1) if self.impressions else 0.0
-
-    @property
-    def position(self) -> float:
-        return round(self.position_weighted / self.impressions, 1) if self.impressions else 0.0
-
-
-@dataclass
-class SearchWindowStats:
-    """`data/search/` から集計した Search Console の期間統計。"""
-
-    status: str = "empty"  # "ok" | "empty"
-    latest_available_day: str = ""
-    impressions: int = 0
-    clicks: int = 0
-    ctr_pct: float = 0.0
-    avg_position: float = 0.0
-    by_path: dict[str, SearchPageStat] = field(default_factory=dict)
-    top_queries: list[SearchQueryStat] = field(default_factory=list)
-    low_ctr_pages: list[SearchPageStat] = field(default_factory=list)
-    indexed_urls: int = 0
-    inspected_urls: int = 0
-    submitted_urls: int = 0
-    not_indexed_top: list[tuple[str, int]] = field(default_factory=list)
-
-
-def _jst_day_bounds_utc(start_day: date, end_day: date) -> tuple[datetime, datetime]:
-    """JST の `[start_day 00:00:00, end_day 23:59:59]` を UTC datetime に変換する。"""
-    start_jst = datetime(start_day.year, start_day.month, start_day.day, 0, 0, 0, tzinfo=JST)
-    end_jst = datetime(end_day.year, end_day.month, end_day.day, 23, 59, 59, tzinfo=JST)
-    return start_jst.astimezone(UTC), end_jst.astimezone(UTC)
-
-
-def _iter_date_chunks(start_day: date, end_day: date, max_days: int = 7) -> list[tuple[date, date]]:
-    """Cloudflare RUM のクエリ期間上限を避けるため、最大 `max_days` 日ずつに分割する。"""
-    chunks: list[tuple[date, date]] = []
-    cur = start_day
-    while cur <= end_day:
-        chunk_end = min(end_day, cur + timedelta(days=max_days - 1))
-        chunks.append((cur, chunk_end))
-        cur = chunk_end + timedelta(days=1)
-    return chunks
-
-
-def _utc_stamp(dt: datetime) -> str:
-    return dt.astimezone(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-
-
-def fetch_cloudflare_rum(
-    ws: Workspace, start_day: date, end_day: date, *, timeout: float = 45.0
-) -> RumWindowStats:
-    """Cloudflare GraphQL API から指定期間（JST日付）の RUM アクセス統計を取得する。"""
-    token = ws.secrets.cloudflare_api_token or get_setting(ws.root, "CLOUDFLARE_API_TOKEN")
-    account = ws.secrets.cloudflare_account_id or get_setting(ws.root, "CLOUDFLARE_ACCOUNT_ID")
-    host = urlsplit(ws.site.base_url).hostname or ""
-    if not (token and account and host):
-        return RumWindowStats(status="unconfigured")
-
-    stats = RumWindowStats(status="ok")
-    by_path: dict[str, int] = defaultdict(int)
-    devices: dict[str, int] = defaultdict(int)
-    referrers: dict[str, int] = defaultdict(int)
-
-    try:
-        with httpx.Client(timeout=timeout) as client:
-            for c_start, c_end in _iter_date_chunks(start_day, end_day, max_days=7):
-                since_utc, until_utc = _jst_day_bounds_utc(c_start, c_end)
-                resp = client.post(
-                    CF_GRAPHQL_ENDPOINT,
-                    headers={
-                        "Authorization": f"Bearer {token}",
-                        "Content-Type": "application/json",
-                    },
-                    json={
-                        "query": CF_RUM_MULTI_QUERY,
-                        "variables": {
-                            "account": account,
-                            "host": host,
-                            "since": _utc_stamp(since_utc),
-                            "until": _utc_stamp(until_utc),
-                        },
-                    },
-                )
-                if resp.status_code != 200:
-                    return RumWindowStats(
-                        status="error",
-                        error=f"Cloudflare GraphQL HTTP {resp.status_code}",
-                    )
-                body = resp.json()
-                if body.get("errors"):
-                    first_msg = str(body["errors"][0].get("message", "GraphQL error"))
-                    return RumWindowStats(status="error", error=first_msg[:200])
-
-                accounts = ((body.get("data") or {}).get("viewer") or {}).get("accounts") or []
-                if not accounts:
-                    continue
-                acc = accounts[0]
-
-                for row in acc.get("totals") or []:
-                    stats.page_views += int(row.get("count") or 0)
-                    stats.visits += int((row.get("sum") or {}).get("visits") or 0)
-
-                for row in acc.get("byPath") or []:
-                    p = str((row.get("dimensions") or {}).get("requestPath") or "/")
-                    by_path[p] += int(row.get("count") or 0)
-
-                for row in acc.get("byHour") or []:
-                    dt_str = str((row.get("dimensions") or {}).get("datetimeHour") or "")
-                    cnt = int(row.get("count") or 0)
-                    if dt_str:
-                        try:
-                            dt_utc = datetime.fromisoformat(dt_str.replace("Z", "+00:00"))
-                            jst_h = dt_utc.astimezone(JST).hour
-                            stats.hourly_jst[jst_h] = stats.hourly_jst.get(jst_h, 0) + cnt
-                        except ValueError:
-                            pass
-
-                for row in acc.get("byDevice") or []:
-                    dev = str((row.get("dimensions") or {}).get("deviceType") or "unknown").lower()
-                    devices[dev] += int(row.get("count") or 0)
-
-                for row in acc.get("byReferer") or []:
-                    ref = str((row.get("dimensions") or {}).get("refererHost") or "").strip()
-                    if ref and ref != host:
-                        referrers[ref] += int(row.get("count") or 0)
-    except (httpx.HTTPError, ValueError) as exc:
-        return RumWindowStats(status="error", error=str(exc)[:200])
-
-    # totals が 0 でも byPath に値がある場合の補正
-    if stats.page_views == 0 and by_path:
-        stats.page_views = sum(by_path.values())
-
-    stats.by_path = dict(by_path)
-    stats.devices = dict(devices)
-    stats.referrers = dict(referrers)
-    return stats
-
-
 def _ga4_jwt_assertion(info: dict[str, Any]) -> str:
-    """サービスアカウント鍵で GA4 Data API 読み取りスコープの JWT を署名する。"""
+    """サービスアカウント鍵で GA4 読み取りスコープ（Admin + Data API 共通）の JWT を署名する。"""
     from google.auth import crypt, jwt
 
     signer = crypt.RSASigner.from_service_account_info(info)
@@ -291,33 +63,164 @@ def _ga4_jwt_assertion(info: dict[str, Any]) -> str:
     return encoded.decode("utf-8") if isinstance(encoded, bytes) else str(encoded)
 
 
-def fetch_ga4_report(
-    ws: Workspace, start_day: date, end_day: date, *, timeout: float = 45.0
-) -> Ga4WindowStats:
-    """GA4 Data API v1beta から指定期間のアクセス・イベント統計を取得する。"""
-    prop_raw = get_setting(ws.root, "GA4_PROPERTY_ID")
-    if not prop_raw:
-        return Ga4WindowStats(status="unconfigured")
+def _property_cache_path(root: Path) -> Path:
+    return root / "logs" / "ga4_property_cache.json"
 
-    prop_id = prop_raw.removeprefix("properties/").strip()
-    raw_key = (
+
+def _read_cached_property_id(root: Path, cache_key: str) -> str:
+    path = _property_cache_path(root)
+    if not path.is_file():
+        return ""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            val = str(data.get(cache_key) or "").strip()
+            return val.removeprefix("properties/")
+    except (OSError, ValueError):
+        return ""
+    return ""
+
+
+def _write_cached_property_id(root: Path, cache_key: str, property_id: str) -> None:
+    path = _property_cache_path(root)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data: dict[str, str] = {}
+        if path.is_file():
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                data = {str(k): str(v) for k, v in loaded.items()}
+        data[cache_key] = property_id
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    except (OSError, ValueError):
+        pass
+
+
+def discover_ga4_property_id(
+    client: httpx.Client,
+    headers: dict[str, str],
+    *,
+    measurement_id: str | None,
+    site_host: str,
+) -> tuple[str, str]:
+    """Admin API (`accountSummaries` + `dataStreams`) から対象サイトの Property ID を自動特定する。
+
+    戻り値: `(property_id, error_message)`。見つかれば `error_message` は空文字列。
+    """
+    prop_ids: list[str] = []
+    page_token = ""
+    while True:
+        params: dict[str, str] = {"pageSize": "200"}
+        if page_token:
+            params["pageToken"] = page_token
+        resp = client.get(
+            f"{GA4_ADMIN_API_BASE}/accountSummaries",
+            headers=headers,
+            params=params,
+        )
+        if resp.status_code != 200:
+            if "Project has been deleted" in resp.text:
+                return (
+                    "",
+                    "サービスアカウントの Google Cloud プロジェクトが削除済みです。"
+                    "有効な鍵を GA4_SERVICE_ACCOUNT_KEY に設定してください",
+                )
+            return (
+                "",
+                f"GA4 Admin API HTTP {resp.status_code}: "
+                "Admin API の有効化、または GA4_PROPERTY_ID の設定を確認してください",
+            )
+        body = resp.json()
+        for acc in body.get("accountSummaries") or []:
+            for ps in acc.get("propertySummaries") or []:
+                raw_prop = str(ps.get("property") or "").removeprefix("properties/").strip()
+                if raw_prop and raw_prop not in prop_ids:
+                    prop_ids.append(raw_prop)
+        page_token = str(body.get("nextPageToken") or "").strip()
+        if not page_token:
+            break
+
+    if not prop_ids:
+        return (
+            "",
+            "サービスアカウントから閲覧可能な GA4 プロパティが見つかりません"
+            "（GA4 管理画面の「プロパティのアクセス管理」で閲覧者権限を付与してください）",
+        )
+
+    target_mid = (measurement_id or "").strip().upper()
+    host_fallback_prop = ""
+
+    for pid in prop_ids:
+        ds_resp = client.get(
+            f"{GA4_ADMIN_API_BASE}/properties/{pid}/dataStreams",
+            headers=headers,
+        )
+        if ds_resp.status_code != 200:
+            continue
+        for ds in ds_resp.json().get("dataStreams") or []:
+            web = ds.get("webStreamData") or {}
+            mid = str(web.get("measurementId") or "").strip().upper()
+            default_uri = str(web.get("defaultUri") or "").strip()
+            uri_host = (urlsplit(default_uri).hostname or "").lower()
+            if target_mid and mid == target_mid:
+                return pid, ""
+            if site_host and uri_host == site_host.lower() and not host_fallback_prop:
+                host_fallback_prop = pid
+
+    if host_fallback_prop:
+        return host_fallback_prop, ""
+    if not target_mid and len(prop_ids) == 1:
+        return prop_ids[0], ""
+
+    hint = f"測定ID {target_mid}" if target_mid else f"ホスト {site_host}"
+    return (
+        "",
+        f"閲覧可能な GA4 プロパティ（{len(prop_ids)}件）内に "
+        f"{hint} と一致するウェブストリームが見つかりません",
+    )
+
+
+def resolve_service_account_raw_key(ws: Workspace) -> str:
+    """GA4 読み取りに使うサービスアカウント鍵文字列を返す（`GA4_SERVICE_ACCOUNT_KEY` 優先）。"""
+    return (
         get_setting(ws.root, "GA4_SERVICE_ACCOUNT_KEY")
         or ws.secrets.google_search_console_key
         or get_setting(ws.root, "GOOGLE_SEARCH_CONSOLE_KEY")
     )
+
+
+def fetch_ga4_report(
+    ws: Workspace, start_day: date, end_day: date, *, timeout: float = 45.0
+) -> Ga4WindowStats:
+    """GA4 Data API v1beta から指定期間のアクセス・イベント統計を取得する。"""
+    prop_raw = get_setting(ws.root, "GA4_PROPERTY_ID").removeprefix("properties/").strip()
+    try:
+        measurement_id = resolve_ga4_measurement_id(ws.root)
+    except ValueError as exc:
+        return Ga4WindowStats(status="error", error=str(exc))
+
+    raw_key = resolve_service_account_raw_key(ws)
     if not raw_key:
         return Ga4WindowStats(
             status="unconfigured",
-            error="GA4_SERVICE_ACCOUNT_KEY（または GOOGLE_SEARCH_CONSOLE_KEY）が未設定です",
+            property_id=prop_raw,
+            error="GA4_SERVICE_ACCOUNT_KEY が未設定です（ブラウザ上の GA4 計測自体は稼働中）",
+        )
+
+    if not prop_raw and not measurement_id:
+        return Ga4WindowStats(
+            status="unconfigured",
+            error="GA4_MEASUREMENT_ID（または GA4_PROPERTY_ID）が未設定です",
         )
 
     try:
         sa_info = load_service_account(raw_key)
     except SecretsError as exc:
-        return Ga4WindowStats(status="error", error=str(exc)[:200])
+        return Ga4WindowStats(status="error", property_id=prop_raw, error=str(exc)[:200])
 
     date_ranges = [{"startDate": start_day.isoformat(), "endDate": end_day.isoformat()}]
-    stats = Ga4WindowStats(status="ok")
+    site_host = urlsplit(ws.site.base_url).hostname or ""
+    cache_key = measurement_id or site_host or "default"
 
     try:
         with httpx.Client(timeout=timeout) as client:
@@ -331,6 +234,7 @@ def fetch_ga4_report(
             if token_res.status_code != 200:
                 return Ga4WindowStats(
                     status="error",
+                    property_id=prop_raw,
                     error=f"GA4 OAuth HTTP {token_res.status_code}: {token_res.text[:160]}",
                 )
             access_token = token_res.json()["access_token"]
@@ -338,7 +242,22 @@ def fetch_ga4_report(
                 "Authorization": f"Bearer {access_token}",
                 "Content-Type": "application/json",
             }
-            batch_url = f"{GA4_API_BASE}/properties/{prop_id}:batchRunReports"
+
+            prop_id = prop_raw or _read_cached_property_id(ws.root, cache_key)
+            if not prop_id:
+                discovered_id, disc_err = discover_ga4_property_id(
+                    client,
+                    headers,
+                    measurement_id=measurement_id,
+                    site_host=site_host,
+                )
+                if not discovered_id:
+                    return Ga4WindowStats(status="error", error=disc_err)
+                prop_id = discovered_id
+                _write_cached_property_id(ws.root, cache_key, prop_id)
+
+            stats = Ga4WindowStats(status="ok", property_id=prop_id)
+            batch_url = f"{GA4_DATA_API_BASE}/properties/{prop_id}:batchRunReports"
             batch_body = {
                 "requests": [
                     {
@@ -352,8 +271,11 @@ def fetch_ga4_report(
                     {
                         "dateRanges": date_ranges,
                         "dimensions": [{"name": "pagePath"}],
-                        "metrics": [{"name": "screenPageViews"}],
-                        "limit": "200",
+                        "metrics": [
+                            {"name": "screenPageViews"},
+                            {"name": "activeUsers"},
+                        ],
+                        "limit": "250",
                     },
                     {
                         "dateRanges": date_ranges,
@@ -369,7 +291,7 @@ def fetch_ga4_report(
                     },
                     {
                         "dateRanges": date_ranges,
-                        "dimensions": [{"name": "sessionSource"}],
+                        "dimensions": [{"name": "sessionSourceMedium"}],
                         "metrics": [{"name": "sessions"}],
                         "limit": "20",
                     },
@@ -377,9 +299,16 @@ def fetch_ga4_report(
             }
             resp = client.post(batch_url, headers=headers, json=batch_body)
             if resp.status_code != 200:
+                err_txt = resp.text[:180]
+                if "Project has been deleted" in resp.text:
+                    err_txt = (
+                        "サービスアカウントの Google Cloud プロジェクトが削除済みです。"
+                        "有効な鍵を GA4_SERVICE_ACCOUNT_KEY に設定してください"
+                    )
                 return Ga4WindowStats(
                     status="error",
-                    error=f"GA4 Data API HTTP {resp.status_code}: {resp.text[:180]}",
+                    property_id=prop_id,
+                    error=f"GA4 Data API HTTP {resp.status_code}: {err_txt}",
                 )
             reports = resp.json().get("reports") or []
 
@@ -392,16 +321,17 @@ def fetch_ga4_report(
                         stats.active_users += vals[1]
                         stats.sessions += vals[2]
 
-            # 2. ページパス別
+            # 2. ページパス別（PV + アクティブユーザー）
             if len(reports) >= 2:
                 for row in reports[1].get("rows") or []:
                     dims = row.get("dimensionValues") or []
                     vals = row.get("metricValues") or []
                     if dims and vals:
                         path = str(dims[0].get("value") or "/")
-                        stats.by_path[path] = stats.by_path.get(path, 0) + int(
-                            vals[0].get("value") or 0
-                        )
+                        pv_val = int(vals[0].get("value") or 0)
+                        uu_val = int(vals[1].get("value") or 0) if len(vals) >= 2 else 0
+                        stats.by_path[path] = stats.by_path.get(path, 0) + pv_val
+                        stats.users_by_path[path] = stats.users_by_path.get(path, 0) + uu_val
 
             # 3. 時間帯別（GA4 プロパティのタイムゾーン基準、日本向けサイトのため JST 0-23）
             if len(reports) >= 3:
@@ -429,20 +359,20 @@ def fetch_ga4_report(
                             vals[0].get("value") or 0
                         )
 
-            # 5. 流入元別
+            # 5. 流入チャネル別（sessionSourceMedium）
             if len(reports) >= 5:
                 for row in reports[4].get("rows") or []:
                     dims = row.get("dimensionValues") or []
                     vals = row.get("metricValues") or []
                     if dims and vals:
-                        src = str(dims[0].get("value") or "(direct)").strip()
+                        src = str(dims[0].get("value") or "(direct) / (none)").strip()
                         stats.referrers[src] = stats.referrers.get(src, 0) + int(
                             vals[0].get("value") or 0
                         )
 
             # 6. カスタムイベント集計（batch 上限5件のためもう1リクエスト）
             ev_resp = client.post(
-                f"{GA4_API_BASE}/properties/{prop_id}:runReport",
+                f"{GA4_DATA_API_BASE}/properties/{prop_id}:runReport",
                 headers=headers,
                 json={
                     "dateRanges": date_ranges,
@@ -459,95 +389,6 @@ def fetch_ga4_report(
                         ev_name = str(dims[0].get("value") or "")
                         stats.events[ev_name] = int(vals[0].get("value") or 0)
     except (httpx.HTTPError, ValueError, KeyError) as exc:
-        return Ga4WindowStats(status="error", error=str(exc)[:200])
+        return Ga4WindowStats(status="error", property_id=prop_raw, error=str(exc)[:200])
 
     return stats
-
-
-def read_search_console_window(
-    ws: Workspace, start_day: date, end_day: date
-) -> SearchWindowStats:
-    """`data/search/` に保存済みの Search Console 記録から指定期間を集計する。"""
-    search_dir = ws.data_dir / "search"
-    if not search_dir.is_dir():
-        return SearchWindowStats(status="empty")
-
-    store = SearchStore(search_dir)
-    base_url = ws.site.base_url.rstrip("/")
-
-    all_page_facts = store.read("page")
-    latest_day = max((f.day.isoformat() for f in all_page_facts), default="")
-
-    page_facts = [f for f in all_page_facts if start_day <= f.day <= end_day]
-    query_facts = [
-        f for f in store.read("query", since=start_day) if start_day <= f.day <= end_day
-    ]
-
-    out = SearchWindowStats(
-        status="ok" if all_page_facts else "empty",
-        latest_available_day=latest_day,
-    )
-
-    by_path: dict[str, SearchPageStat] = {}
-    total_imp = 0
-    total_clk = 0
-    total_pos_w = 0.0
-    for f in page_facts:
-        raw_url = f.keys[0] if f.keys else ""
-        path = raw_url[len(base_url) :] if raw_url.startswith(base_url) else raw_url
-        if not path:
-            path = "/"
-        st = by_path.setdefault(path, SearchPageStat(path=path))
-        st.impressions += f.impressions
-        st.clicks += f.clicks
-        st.position_weighted += f.position * f.impressions
-        total_imp += f.impressions
-        total_clk += f.clicks
-        total_pos_w += f.position * f.impressions
-
-    out.impressions = total_imp
-    out.clicks = total_clk
-    out.ctr_pct = round(total_clk / total_imp * 100, 1) if total_imp else 0.0
-    out.avg_position = round(total_pos_w / total_imp, 1) if total_imp else 0.0
-    out.by_path = by_path
-
-    # 表示が多く（15回以上）CTR が低い（3.0%未満）改善チャンスページ
-    out.low_ctr_pages = sorted(
-        (p for p in by_path.values() if p.impressions >= 15 and p.ctr_pct < 3.0),
-        key=lambda p: (-p.impressions, p.ctr_pct),
-    )[:8]
-
-    by_query: dict[str, SearchQueryStat] = {}
-    for f in query_facts:
-        if not f.keys:
-            continue
-        q = f.keys[0]
-        qst = by_query.setdefault(q, SearchQueryStat(query=q))
-        qst.impressions += f.impressions
-        qst.clicks += f.clicks
-        qst.position_weighted += f.position * f.impressions
-
-    out.top_queries = sorted(
-        by_query.values(), key=lambda q: (-q.clicks, -q.impressions, q.query)
-    )[:10]
-
-    # インデックス状況
-    sitemaps = store.read_sitemaps()
-    for sm in sitemaps.get("sitemaps", []):
-        for content in sm.get("contents", []):
-            out.submitted_urls += int(content.get("submitted", 0))
-
-    urls = store.read_urls()
-    out.inspected_urls = len(urls)
-    out.indexed_urls = sum(1 for v in urls.values() if v.get("verdict") == INDEXED_VERDICT)
-
-    not_idx_counts: dict[str, int] = defaultdict(int)
-    for v in urls.values():
-        if v.get("verdict") == INDEXED_VERDICT:
-            continue
-        raw_state = str(v.get("coverage_state") or "（状態なし）")
-        ja_label = COVERAGE_LABELS.get(raw_state, (raw_state, ""))[0]
-        not_idx_counts[ja_label] += 1
-    out.not_indexed_top = sorted(not_idx_counts.items(), key=lambda kv: -kv[1])[:4]
-
-    return out

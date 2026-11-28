@@ -7,7 +7,7 @@ import json
 import logging
 import re
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -580,7 +580,9 @@ class AkiyaAtlasService:
                 source_url=lambda r: r.get("source_url"),
                 field="last_seen_at",
             )
-            stale = store.mark_stale(now=now, max_age_days=STALE_AFTER_DAYS)
+            stale = _mark_stale_excluding_pending(
+                store, state, now=now, max_age_days=STALE_AFTER_DAYS
+            )
             if stale:
                 log.info("%s: %d 件を stale に", source.id, stale)
             store.save()
@@ -652,6 +654,40 @@ class AkiyaAtlasService:
         from akiya_atlas import recheck
 
         recheck.done(ws, results)
+
+
+def _is_awaiting_extract(state: CrawlState, src_url: str) -> bool:
+    """ページ取得自体は成功しているが、内容変化後の LLM 抽出が未完了（API失効中等）かどうか。
+
+    この状態のページでは物件が消えたか残っているか未確定のため、last_seen_at は進めずに保ちつつ、
+    抽出が完了するまで active レコードを勝手に stale 化しない（ADR 0020 第5項）。
+    """
+    if not src_url:
+        return False
+    st = state.get(src_url)
+    if st is None or st.error or st.fetched_at is None or not st.content_hash:
+        return False
+    return bool(st.pending_extract or st.content_hash != st.extracted_hash)
+
+
+def _mark_stale_excluding_pending(
+    store: RecordStore, state: CrawlState, *, now: datetime, max_age_days: int
+) -> int:
+    """未抽出（pending_extract）ページに属するレコードを除外して古い active を stale にする。"""
+    cutoff = (now - timedelta(days=max_age_days)).isoformat()
+    n = 0
+    for record in store.records.values():
+        if record.get("status") != "active":
+            continue
+        if record.get("last_seen_at", "") >= cutoff:
+            continue
+        src_url = str(record.get("source_url") or "")
+        if _is_awaiting_extract(state, src_url):
+            continue
+        record["status"] = "stale"
+        record.setdefault("history", []).append({"at": now.isoformat(), "event": "stale"})
+        n += 1
+    return n
 
 
 service = AkiyaAtlasService()

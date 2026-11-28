@@ -1239,18 +1239,16 @@ def execute_email_command(
 
 def print_agent_diagnostics(ws: Workspace) -> None:
     """`--check-only` 用の環境診断出力。"""
+    from akiya_atlas.analytics_clients import resolve_service_account_raw_key
+
     cfg = MailerSettings.load(ws.root)
     agy_bin = resolve_agy_binary(ws.root)
     gh_bin = shutil.which("gh")
     ga4_mid = get_setting(ws.root, "GA4_MEASUREMENT_ID")
     ga4_pid = get_setting(ws.root, "GA4_PROPERTY_ID")
-    cf_ok = bool(
-        (ws.secrets.cloudflare_api_token or get_setting(ws.root, "CLOUDFLARE_API_TOKEN"))
-        and (ws.secrets.cloudflare_account_id or get_setting(ws.root, "CLOUDFLARE_ACCOUNT_ID"))
-    )
-    gsc_dir = ws.data_dir / "search" / "performance" / "page"
-    gsc_files = len(list(gsc_dir.glob("*.jsonl"))) if gsc_dir.is_dir() else 0
-    cf_status = "設定済み" if cf_ok else "未設定 (CLOUDFLARE_API_TOKEN / ACCOUNT_ID)"
+    has_sa = bool(resolve_service_account_raw_key(ws))
+    prop_label = ga4_pid or ("Admin API自動解決" if ga4_mid else "(未設定)")
+    sa_label = "設定済み" if has_sa else "未設定 (GA4_SERVICE_ACCOUNT_KEY)"
     mail_status = cfg.smtp_user if cfg.configured else "未設定 (SMTP_USER / SMTP_PASS)"
 
     print("====================================================")
@@ -1259,9 +1257,9 @@ def print_agent_diagnostics(ws: Workspace) -> None:
     print(f"リポジトリ       : {ws.root}")
     print(f"agy CLI パス     : {agy_bin or '(未検出)'}")
     print(f"gh CLI パス      : {gh_bin or '(未検出 - pushのみ実行)'}")
-    print(f"Cloudflare RUM   : {cf_status}")
-    print(f"GA4 測定ID/Prop  : {ga4_mid or '(未設定)'} / {ga4_pid or '(未設定)'}")
-    print(f"Search Console   : JSONL {gsc_files} ファイル検出")
+    print(f"GA4 測定ID       : {ga4_mid or '(未設定)'}")
+    print(f"GA4 プロパティID : {prop_label}")
+    print(f"GA4 API 認証鍵   : {sa_label}")
     print(f"メール送受信     : {mail_status}")
     print(f"許可返信アドレス : {', '.join(cfg.allowed_senders) or '(なし)'}")
     print("====================================================")

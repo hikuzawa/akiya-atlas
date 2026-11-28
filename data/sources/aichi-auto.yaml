@@ -301,7 +301,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.toyota.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.toyota.aichi.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.toyota.aichi.jp/sumaikankyo/kankyo/hojokin/1058157.html
     kind: subsidy
@@ -328,7 +328,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.anjo.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.anjo.aichi.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
 - id: aichi-232131
   name: 西尾市空き家バンク
   operator: 西尾市
@@ -349,7 +349,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.nishio.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.nishio.aichi.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
 - id: aichi-232149
   name: 蒲郡市空き家バンク
   operator: 蒲郡市
@@ -364,15 +364,23 @@ sources:
     slug: '232149'
     bank_url: https://www.city.gamagori.lg.jp/site/kenchiku/akiyatourokubukken.html
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 愛知県蒲郡市
   operator_evidence:
     quote: 公式ドメイン www.city.gamagori.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.gamagori.lg.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.gamagori.lg.jp/site/kenchiku/akiyatourokubukken.html
     kind: listing_index
+  - url: https://www.city.gamagori.lg.jp/site/kenchiku/3sedai-jutakushien.html
+    kind: subsidy
+  - url: https://www.city.gamagori.lg.jp/site/kenchiku/akiyarenovationhozyo.html
+    kind: subsidy
+  - url: https://www.city.gamagori.lg.jp/site/kenchiku/akiyahozyo.html
+    kind: subsidy
+  - url: https://www.city.gamagori.lg.jp/unit/kenchiku/jyokyaku.html
+    kind: subsidy
   allow_hosts:
   - www.city.gamagori.lg.jp
   max_pages: 30
@@ -401,7 +409,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.inuyama.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.inuyama.aichi.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.inuyama.aichi.jp/kurashi/sumai/1004548/1004213.html
     kind: subsidy
@@ -433,7 +441,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.tokoname.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.tokoname.aichi.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.tokoname.aichi.jp/kurashi/sumai/1003159/1007062.html
     kind: subsidy
@@ -460,7 +468,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.konan.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.konan.lg.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
 - id: aichi-232190
   name: 小牧市空き家バンク
   operator: 小牧市
@@ -481,7 +489,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.komaki.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.komaki.aichi.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
 - id: aichi-232203
   name: 稲沢市空き家バンク
   operator: 稲沢市
@@ -502,7 +510,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.inazawa.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.inazawa.aichi.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
 - id: aichi-232211
   name: 新城市空き家バンク
   operator: 新城市
@@ -523,7 +531,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.shinshiro.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.shinshiro.lg.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.shinshiro.lg.jp/kurashi/jyutaku-tochi/akiya/kaisyu-jigyo.html
     kind: subsidy
@@ -556,7 +564,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.tokai.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.tokai.aichi.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.tokai.aichi.jp/kurashi/1001815/1001819/1010869.html
     kind: subsidy
@@ -589,7 +597,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.obu.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.obu.aichi.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.obu.aichi.jp/kurashi/hojyokin/jyutaku/1030474.html
     kind: subsidy
@@ -622,7 +630,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.chita.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.chita.lg.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.chita.lg.jp/docs/2022030400030/
     kind: subsidy
@@ -655,7 +663,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.chiryu.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.chiryu.aichi.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
 - id: aichi-232262
   name: 尾張旭市空き家バンク
   operator: 尾張旭市
@@ -676,7 +684,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.owariasahi.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.owariasahi.lg.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.owariasahi.lg.jp/page/2380.html
     kind: subsidy
@@ -703,7 +711,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.takahama.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.takahama.lg.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.takahama.lg.jp/soshiki/tokei/29595.html
     kind: subsidy
@@ -730,7 +738,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.iwakura.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.iwakura.aichi.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.iwakura.aichi.jp/0000006850.html
     kind: subsidy
@@ -759,7 +767,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.toyoake.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.toyoake.lg.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
 - id: aichi-232301
   name: 日進市空き家バンク
   operator: 日進市
@@ -780,7 +788,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.nisshin.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.nisshin.lg.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
 - id: aichi-232319
   name: 田原市空き家バンク
   operator: 田原市
@@ -801,7 +809,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.tahara.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.tahara.aichi.jp/
-    checked_on: '2026-10-05'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.tahara.aichi.jp/kurashi/jutaku/1006264/1006268.html
     kind: subsidy
@@ -832,7 +840,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.aisai.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.aisai.lg.jp/
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
 - id: aichi-232335
   name: 清須市空き家バンク
   operator: 清須市
@@ -853,7 +861,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.kiyosu.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.kiyosu.aichi.jp/
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
 - id: aichi-232343
   name: 北名古屋市空き家バンク
   operator: 北名古屋市
@@ -874,7 +882,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.kitanagoya.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.kitanagoya.lg.jp/
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.kitanagoya.lg.jp/kurashi/kankyo/1001976/1001977.html
     kind: subsidy
@@ -901,7 +909,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.yatomi.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.yatomi.lg.jp/
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.yatomi.lg.jp/kurashi/1000451/1007106.html
     kind: subsidy
@@ -930,7 +938,7 @@ sources:
   operator_evidence:
     quote: 愛知県 県内の市町村（リンク集）に掲載された公式サイト（www.city.aichi-miyoshi.lg.jp）
     url: https://www.pref.aichi.jp/site/userguide/link-citytown.html
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
 - id: aichi-232378
   name: あま市空き家バンク
   operator: あま市
@@ -951,7 +959,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.ama.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.ama.aichi.jp/
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
 - id: aichi-232386
   name: 長久手市空き家バンク
   operator: 長久手市
@@ -972,7 +980,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.nagakute.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.nagakute.lg.jp/
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
 - id: aichi-233021
   name: 東郷町空き家バンク
   operator: 東郷町
@@ -993,7 +1001,7 @@ sources:
   operator_evidence:
     quote: 愛知県 県内の市町村（リンク集）に掲載された公式サイト（www.town.aichi-togo.lg.jp）
     url: https://www.pref.aichi.jp/site/userguide/link-citytown.html
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.aichi-togo.lg.jp/pickup_news/13491.html
     kind: subsidy
@@ -1020,7 +1028,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.town.toyoyama.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.town.toyoyama.lg.jp/
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
 - id: aichi-233617
   name: 大口町空き家バンク
   operator: 大口町
@@ -1041,7 +1049,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.town.oguchi.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.town.oguchi.lg.jp/
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.oguchi.lg.jp/5857.htm
     kind: subsidy
@@ -1068,7 +1076,7 @@ sources:
   operator_evidence:
     quote: 公式サイト（www.town.fuso.lg.jp）から空き家バンクとして案内されているリンク
     url: https://www.town.fuso.lg.jp/
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.fuso.lg.jp/bousai/1001475/1001483/1001485.html
     kind: subsidy
@@ -1098,7 +1106,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.town.oharu.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.town.oharu.aichi.jp/
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
 - id: aichi-234257
   name: 蟹江町空き家バンク
   operator: 蟹江町
@@ -1119,7 +1127,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.town.kanie.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.town.kanie.aichi.jp/
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
 - id: aichi-234273
   name: 飛島村空き家バンク
   operator: 飛島村
@@ -1140,7 +1148,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.vill.tobishima.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.vill.tobishima.aichi.jp/
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.vill.tobishima.aichi.jp/kurashi/ijuu/1001701/1001706.html
     kind: subsidy
@@ -1167,7 +1175,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.town.agui.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.town.agui.lg.jp/
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
 - id: aichi-234427
   name: 東浦町空き家バンク
   operator: 東浦町
@@ -1188,28 +1196,37 @@ sources:
   operator_evidence:
     quote: 愛知県 県内の市町村（リンク集）に掲載された公式サイト（www.town.aichi-higashiura.lg.jp）
     url: https://www.pref.aichi.jp/site/userguide/link-citytown.html
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
 - id: aichi-234451
   name: 南知多町空き家バンク
   operator: 南知多町
   operator_kind: municipality
   official_url: https://www.town.minamichita.lg.jp/
-  policy: link_only
+  policy: crawl
   municipality:
     code: '234451'
     name: 南知多町
     prefecture: 愛知県
     prefecture_slug: aichi
     slug: '234451'
-    bank_url: https://www.town.minamichita.lg.jp/
-    bank_status: none
+    bank_url: https://www.town.minamichita.lg.jp/akiya/index.html
+    bank_status: available
     extract_pending: false
     map_query: 愛知県南知多町
-    bank_note: 本サイトが確認した範囲では、この自治体の空き家バンクの物件ページを見つけられませんでした。移住・空き家の情報は公式サイトや県の窓口をご確認ください。
   operator_evidence:
     quote: 公式ドメイン www.town.minamichita.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.town.minamichita.lg.jp/
-    checked_on: '2026-11-10'
+    checked_on: '2026-09-11'
+  pages:
+  - url: https://www.town.minamichita.lg.jp/akiya/index.html
+    kind: listing_index
+  - url: https://www.town.minamichita.lg.jp/kurashi/sumai/1000901.html
+    kind: subsidy
+  - url: https://www.town.minamichita.lg.jp/kurashi/sumai/1004335.html
+    kind: subsidy
+  allow_hosts:
+  - www.town.minamichita.lg.jp
+  max_pages: 30
 - id: aichi-234460
   name: 美浜町空き家バンク
   operator: 美浜町
@@ -1230,7 +1247,7 @@ sources:
   operator_evidence:
     quote: 愛知県 県内の市町村（リンク集）に掲載された公式サイト（www.town.aichi-mihama.lg.jp）
     url: https://www.pref.aichi.jp/site/userguide/link-citytown.html
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
 - id: aichi-234478
   name: 武豊町空き家バンク
   operator: 武豊町
@@ -1251,7 +1268,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.town.taketoyo.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.town.taketoyo.lg.jp/
-    checked_on: '2026-10-06'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.taketoyo.lg.jp/kurashi/1001507/1001589/1002990.html
     kind: subsidy
@@ -1282,7 +1299,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.town.kota.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.town.kota.lg.jp/
-    checked_on: '2026-10-07'
+    checked_on: '2026-09-11'
 - id: aichi-235610
   name: 設楽町空き家バンク
   operator: 設楽町
@@ -1303,7 +1320,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.town.shitara.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.town.shitara.lg.jp/
-    checked_on: '2026-10-07'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.shitara.lg.jp/soshiki/2/1397.html
     kind: subsidy
@@ -1330,7 +1347,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.town.toei.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.town.toei.aichi.jp/
-    checked_on: '2026-10-07'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.toei.aichi.jp/1154.htm
     kind: subsidy
@@ -1361,4 +1378,4 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.vill.toyone.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.vill.toyone.aichi.jp/
-    checked_on: '2026-10-07'
+    checked_on: '2026-09-11'

@@ -1,26 +1,24 @@
-"""統合アクセス解析・GA4タグ/オプトアウト・HTMLメール生成・メール返信自動改修エージェントの試験。"""
+"""GA4単独アクセス解析・プロパティ自動解決・データ劣化防止ガード・メール返信自動改修エージェントの試験。"""
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import shutil
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
+import httpx
 import pytest
 from sitemill import commands
+from sitemill.diff.state import CrawlState, UrlState
 from sitemill.settings import Workspace
+from sitemill.store.records import RecordStore
 from tests.test_affiliates import _ready_offers
 from tests.test_pages import SOURCES_YAML, _fv, _listing
 
 from akiya_atlas import ad_check, affiliates
-from akiya_atlas.analytics_clients import (
-    Ga4WindowStats,
-    RumWindowStats,
-    SearchPageStat,
-    SearchQueryStat,
-    SearchWindowStats,
-)
+from akiya_atlas.analytics_clients import Ga4WindowStats, discover_ga4_property_id
 from akiya_atlas.analytics_report import (
     build_analytics_report_data,
     classify_page_kind,
@@ -44,6 +42,8 @@ def sample_ws(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Workspace:
     monkeypatch.delenv("GOOGLE_MAPS_EMBED_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("GA4_MEASUREMENT_ID", raising=False)
+    monkeypatch.delenv("GA4_PROPERTY_ID", raising=False)
+    monkeypatch.delenv("GA4_SERVICE_ACCOUNT_KEY", raising=False)
     shutil.copy(REPO / "site.toml", tmp_path / "site.toml")
     shutil.copytree(REPO / "templates", tmp_path / "templates")
     shutil.copytree(REPO / "static", tmp_path / "static")
@@ -75,7 +75,7 @@ def test_ga4_tags_and_privacy_disclosure_switch_cleanly(
     assert "analytics-optout" not in about_no_ga
 
     # 2. GA4_MEASUREMENT_ID 設定時: オプトアウト判定・gtag.js・イベント計測・/about/ 開示が出る
-    monkeypatch.setenv("GA4_MEASUREMENT_ID", "G-TEST1234AB")
+    monkeypatch.setenv("GA4_MEASUREMENT_ID", "G-F515P6E1CQ")
     commands.cmd_build(commands.Runtime(ws=sample_ws, service=service))
     top_ga = (sample_ws.dist_dir / "index.html").read_text(encoding="utf-8")
     about_ga = (sample_ws.dist_dir / "about/index.html").read_text(encoding="utf-8")
@@ -83,7 +83,7 @@ def test_ga4_tags_and_privacy_disclosure_switch_cleanly(
         encoding="utf-8"
     )
 
-    assert "googletagmanager.com/gtag/js?id=G-TEST1234AB" in top_ga
+    assert "googletagmanager.com/gtag/js?id=G-F515P6E1CQ" in top_ga
     assert "aa_analytics_optout" in top_ga
     assert "official_link_click" in top_ga
     assert "affiliate_redirect" in go_ga
@@ -102,6 +102,65 @@ def test_invalid_ga4_measurement_id_is_rejected(
     monkeypatch.setenv("GA4_MEASUREMENT_ID", "UA-12345-1")
     with pytest.raises(ValueError, match="GA4_MEASUREMENT_ID"):
         resolve_ga4_measurement_id(tmp_path)
+
+
+def test_discover_ga4_property_id_from_measurement_id() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path == "/v1beta/accountSummaries":
+            return httpx.Response(
+                200,
+                json={
+                    "accountSummaries": [
+                        {
+                            "account": "accounts/111",
+                            "propertySummaries": [
+                                {"property": "properties/100000001"},
+                                {"property": "properties/987654321"},
+                            ],
+                        }
+                    ]
+                },
+            )
+        if path == "/v1beta/properties/100000001/dataStreams":
+            return httpx.Response(
+                200,
+                json={
+                    "dataStreams": [
+                        {
+                            "webStreamData": {
+                                "measurementId": "G-OTHER99999",
+                                "defaultUri": "https://other.example.com",
+                            }
+                        }
+                    ]
+                },
+            )
+        if path == "/v1beta/properties/987654321/dataStreams":
+            return httpx.Response(
+                200,
+                json={
+                    "dataStreams": [
+                        {
+                            "webStreamData": {
+                                "measurementId": "G-F515P6E1CQ",
+                                "defaultUri": "https://akiya-atlas.com",
+                            }
+                        }
+                    ]
+                },
+            )
+        return httpx.Response(404)
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        prop_id, err = discover_ga4_property_id(
+            client,
+            {"Authorization": "Bearer test-token"},
+            measurement_id="G-F515P6E1CQ",
+            site_host="akiya-atlas.com",
+        )
+    assert err == ""
+    assert prop_id == "987654321"
 
 
 def test_report_period_ranges_in_jst() -> None:
@@ -135,25 +194,13 @@ def test_classify_page_kind() -> None:
     assert classify_page_kind("/go/kaitai-110/owners-consult/") == "広告転送"
 
 
-def test_integrated_report_and_email_rendering(sample_ws: Workspace) -> None:
-    rum_now = RumWindowStats(
-        status="ok",
-        page_views=420,
-        visits=310,
-        by_path={
-            "/": 120,
-            "/nagano/202193-tomi/": 180,
-            "/owners/": 25,
-            "/go/kaitai-110/owners-consult/": 3,
-        },
-        hourly_jst={**dict.fromkeys(range(24), 5), 21: 65},
-        devices={"mobile": 280, "desktop": 130, "tablet": 10},
-        referrers={"www.google.com": 210, "search.yahoo.co.jp": 40},
-    )
-    rum_prev = RumWindowStats(status="ok", page_views=350, visits=260, by_path={"/owners/": 15})
-
+def test_ga4_only_report_and_email_rendering(
+    sample_ws: Workspace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GA4_MEASUREMENT_ID", "G-F515P6E1CQ")
     ga4_now = Ga4WindowStats(
         status="ok",
+        property_id="987654321",
         page_views=450,
         active_users=330,
         sessions=360,
@@ -163,41 +210,24 @@ def test_integrated_report_and_email_rendering(sample_ws: Workspace) -> None:
             "/owners/": 30,
             "/go/kaitai-110/owners-consult/": 4,
         },
+        users_by_path={
+            "/": 100,
+            "/nagano/202193-tomi/": 150,
+            "/owners/": 24,
+        },
         hourly_jst={**dict.fromkeys(range(24), 6), 21: 70},
         devices={"mobile": 300, "desktop": 140, "tablet": 10},
-        referrers={"google": 240, "(direct)": 80},
+        referrers={"google / organic": 240, "(direct) / (none)": 80},
         events={"official_link_click": 48, "owner_cta_click": 12, "affiliate_click": 4},
     )
     ga4_prev = Ga4WindowStats(
-        status="ok", page_views=360, active_users=270, by_path={"/owners/": 20}
-    )
-
-    low_page = SearchPageStat(
-        path="/kochi/392031-aki/", impressions=120, clicks=1, position_weighted=960.0
-    )
-    gsc_now = SearchWindowStats(
         status="ok",
-        impressions=1500,
-        clicks=65,
-        ctr_pct=4.3,
-        avg_position=8.2,
-        by_path={
-            "/nagano/202193-tomi/": SearchPageStat(
-                path="/nagano/202193-tomi/", impressions=200, clicks=18, position_weighted=1300.0
-            ),
-            "/kochi/392031-aki/": low_page,
-        },
-        top_queries=[
-            SearchQueryStat(
-                query="東御市 空き家バンク", impressions=90, clicks=14, position_weighted=540.0
-            )
-        ],
-        low_ctr_pages=[low_page],
-        indexed_urls=1844,
-        inspected_urls=2400,
-        submitted_urls=6126,
+        property_id="987654321",
+        page_views=360,
+        active_users=270,
+        by_path={"/owners/": 20},
+        events={"official_link_click": 32},
     )
-    gsc_prev = SearchWindowStats(status="ok", impressions=1200, clicks=50)
 
     data = build_analytics_report_data(
         sample_ws,
@@ -205,9 +235,7 @@ def test_integrated_report_and_email_rendering(sample_ws: Workspace) -> None:
         "previous",
         now_utc=datetime(2026, 11, 30, 1, 0, tzinfo=UTC),
         with_ai=False,
-        rum_override=(rum_now, rum_prev),
         ga4_override=(ga4_now, ga4_prev),
-        gsc_override=(gsc_now, gsc_prev),
     )
     from akiya_atlas.ai_analyst import build_rule_based_commentary
 
@@ -216,19 +244,126 @@ def test_integrated_report_and_email_rendering(sample_ws: Workspace) -> None:
     assert data.kpi.traffic_source_label == "GA4"
     assert data.kpi.page_views == 450
     assert data.kpi.pv_delta_pct == 25.0
-    assert data.kpi.owners_pv == 30
     assert data.kpi.official_link_clicks == 48
+    assert data.kpi.official_clicks_delta_pct == 50.0
+    assert data.kpi.owners_pv == 30
     assert data.kpi.ad_clicks == 4
     assert data.peak_hour == 21
     assert len(data.ai_commentary.proposals) == 3
 
     subject, html, text = render_analytics_report_email(data)
     assert subject.startswith("[空き家アトラス] 週次レポート")
-    assert "450PV" in subject and "検索65Click" in subject and "広告4Click" in subject
+    assert "450PV (330UU)" in subject
+    assert "公式送客48回" in subject
+    assert "広告4回" in subject
     assert "🤖 AI アナリスト総評" in html
-    assert "東御市 空き家バンク" in html
-    assert "/kochi/392031-aki/" in html
+    assert "Google 自然検索" in html
+    assert "/nagano/202193-tomi/" in html
+    assert "Search Console" not in html
+    assert "Cloudflare RUM" not in html
     assert "案1:" in text
+
+
+def test_finalize_protects_pending_extract_records_from_false_stale(
+    sample_ws: Workspace,
+) -> None:
+    now = datetime(2026, 11, 29, 0, 0, tzinfo=UTC)
+    old_seen = (now - timedelta(days=45)).isoformat()
+
+    url_pending = "https://www.city.tomi.nagano.jp/akiya/pending"
+    url_done = "https://www.city.tomi.nagano.jp/akiya/done"
+
+    r_pending = _listing("nagano-tomi", "202193", "101", deal_type="sale")
+    r_pending["source_url"] = url_pending
+    r_pending["last_seen_at"] = old_seen
+
+    r_gone = _listing("nagano-tomi", "202193", "102", deal_type="sale")
+    r_gone["source_url"] = url_done
+    r_gone["last_seen_at"] = old_seen
+
+    rec_file = sample_ws.data_dir / "records" / "nagano-tomi.jsonl"
+    rec_file.write_text(
+        "\n".join(json.dumps(r, ensure_ascii=False) for r in (r_pending, r_gone)) + "\n",
+        encoding="utf-8",
+    )
+
+    state = CrawlState()
+    # 101 の元ページ: HTTP取得は成功しているが内容変化後に LLM エラーで pending_extract のまま
+    state.urls[url_pending] = UrlState(
+        url=url_pending,
+        source_id="nagano-tomi",
+        kind="listing_index",
+        content_hash="new_hash",
+        extracted_hash="old_hash",
+        fetched_at=now,
+        pending_extract=True,
+    )
+    # 102 の元ページ: 新しい内容の抽出まで完了したが 102 はもう一覧に無かった
+    state.urls[url_done] = UrlState(
+        url=url_done,
+        source_id="nagano-tomi",
+        kind="listing_index",
+        content_hash="same_hash",
+        extracted_hash="old_done_hash",
+        fetched_at=now,
+        pending_extract=False,
+    )
+    # ※ url_done を「抽出完了済み」にするため content_hash == extracted_hash ではなく、
+    # 抽出完了時点で存在しなかったレコードを再現: extracted_hash == content_hash にすると
+    # mark_read が「一覧ページを読めた」として同URLの物件を進めてしまうが、
+    # 個別詳細URLが 404 になったケース（error あり）を検証する
+    state.urls[url_done] = UrlState(
+        url=url_done,
+        source_id="nagano-tomi",
+        kind="listing_detail",
+        content_hash="same_hash",
+        extracted_hash="same_hash",
+        fetched_at=now - timedelta(days=45),
+        error="HTTP 404",
+        pending_extract=False,
+    )
+    state.save(sample_ws.state_dir / "crawl.json")
+
+    service.finalize(sample_ws, now=now)
+
+    after = RecordStore(rec_file)
+    # 未抽出ページの物件は 45 日経過していても誤って stale にならない
+    assert after.get(r_pending["record_id"])["status"] == "active"
+    # 取得エラー（404）で 45 日経過した物件は正しく stale になる
+    assert after.get(r_gone["record_id"])["status"] == "stale"
+
+
+def test_check_extract_health_script(tmp_path: Path) -> None:
+    script_path = REPO / ".github" / "scripts" / "check_extract_health.py"
+    spec = importlib.util.spec_from_file_location("check_extract_health", script_path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    bad_report = tmp_path / "latest-extract.json"
+    bad_report.write_text(
+        json.dumps(
+            {
+                "counts": {"extract": {"llm_errors": 28}},
+                "errors": [
+                    "https://example.lg.jp/akiya: Anthropic API error (HTTP 401): "
+                    '{"error":{"type":"authentication_error","message":"invalid x-api-key"}}'
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    healthy, reason = mod.inspect_extract_run(bad_report)
+    assert not healthy
+    assert "401" in reason
+
+    ok_report = tmp_path / "ok-extract.json"
+    ok_report.write_text(
+        json.dumps({"counts": {"extract": {"pages": 12}}, "errors": []}),
+        encoding="utf-8",
+    )
+    healthy_ok, _ = mod.inspect_extract_run(ok_report)
+    assert healthy_ok
 
 
 def test_reply_parser_and_subject_isolation() -> None:
@@ -243,14 +378,12 @@ def test_reply_parser_and_subject_isolation() -> None:
     assert inst == "案1を実装して\nよろしくお願いします。"
     assert "案1: 市町村ページの導線強化" in ctx
 
-    # 空き家アトラス宛て返信・直接指示のみ受理
     assert is_target_instruction_subject(
         "Re: [空き家アトラス] 日次レポート (2026/11/28) | 120PV", True
     )
     assert is_target_instruction_subject("[空き家アトラス指示] トップの見出しを調整して", False)
     assert is_target_instruction_subject("[AKIYA指示] 案2を進めて", False)
 
-    # 自身の自動返信メールや cammetry2 のメールには絶対に反応しない
     assert not is_target_instruction_subject("[AI受付] Re: [空き家アトラス] 日次レポート", True)
     assert not is_target_instruction_subject(
         "[AI対応完了] Re: [空き家アトラス] 日次レポート", True
@@ -266,7 +399,6 @@ def test_quota_delay_and_sqlite_state_store(tmp_path: Path) -> None:
         '"short_error": "Individual quota reached. Resets in 1h 10m 0s"}'
     )
     delay = parse_quota_reset_delay_seconds(sample_err)
-    # 70分 (4200秒) + 2分バッファ (120秒) = 4320秒
     assert delay == 4320
     assert parse_quota_reset_delay_seconds("SyntaxError: invalid syntax") is None
 

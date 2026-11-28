@@ -10,7 +10,7 @@
       "code": "182010",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-14",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.fukui.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.fukui.lg.jp/",
       "external_links": [],
@@ -39,7 +39,7 @@
       "code": "182028",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-14",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.tsuruga.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.tsuruga.lg.jp/",
       "external_links": [],
@@ -70,7 +70,7 @@
       "code": "182044",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-14",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "福井県内市町リンク集に掲載された公式サイト（www1.city.obama.fukui.jp）",
       "evidence_url": "https://www.pref.fukui.lg.jp/doc/dx-suishin/shimachi_list.html",
       "external_links": [],
@@ -103,7 +103,7 @@
       "code": "182052",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-14",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.ono.fukui.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.ono.fukui.jp/",
       "external_links": [],
@@ -127,19 +127,14 @@
     },
     {
       "alternatives": [],
-      "bank_status": "available",
       "bank_url": "https://www.city.katsuyama.fukui.jp/soshiki/16/410.html",
       "code": "182061",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.katsuyama.fukui.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.katsuyama.fukui.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 25）。抽出側の課題として保留",
-      "held_since": "2026-11-10",
       "listing_rows": 25,
       "listing_score": 1.0,
       "name": "勝山市",
@@ -152,8 +147,7 @@
       "prefecture": "福井県",
       "prefecture_slug": "fukui",
       "proposed_action": "承認",
-      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ"
     },
     {
       "alternatives": [],
@@ -161,7 +155,7 @@
       "code": "182079",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-14",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.sabae.fukui.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.sabae.fukui.jp/",
       "external_links": [],
@@ -185,37 +179,32 @@
     {
       "alternatives": [
         "https://www.city.awara.lg.jp/mokuteki/life/jyutaku1/index.html",
+        "https://www.city.awara.lg.jp/mokuteki/life/jyutaku1/p015621.html",
         "https://www.city.awara.lg.jp/mokuteki/life/jyutaku1/p008646.html",
         "https://www.city.awara.lg.jp/mokuteki/life/jyutaku1/p001354.html",
-        "https://www.city.awara.lg.jp/mokuteki/life/jyutaku1/p011117.html",
-        "https://www.city.awara.lg.jp/dept/souzousenryakubu/kyoudo/index.html"
+        "https://www.city.awara.lg.jp/mokuteki/life/jyutaku1/p011117.html"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.city.awara.lg.jp/mokuteki/life/jyutaku1/p001478.html",
       "code": "182087",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.awara.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.awara.lg.jp/",
       "external_links": [
         {
-          "label": "「at home 空き家バンク」 (アットホーム株式会社)",
+          "label": "「at home 空き家バンク」 （アットホーム株式会社）",
           "url": "https://awara-c18208.akiya-athome.jp/"
         },
         {
-          "label": "「LIFULL HOME’S 空き家バンク」 (株式会社LIFULL)",
+          "label": "「LIFULL HOME’S 空き家バンク」 （株式会社LIFULL）",
           "url": "https://www.homes.co.jp/akiyabank/fukui/awara/"
         },
         {
-          "label": "LIFULL空き家バンクバナー",
+          "label": "homes.co.jp",
           "url": "http://www.homes.co.jp/akiyabank/fukui/awara/"
         }
       ],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 38）。抽出側の課題として保留",
-      "held_since": "2026-11-10",
       "listing_rows": 38,
       "listing_score": 1.0,
       "name": "あわら市",
@@ -229,7 +218,12 @@
       "prefecture_slug": "fukui",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.city.awara.lg.jp/mokuteki/life/jyutaku1/p011117.html",
+        "https://www.city.awara.lg.jp/mokuteki/health/health04/health0404/p000081.html",
+        "https://www.city.awara.lg.jp/mokuteki/industry/industry0401/p010615.html",
+        "https://www.city.awara.lg.jp/mokuteki/life/life13/koyouroudou/p001367.html"
+      ]
     },
     {
       "alternatives": [],
@@ -237,7 +231,7 @@
       "code": "182095",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-14",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.echizen.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.echizen.lg.jp/",
       "external_links": [],
@@ -311,8 +305,7 @@
       "code": "183229",
       "confidence": 0.8975,
       "cross_linked": false,
-      "empty_checked_on": "2026-11-22",
-      "evidence_checked_on": "2026-10-14",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.eiheiji.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.eiheiji.lg.jp/",
       "external_links": [],
@@ -341,7 +334,7 @@
       "code": "183822",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-14",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.ikeda.fukui.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.ikeda.fukui.jp/",
       "external_links": [],
@@ -365,7 +358,7 @@
       "code": "184047",
       "confidence": 0.75,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-14",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.minamiechizen.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.minamiechizen.lg.jp/",
       "external_links": [],
@@ -397,7 +390,7 @@
       "code": "184233",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-14",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.echizen.fukui.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.echizen.fukui.jp/",
       "external_links": [],
@@ -416,32 +409,35 @@
       "reason": "空き家バンクの制度案内ページ（物件は登録制など）。リンクのみ"
     },
     {
-      "alternatives": [],
-      "bank_status": "review",
-      "bank_url": null,
+      "alternatives": [
+        "https://www.town.fukui-mihama.lg.jp/life/1/11/198/"
+      ],
+      "bank_url": "https://www.town.fukui-mihama.lg.jp/site/iju/487.html",
       "code": "184420",
-      "confidence": 0.2,
+      "confidence": 0.8135,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": null,
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "福井県内市町リンク集に掲載された公式サイト（www.town.fukui-mihama.lg.jp）",
       "evidence_url": "https://www.pref.fukui.lg.jp/doc/dx-suishin/shimachi_list.html",
-      "external_links": [],
-      "extract_gap": false,
-      "listing_rows": null,
-      "listing_score": null,
+      "external_links": [
+        {
+          "label": "全国版空家バンク（美浜町）",
+          "url": "https://mihama-t18442.akiya-athome.jp/"
+        }
+      ],
+      "listing_rows": 3,
+      "listing_score": 0.43,
       "name": "美浜町",
       "name_kana": "ﾐﾊﾏﾁｮｳ",
       "official_url": "www.town.fukui-mihama.lg.jp",
-      "operator_kind": "unknown",
-      "page_class": null,
+      "operator_kind": "municipality",
+      "page_class": "listing_index",
       "pagination_pattern": null,
-      "policy": "pending",
+      "policy": "crawl",
       "prefecture": "福井県",
       "prefecture_slug": "fukui",
-      "proposed_action": "URL修正",
-      "reason": "物件の一覧ではなかった（0 件・物件番号なし）。公式へのリンクのみ",
-      "subsidy_urls": []
+      "proposed_action": "承認",
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ"
     },
     {
       "alternatives": [],
@@ -449,7 +445,7 @@
       "code": "184811",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-14",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.takahama.fukui.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.takahama.fukui.jp/",
       "external_links": [],
@@ -477,7 +473,7 @@
       "code": "184837",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-15",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "福井県内市町リンク集に掲載された公式サイト（www.town.ohi.fukui.jp）",
       "evidence_url": "https://www.pref.fukui.lg.jp/doc/dx-suishin/shimachi_list.html",
       "external_links": [],
@@ -499,32 +495,33 @@
       ]
     },
     {
-      "alternatives": [],
-      "bank_status": "none",
-      "bank_url": "https://www.town.fukui-wakasa.lg.jp/",
+      "alternatives": [
+        "https://www.town.fukui-wakasa.lg.jp/kurashi_tetsuzuki/teizyu/1813.html"
+      ],
+      "bank_url": "https://www.town.fukui-wakasa.lg.jp/kurashi_tetsuzuki/sumai/1825.html",
       "code": "185019",
-      "confidence": 0.6,
+      "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-04",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "福井県内市町リンク集に掲載された公式サイト（www.town.fukui-wakasa.lg.jp）",
       "evidence_url": "https://www.pref.fukui.lg.jp/doc/dx-suishin/shimachi_list.html",
       "external_links": [],
-      "extract_gap": false,
-      "listing_rows": null,
-      "listing_score": null,
+      "listing_rows": 33,
+      "listing_score": 1.0,
       "name": "若狭町",
       "name_kana": "ﾜｶｻﾁｮｳ",
       "official_url": "www.town.fukui-wakasa.lg.jp",
       "operator_kind": "municipality",
-      "page_class": null,
-      "pagination_pattern": null,
-      "policy": "link_only",
+      "page_class": "listing_index",
+      "pagination_pattern": "https?://www\\.town\\.fukui\\-wakasa\\.lg\\.jp/kurashi_tetsuzuki/sumai/1825\\.html/?\\?(?:.*&)?(?:page|p|pg|pagenum|page_no|pageno)=\\d+",
+      "policy": "crawl",
       "prefecture": "福井県",
       "prefecture_slug": "fukui",
       "proposed_action": "承認",
-      "reason": "物件の一覧ではなかった（0 件・物件番号なし）。公式へのリンクのみ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
+      "subsidy_urls": [
+        "https://www.town.fukui-wakasa.lg.jp/kurashi_tetsuzuki/kankyohozen/2797.html"
+      ]
     }
   ]
 }

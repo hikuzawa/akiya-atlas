@@ -1,27 +1,25 @@
-# アクセス解析レポート配信 & メール返信自動改修エージェント 運用手順書
+# アクセス解析レポート配信（GA4 単独）& メール返信自動改修エージェント 運用手順書
 
-`cammetry2` と同様に、日次・週次・月次のアクセス解析 HTML メール（AI アナリスト総評＋改善案①②③付き）を受け取り、そのメールに「案1を実装して」等と返信するだけで自動実装・公開前検査・Cloudflare Pages 本番反映まで回すための手順書です。
+`cammetry2` と同様に、Google Analytics 4（GA4）単独で集計した日次・週次・月次のアクセス解析 HTML メール（AI アナリスト総評＋改善案①②③付き）を受け取り、そのメールに「案1を実装して」等と返信するだけで自動実装・公開前検査・Cloudflare Pages 本番反映まで回すための手順書です。
 
 ---
 
-## 1. 事前準備（Google Analytics 4・Cloudflare・Gmail）
+## 1. 事前準備（GA4・Gmail）
 
-### 1-1. Google Analytics 4（GA4）の設定
-1. [Google Analytics](https://analytics.google.com/) で空き家アトラス用の GA4 プロパティを作成し、ウェブストリーム（`https://akiya-atlas.com`）から **測定 ID（`G-XXXXXXXXXX`）** と **プロパティ ID（数字のみ、例: `123456789`）** を控えます。
-2. [Google Cloud Console](https://console.cloud.google.com/) で（Search Console 用のサービスアカウントと同じプロジェクトで）**Google Analytics Data API** を有効化します。
-3. GA4 管理画面の「プロパティのアクセス管理」を開き、Search Console で使っているサービスアカウントのメールアドレス（`xxx@xxx.iam.gserviceaccount.com`）を **「閲覧者（Viewer）」** 権限で追加します。
-   - これにより、`.env` の `GOOGLE_SEARCH_CONSOLE_KEY` をそのまま GA4 集計にも共用できます（別キーにしたい場合のみ `GA4_SERVICE_ACCOUNT_KEY` を設定）。
-4. 本番サイトの HTML にも GA4 タグを埋め込むため、GitHub Secrets に測定 ID を登録します：
-   ```bash
-   gh secret set GA4_MEASUREMENT_ID --repo hikuzawa/akiya-atlas
-   # 即時反映したい場合
-   gh workflow run pipeline.yml -f mode=deploy-only -f deploy=true
-   ```
-5. **自分のアクセスの除外（オプトアウト）**:
-   PC・スマホそれぞれのブラウザで一度だけ `https://akiya-atlas.com/about/?optout=1#analytics-optout` を開くと、そのブラウザに除外設定が保存され、GA4 の統計・クリック計測から自分の操作が除外されます。
+### 1-1. Web サイト側の GA4 計測（設定済み: `G-F515P6E1CQ`）
+- 公開サイト（`https://akiya-atlas.com`）への GA4 タグ埋め込みは **`GA4_MEASUREMENT_ID=G-F515P6E1CQ` だけで完了** しています。GA4 の管理画面（リアルタイム・レポート画面）でそのままアクセス数・クリックイベントを確認できます。
+- **自分のアクセスの除外（オプトアウト）**:
+  PC・スマホそれぞれのブラウザで一度だけ `https://akiya-atlas.com/about/?optout=1#analytics-optout` を開くと、そのブラウザに除外設定が保存され、GA4 の統計・クリック計測から自分の操作が除外されます。
 
-### 1-2. Cloudflare Web Analytics 読み取り権限の確認
-`.env` の `CLOUDFLARE_API_TOKEN` に **Account > Account Analytics: Read** 権限が含まれていることを確認してください（これがあると `/go/` 広告枠クリック数・時間帯・デバイス・参照元も取得できます）。
+### 1-2. HTML メールレポートに GA4 の数値を自動取得させる設定（任意）
+プログラムから Google のサーバーへアクセスして数値を読み取るため、サービスアカウントの閲覧権限のみ設定します（**数値のプロパティ ID は `G-F515P6E1CQ` から自動解決されるため手入力不要です**）。
+
+1. [Google Cloud Console](https://console.cloud.google.com/) でプロジェクトを開き、以下の 2 つの API を有効化します：
+   - **Google Analytics Data API**（数値レポート取得用）
+   - **Google Analytics Admin API**（`G-F515P6E1CQ` からプロパティ ID を自動解決するため）
+2. 「IAM と管理 > サービスアカウント」でサービスアカウントを作成し、JSON キーを発行します。
+3. GA4 管理画面の「プロパティのアクセス管理」を開き、発行したサービスアカウントのメールアドレス（`xxx@xxx.iam.gserviceaccount.com`）を **「閲覧者（Viewer）」** 権限で追加します。
+4. JSON キーを base64 1行（または JSON 文字列）にして `.env` の `GA4_SERVICE_ACCOUNT_KEY=` に設定します。
 
 ### 1-3. Gmail アプリパスワードの設定
 `cammetry2` で使用している Gmail アカウントとアプリパスワードをそのまま共用できます。
@@ -48,17 +46,10 @@ nano .env
 ### `.env` に設定する項目
 
 ```env
-# 抽出・AI分析用（任意だが設定推奨）
-ANTHROPIC_API_KEY=sk-ant-...
-
-# Cloudflare RUM 集計用（Account Analytics: Read 権限つきトークン）
-CLOUDFLARE_API_TOKEN=...
-CLOUDFLARE_ACCOUNT_ID=...
-
-# Search Console & GA4 集計用（base64化したサービスアカウントJSON 1行）
-GOOGLE_SEARCH_CONSOLE_KEY=...
-GA4_MEASUREMENT_ID=G-...
-GA4_PROPERTY_ID=123456789
+# GA4 測定 ID（設定済み）と API 読み取り用サービスアカウント鍵
+GA4_MEASUREMENT_ID=G-F515P6E1CQ
+GA4_SERVICE_ACCOUNT_KEY=...
+# ※ GA4_PROPERTY_ID は空のままで G-F515P6E1CQ から自動解決されます
 
 # Gmail 送受信（cammetry2 と同じ設定でOK）
 SMTP_USER=あなたのGmailアドレス
@@ -78,7 +69,7 @@ gh auth setup-git
 ## 3. 動作確認コマンド（手元 PC / Raspberry Pi 共通）
 
 ```bash
-# 1. 環境診断（agy / gh / GA4 / Cloudflare / Gmail の設定確認）
+# 1. 環境診断（agy / gh / GA4 / Gmail の設定確認）
 uv run akiya-atlas ai-agent --check-only
 
 # 2. レポートを手元でプレビュー生成（メール送信せず HTML を確認）
@@ -122,7 +113,7 @@ sudo systemctl restart akiya-atlas-ai-agent
    毎日・毎週・毎月届く `[空き家アトラス] ...` のメールに返信し、本文の先頭に以下のように書くだけです：
    - `案1を実装して`
    - `案2と案3の間を取って、市町村ページの /owners/ 導線カードにもう少し補助制度件数が分かる説明を足して`
-   - `いま一番表示されていてクリックされていない市町村ページの原因を調べて教えて`（質問のみの場合はコードを触らず `[AI回答]` メールが返ります）
+   - `いま一番閲覧されている市町村ページから近隣自治体へ回遊しやすくするにはどうすべき？`（質問のみの場合はコードを触らず `[AI回答]` メールが返ります）
 2. **新規メールで直接指示を送る**:
    件名に `[空き家アトラス指示]` または `[AKIYA指示]` を入れて自分宛て（`SMTP_USER`）にメールを送ると、レポートへの返信でなくても同じ自動改修フローが起動します。
 3. **自動安全装置**:

@@ -1,6 +1,7 @@
-"""統合アクセス解析レポートデータ構築（Cloudflare RUM + GA4 + Search Console + アフィリエイト枠）。
+"""GA4 専用アクセス解析レポートデータ構築。
 
-日次・週次・月次の期間計算（JST基準）と、前期比較・時間帯傾向・ページ種別分析・改善候補の抽出を行う。
+日次・週次・月次の期間計算（JST基準）と、GA4 Data API の数値（PV・UU・セッション・
+自治体公式リンク送客・`/owners/` 到達・`/go/` 広告枠クリック・時間帯・デバイス・流入元）を集計する。
 """
 
 from __future__ import annotations
@@ -13,17 +14,8 @@ from typing import Literal
 from sitemill.settings import Workspace
 
 from akiya_atlas import affiliates
-from akiya_atlas.analytics_clients import (
-    JST,
-    Ga4WindowStats,
-    RumWindowStats,
-    SearchPageStat,
-    SearchQueryStat,
-    SearchWindowStats,
-    fetch_cloudflare_rum,
-    fetch_ga4_report,
-    read_search_console_window,
-)
+from akiya_atlas.analytics_clients import JST, Ga4WindowStats, fetch_ga4_report
+from akiya_atlas.env_config import resolve_ga4_measurement_id
 
 ReportType = Literal["daily", "weekly", "monthly"]
 ReportRangeMode = Literal["previous", "current"]
@@ -67,25 +59,22 @@ class AiAnalystCommentary:
 
 @dataclass
 class KpiSummary:
-    """レポート冒頭の主要 KPI 4カード用データ。"""
+    """レポート冒頭の主要 KPI 4カード用データ（GA4 単独集計）。"""
 
-    traffic_source_label: str  # "GA4" | "Cloudflare RUM" | "計測待機中"
+    traffic_source_label: str  # "GA4" | "GA4 (API未連携)"
     page_views: int = 0
     unique_visitors: int = 0
+    sessions: int = 0
     prev_page_views: int = 0
     pv_delta_pct: float | None = None
 
-    search_clicks: int = 0
-    search_impressions: int = 0
-    search_ctr_pct: float = 0.0
-    search_avg_position: float = 0.0
-    prev_search_clicks: int = 0
-    search_clicks_delta_pct: float | None = None
-    search_lag_note: str = ""
+    official_link_clicks: int = 0
+    official_ctr_pct: float = 0.0
+    prev_official_link_clicks: int = 0
+    official_clicks_delta_pct: float | None = None
 
     owners_pv: int = 0
     owners_reach_pct: float = 0.0
-    official_link_clicks: int = 0
     owner_cta_clicks: int = 0
     prev_owners_pv: int = 0
     owners_delta_pct: float | None = None
@@ -106,15 +95,13 @@ class HourlySlot:
 
 @dataclass
 class PageTrafficRow:
-    """人気ページランキング行（PV + Search Console 指標統合）。"""
+    """人気ページランキング行（GA4 PV・UU・構成比）。"""
 
     path: str
     kind_label: str
     page_views: int
-    search_impressions: int = 0
-    search_clicks: int = 0
-    search_ctr_pct: float = 0.0
-    search_position: float = 0.0
+    active_users: int = 0
+    share_pct: float = 0.0
 
 
 @dataclass
@@ -144,7 +131,7 @@ class DeviceBreakdown:
 
 @dataclass
 class ReferrerRow:
-    """流入元ホスト・チャネル集計。"""
+    """流入チャネル集計（GA4 sessionSourceMedium）。"""
 
     source: str
     label_ja: str
@@ -154,7 +141,7 @@ class ReferrerRow:
 
 @dataclass
 class AnalyticsReportData:
-    """HTMLメール・CLIプレビュー・AI分析で共有する統合レポートデータ。"""
+    """HTMLメール・CLIプレビュー・AI分析で共有する GA4 レポートデータ。"""
 
     report_type: ReportType
     period_key: str
@@ -163,7 +150,10 @@ class AnalyticsReportData:
     generated_at_ja: str
     site_url: str
     site_name: str
-    sources_status: dict[str, str]
+    ga4_measurement_id: str
+    ga4_property_id: str
+    ga4_status: str
+    ga4_error: str
     kpi: KpiSummary
     insights: list[str]
     hourly_jst: list[HourlySlot]
@@ -172,15 +162,9 @@ class AnalyticsReportData:
     peak_hour_share_pct: float
     top_pages: list[PageTrafficRow]
     page_kind_shares: list[tuple[str, int, float]]
-    low_ctr_pages: list[SearchPageStat]
-    top_queries: list[SearchQueryStat]
     placements: list[PlacementClickRow]
     devices: DeviceBreakdown
     referrers: list[ReferrerRow]
-    indexed_urls: int
-    inspected_urls: int
-    submitted_urls: int
-    not_indexed_top: list[tuple[str, int]]
     ai_commentary: AiAnalystCommentary | None = None
 
 
@@ -209,7 +193,6 @@ def resolve_report_period_range(
         )
 
     if report_type == "weekly":
-        # 月曜始まりの週
         this_monday = today - timedelta(days=today.weekday())
         if mode == "current":
             start = this_monday
@@ -293,34 +276,36 @@ def classify_page_kind(path: str) -> str:
 
 
 def _label_referrer(raw: str) -> str:
-    low = raw.lower()
-    if low in ("(direct)", "direct", "(none)"):
+    low = raw.lower().strip()
+    if low in ("(direct)", "direct", "(none)", "(direct) / (none)"):
         return "直接流入 / ブックマーク"
-    if "google." in low or low == "google":
-        return f"Google 検索 ({raw})"
-    if "yahoo." in low or low == "yahoo":
-        return f"Yahoo! 検索 ({raw})"
-    if "bing." in low or low == "bing":
-        return f"Bing 検索 ({raw})"
+    if "google" in low and "organic" in low:
+        return "Google 自然検索"
+    if "yahoo" in low and "organic" in low:
+        return "Yahoo! 自然検索"
+    if "bing" in low and "organic" in low:
+        return "Bing 自然検索"
+    if "google" in low:
+        return f"Google ({raw})"
+    if "yahoo" in low:
+        return f"Yahoo! ({raw})"
+    if "bing" in low:
+        return f"Bing ({raw})"
     if "t.co" in low or "twitter" in low or "x.com" in low:
         return f"X / Twitter ({raw})"
     return raw
 
 
-def _count_ad_clicks(rum: RumWindowStats, ga4: Ga4WindowStats) -> tuple[int, dict[str, int]]:
-    """案件・枠別の `/go/` クリック数を集計する。"""
+def _count_ad_clicks(ga4: Ga4WindowStats) -> tuple[int, dict[str, int]]:
+    """GA4 のパス別 PV とイベントから案件・枠別の `/go/` クリック数を集計する。"""
     per_path: dict[str, int] = {}
     targets = affiliates.go_targets()
     for t in targets:
-        rum_n = rum.by_path.get(t.url_path, 0)
-        ga_n = ga4.by_path.get(t.url_path, 0)
-        per_path[t.url_path] = max(rum_n, ga_n)
+        per_path[t.url_path] = ga4.by_path.get(t.url_path, 0)
 
-    # 宣言外の /go/ パスがあれば加算
-    for src_map in (rum.by_path, ga4.by_path):
-        for p, n in src_map.items():
-            if p.startswith("/go/") and p not in per_path:
-                per_path[p] = max(per_path.get(p, 0), n)
+    for p, n in ga4.by_path.items():
+        if p.startswith("/go/") and p not in per_path:
+            per_path[p] = n
 
     total_by_path = sum(per_path.values())
     ev_clicks = max(
@@ -337,74 +322,42 @@ def build_analytics_report_data(
     *,
     now_utc: datetime | None = None,
     with_ai: bool = True,
-    rum_override: tuple[RumWindowStats, RumWindowStats] | None = None,
     ga4_override: tuple[Ga4WindowStats, Ga4WindowStats] | None = None,
-    gsc_override: tuple[SearchWindowStats, SearchWindowStats] | None = None,
 ) -> AnalyticsReportData:
-    """全データソースを統合してレポート用データ構造を生成する。"""
+    """GA4 Data API の数値からレポート用データ構造を生成する。"""
     rng = resolve_report_period_range(report_type, mode, now_utc)
     now_jst = (now_utc or datetime.now(UTC)).astimezone(JST)
 
-    rum_now, rum_prev = rum_override or (
-        fetch_cloudflare_rum(ws, rng.start_day, rng.end_day),
-        fetch_cloudflare_rum(ws, rng.prev_start_day, rng.prev_end_day),
-    )
+    try:
+        measurement_id = resolve_ga4_measurement_id(ws.root) or ""
+    except ValueError:
+        measurement_id = ""
+
     ga4_now, ga4_prev = ga4_override or (
         fetch_ga4_report(ws, rng.start_day, rng.end_day),
         fetch_ga4_report(ws, rng.prev_start_day, rng.prev_end_day),
     )
-    gsc_now, gsc_prev = gsc_override or (
-        read_search_console_window(ws, rng.start_day, rng.end_day),
-        read_search_console_window(ws, rng.prev_start_day, rng.prev_end_day),
-    )
 
-    # Search Console は 2〜3 日の確定遅延があるため、日次で未確定 0 件なら直近確定 7 日を参考取得
-    search_lag_note = ""
-    if (
-        report_type == "daily"
-        and gsc_now.impressions == 0
-        and gsc_now.latest_available_day
-        and gsc_now.latest_available_day < rng.start_day.isoformat()
-    ):
-        latest_d = date.fromisoformat(gsc_now.latest_available_day)
-        fallback_gsc = read_search_console_window(ws, latest_d - timedelta(days=6), latest_d)
-        search_lag_note = (
-            f"※GSCは2〜3日確定遅延のため最新確定日({gsc_now.latest_available_day})"
-            "時点の検索語・改善候補を併記"
-        )
-        gsc_now.top_queries = fallback_gsc.top_queries
-        gsc_now.low_ctr_pages = fallback_gsc.low_ctr_pages
-
-    # 主軸ソースの決定（GA4 が稼働して値があるか RUM 未設定なら GA4、それ以外は RUM）
-    use_ga4_primary = ga4_now.status == "ok" and (
-        ga4_now.page_views > 0 or rum_now.status != "ok"
-    )
-    if use_ga4_primary:
+    if ga4_now.status == "ok":
         traffic_label = "GA4"
         pv_now = ga4_now.page_views
         uu_now = ga4_now.active_users
+        sess_now = ga4_now.sessions
         pv_prev = ga4_prev.page_views
         path_counts = dict(ga4_now.by_path)
+        users_by_path = dict(ga4_now.users_by_path)
         prev_path_counts = dict(ga4_prev.by_path)
         hourly_map = dict(ga4_now.hourly_jst)
         dev_map = dict(ga4_now.devices)
         ref_map = dict(ga4_now.referrers)
-    elif rum_now.status == "ok":
-        traffic_label = "Cloudflare RUM"
-        pv_now = rum_now.page_views
-        uu_now = rum_now.visits
-        pv_prev = rum_prev.page_views
-        path_counts = dict(rum_now.by_path)
-        prev_path_counts = dict(rum_prev.by_path)
-        hourly_map = dict(rum_now.hourly_jst)
-        dev_map = dict(rum_now.devices)
-        ref_map = dict(rum_now.referrers)
     else:
-        traffic_label = "計測待機中"
+        traffic_label = "GA4 (API未連携)"
         pv_now = 0
         uu_now = 0
+        sess_now = 0
         pv_prev = 0
         path_counts = {}
+        users_by_path = {}
         prev_path_counts = {}
         hourly_map = dict.fromkeys(range(24), 0)
         dev_map = {}
@@ -418,26 +371,27 @@ def build_analytics_report_data(
     )
     owners_reach_pct = round(owners_pv / pv_now * 100, 1) if pv_now else 0.0
 
-    ad_clicks_now, ad_per_path = _count_ad_clicks(rum_now, ga4_now)
-    ad_clicks_prev, _ = _count_ad_clicks(rum_prev, ga4_prev)
+    official_now = ga4_now.events.get("official_link_click", 0)
+    official_prev = ga4_prev.events.get("official_link_click", 0)
+    official_ctr_pct = round(official_now / pv_now * 100, 1) if pv_now else 0.0
+
+    ad_clicks_now, ad_per_path = _count_ad_clicks(ga4_now)
+    ad_clicks_prev, _ = _count_ad_clicks(ga4_prev)
     owners_ad_ctr_pct = round(ad_clicks_now / owners_pv * 100, 1) if owners_pv else 0.0
 
     kpi = KpiSummary(
         traffic_source_label=traffic_label,
         page_views=pv_now,
         unique_visitors=uu_now,
+        sessions=sess_now,
         prev_page_views=pv_prev,
         pv_delta_pct=_calc_delta_pct(pv_now, pv_prev),
-        search_clicks=gsc_now.clicks,
-        search_impressions=gsc_now.impressions,
-        search_ctr_pct=gsc_now.ctr_pct,
-        search_avg_position=gsc_now.avg_position,
-        prev_search_clicks=gsc_prev.clicks,
-        search_clicks_delta_pct=_calc_delta_pct(gsc_now.clicks, gsc_prev.clicks),
-        search_lag_note=search_lag_note,
+        official_link_clicks=official_now,
+        official_ctr_pct=official_ctr_pct,
+        prev_official_link_clicks=official_prev,
+        official_clicks_delta_pct=_calc_delta_pct(official_now, official_prev),
         owners_pv=owners_pv,
         owners_reach_pct=owners_reach_pct,
-        official_link_clicks=ga4_now.events.get("official_link_click", 0),
         owner_cta_clicks=ga4_now.events.get("owner_cta_click", 0),
         prev_owners_pv=prev_owners_pv,
         owners_delta_pct=_calc_delta_pct(owners_pv, prev_owners_pv),
@@ -466,26 +420,20 @@ def build_analytics_report_data(
         for k, n in sorted(kind_totals.items(), key=lambda kv: -kv[1])
     ]
 
-    # パス別PVがない場合（Cloudflare/GA4未設定時）でもGSCのクリック・表示上位ページを出す
-    candidate_paths = {p for p in path_counts if not p.startswith("/go/")} | set(gsc_now.by_path)
     page_rows: list[PageTrafficRow] = []
-    for p in candidate_paths:
-        g = gsc_now.by_path.get(p)
+    for p, n in path_counts.items():
+        if p.startswith("/go/"):
+            continue
         page_rows.append(
             PageTrafficRow(
                 path=p,
                 kind_label=classify_page_kind(p),
-                page_views=path_counts.get(p, 0),
-                search_impressions=g.impressions if g else 0,
-                search_clicks=g.clicks if g else 0,
-                search_ctr_pct=g.ctr_pct if g else 0.0,
-                search_position=g.position if g else 0.0,
+                page_views=n,
+                active_users=users_by_path.get(p, 0),
+                share_pct=round(n / non_go_total * 100, 1) if non_go_total else 0.0,
             )
         )
-    top_pages = sorted(
-        page_rows,
-        key=lambda r: (-r.page_views, -r.search_clicks, -r.search_impressions, r.path),
-    )[:10]
+    top_pages = sorted(page_rows, key=lambda r: (-r.page_views, -r.active_users, r.path))[:10]
 
     # アフィリエイト枠別集計（公開中の全枠を0回でも表示）
     placements: list[PlacementClickRow] = []
@@ -520,7 +468,7 @@ def build_analytics_report_data(
         tablet_pct=round(tab / dev_total * 100, 1) if dev_total else 0.0,
     )
 
-    # 流入元 TOP 6
+    # 流入チャネル TOP 6
     ref_total = sum(ref_map.values())
     referrers = [
         ReferrerRow(
@@ -532,13 +480,14 @@ def build_analytics_report_data(
         for src, cnt in sorted(ref_map.items(), key=lambda kv: -kv[1])[:6]
     ]
 
-    sources_status = {
-        "cloudflare_rum": rum_now.status + (f" ({rum_now.error})" if rum_now.error else ""),
-        "ga4": ga4_now.status + (f" ({ga4_now.error})" if ga4_now.error else ""),
-        "search_console": gsc_now.status,
-    }
-
-    insights = _build_insights(kpi, gsc_now, page_kind_shares, sources_status)
+    insights = _build_insights(
+        kpi,
+        page_kind_shares,
+        measurement_id=measurement_id,
+        property_id=ga4_now.property_id,
+        ga4_status=ga4_now.status,
+        ga4_error=ga4_now.error,
+    )
 
     report_data = AnalyticsReportData(
         report_type=report_type,
@@ -548,7 +497,10 @@ def build_analytics_report_data(
         generated_at_ja=now_jst.strftime("%Y/%m/%d %H:%M JST"),
         site_url=ws.site.base_url,
         site_name=ws.site.name,
-        sources_status=sources_status,
+        ga4_measurement_id=measurement_id,
+        ga4_property_id=ga4_now.property_id,
+        ga4_status=ga4_now.status,
+        ga4_error=ga4_now.error,
         kpi=kpi,
         insights=insights,
         hourly_jst=hourly_slots,
@@ -557,15 +509,9 @@ def build_analytics_report_data(
         peak_hour_share_pct=peak_share,
         top_pages=top_pages,
         page_kind_shares=page_kind_shares,
-        low_ctr_pages=gsc_now.low_ctr_pages,
-        top_queries=gsc_now.top_queries,
         placements=placements,
         devices=devices,
         referrers=referrers,
-        indexed_urls=gsc_now.indexed_urls,
-        inspected_urls=gsc_now.inspected_urls,
-        submitted_urls=gsc_now.submitted_urls,
-        not_indexed_top=gsc_now.not_indexed_top,
     )
 
     if with_ai:
@@ -578,17 +524,26 @@ def build_analytics_report_data(
 
 def _build_insights(
     kpi: KpiSummary,
-    gsc: SearchWindowStats,
     kind_shares: list[tuple[str, int, float]],
-    sources_status: dict[str, str],
+    *,
+    measurement_id: str,
+    property_id: str,
+    ga4_status: str,
+    ga4_error: str,
 ) -> list[str]:
-    """数値から自動で読み取れるハイライト箇条書きを作る。"""
+    """GA4 数値から自動で読み取れるハイライト箇条書きを作る。"""
     lines: list[str] = []
-    active_sources = [k for k, v in sources_status.items() if v.startswith("ok")]
-    lines.append(
-        f"有効データソース: {', '.join(active_sources) if active_sources else 'ローカル記録のみ'}"
-        f"（主軸PV集計: {kpi.traffic_source_label}）"
-    )
+    if ga4_status == "ok":
+        id_note = f"（測定ID: {measurement_id or '設定済'}" + (
+            f" / プロパティ: {property_id}）" if property_id else "）"
+        )
+        lines.append(f"集計データソース: Google Analytics 4 単独集計{id_note}")
+    else:
+        lines.append(
+            f"GA4 Web計測タグ（{measurement_id or '未設定'}）は本番稼働中です。"
+            f"メールレポートへのAPI数値連携は準備中: {ga4_error or ga4_status}"
+        )
+
     if kind_shares:
         top_k, top_n, top_pct = kind_shares[0]
         lines.append(
@@ -597,21 +552,12 @@ def _build_insights(
         )
     if kpi.page_views > 0:
         lines.append(
+            f"自治体公式ページ・補助制度への送客クリックは {kpi.official_link_clicks:,} 回"
+            f"（全PV対比 {kpi.official_ctr_pct}%）です。"
+        )
+        lines.append(
             f"広告枠のある `/owners/` への到達率は {kpi.owners_reach_pct}%"
             f"（{kpi.owners_pv:,} / {kpi.page_views:,} PV）、"
             f"広告転送クリックは {kpi.ad_clicks} 回です。"
         )
-    if kpi.official_link_clicks > 0:
-        lines.append(
-            "自治体の一次情報（空き家バンク公式・補助制度）への送客クリックが "
-            f"{kpi.official_link_clicks:,} 回発生しています。"
-        )
-    if gsc.inspected_urls > 0:
-        idx_pct = round(gsc.indexed_urls / gsc.inspected_urls * 100, 1)
-        lines.append(
-            f"Search Console URL検査の進捗: 検査済み {gsc.inspected_urls:,} 件中 "
-            f"{gsc.indexed_urls:,} 件（{idx_pct}%）がインデックス登録済みです。"
-        )
-    if kpi.search_lag_note:
-        lines.append(kpi.search_lag_note)
     return lines

@@ -10,7 +10,7 @@
       "code": "462012",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.kagoshima.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.kagoshima.lg.jp/",
       "external_links": [],
@@ -38,7 +38,7 @@
       "code": "462039",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.kanoya.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.kanoya.lg.jp/",
       "external_links": [],
@@ -72,7 +72,7 @@
       "code": "462047",
       "confidence": 0.824,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.makurazaki.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.makurazaki.lg.jp/",
       "external_links": [],
@@ -107,7 +107,7 @@
       "code": "462063",
       "confidence": 0.9115,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.akune.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.akune.lg.jp/",
       "external_links": [],
@@ -135,13 +135,11 @@
       "alternatives": [
         "https://www.city.kagoshima-izumi.lg.jp/kurashi/tochi/akiya/index.html"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.city.kagoshima-izumi.lg.jp/page/page_00815.html",
       "code": "462080",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "鹿児島県 県内市町村に掲載された公式サイト（www.city.kagoshima-izumi.lg.jp）",
       "evidence_url": "https://www.pref.kagoshima.jp/aa02/link/shichoson.html",
       "external_links": [
@@ -150,14 +148,11 @@
           "url": "https://www.homes.co.jp/akiyabank/"
         },
         {
-          "label": "アットホーム 空き家バンク",
+          "label": "アットホーム　空き家バンク",
           "url": "https://www.akiya-athome.jp/"
         }
       ],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 48）。抽出側の課題として保留",
-      "held_since": "2026-11-10",
-      "listing_rows": 48,
+      "listing_rows": 54,
       "listing_score": 1.0,
       "name": "出水市",
       "name_kana": "ｲｽﾞﾐｼ",
@@ -170,7 +165,12 @@
       "prefecture_slug": "kagoshima",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.city.kagoshima-izumi.lg.jp/page/page_013366.html",
+        "https://www.city.kagoshima-izumi.lg.jp/page/page_06573.html",
+        "https://www.city.kagoshima-izumi.lg.jp/page/page_20115.html",
+        "https://www.city.kagoshima-izumi.lg.jp/kurashi/tochi/juutakueco/index.html"
+      ]
     },
     {
       "alternatives": [
@@ -180,7 +180,7 @@
       "code": "462101",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.ibusuki.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.ibusuki.lg.jp/",
       "external_links": [],
@@ -204,7 +204,7 @@
       "code": "462136",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.nishinoomote.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.nishinoomote.lg.jp/",
       "external_links": [],
@@ -223,32 +223,36 @@
       "reason": "公式サイトは確認できたが物件ページを特定できず。公式へのリンクのみ"
     },
     {
-      "alternatives": [],
-      "bank_status": "info",
-      "bank_url": "https://www.city.tarumizu.lg.jp/hisho/kurashi/sangyo/teju/akiya/index.html",
+      "alternatives": [
+        "https://www.city.tarumizu.lg.jp/hisho/kurashi/sangyo/teju/akiya/index.html"
+      ],
+      "bank_url": "https://www.city.tarumizu.lg.jp/chiiki/kurashi/sangyo/akiya/sokushin.html",
       "code": "462144",
-      "confidence": 0.6,
+      "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-11",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.tarumizu.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.tarumizu.lg.jp/",
       "external_links": [],
-      "extract_gap": false,
-      "listing_rows": 0,
-      "listing_score": 0.0,
+      "listing_rows": 22,
+      "listing_score": 1.0,
       "name": "垂水市",
       "name_kana": "ﾀﾙﾐｽﾞｼ",
       "official_url": "www.city.tarumizu.lg.jp",
       "operator_kind": "municipality",
-      "page_class": "not_listing",
+      "page_class": "listing_index",
       "pagination_pattern": null,
-      "policy": "link_only",
+      "policy": "crawl",
       "prefecture": "鹿児島県",
       "prefecture_slug": "kagoshima",
       "proposed_action": "承認",
-      "reason": "空き家バンクの制度案内ページ（物件は登録制など）。リンクのみ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
+      "subsidy_urls": [
+        "https://www.city.tarumizu.lg.jp/chiiki/kurashi/sangyo/akiya/hojokin.html",
+        "https://www.city.tarumizu.lg.jp/chiiki/kurashi/sangyo/akiya/chintai.html",
+        "https://www.city.tarumizu.lg.jp/chiiki/kurashi/sangyo/akiya/jyutaku_syutoku.html",
+        "https://www.city.tarumizu.lg.jp/chiiki/kurashi/sangyo/iju/iju_shugyo.html"
+      ]
     },
     {
       "alternatives": [
@@ -258,7 +262,7 @@
       "code": "462152",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.satsumasendai.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.satsumasendai.lg.jp/",
       "external_links": [],
@@ -285,7 +289,7 @@
       "code": "462161",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.hioki.kagoshima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.hioki.kagoshima.jp/",
       "external_links": [],
@@ -319,7 +323,7 @@
       "code": "462179",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.soo.kagoshima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.soo.kagoshima.jp/",
       "external_links": [],
@@ -350,7 +354,7 @@
       "code": "462187",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "鹿児島県 県内市町村に掲載された公式サイト（www.city-kirishima.jp）",
       "evidence_url": "https://www.pref.kagoshima.jp/aa02/link/shichoson.html",
       "external_links": [],
@@ -373,123 +377,120 @@
     },
     {
       "alternatives": [
-        "https://www.city.ichikikushikino.lg.jp/akiyabank_index.html"
+        "https://www.city.ichikikushikino.lg.jp/akiyabank_index.html",
+        "https://www.city.ichikikushikino.lg.jp/seisaku1/syousshika/araki.html",
+        "https://www.city.ichikikushikino.lg.jp/seisaku1/syousshika/araki-naomi.html"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.city.ichikikushikino.lg.jp/seisaku1/akiyabank/akiya-bukkenn.html",
       "code": "462195",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.ichikikushikino.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.ichikikushikino.lg.jp/",
       "external_links": [
         {
-          "label": "空き家物件No.129",
-          "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/rent/8436"
-        },
-        {
-          "label": "空き家物件No.142",
+          "label": "akiya-athome.jp",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/31713"
         },
         {
-          "label": "空き家物件No.141",
+          "label": "akiya-athome.jp",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/33865"
         },
         {
-          "label": "空き家物件No.139",
+          "label": "akiya-athome.jp",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/48936"
         },
         {
-          "label": "空き家物件No.137",
+          "label": "akiya-athome.jp",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/33249"
         },
         {
-          "label": "空き家物件No.136",
+          "label": "akiya-athome.jp",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/48933"
         },
         {
-          "label": "空き家物件No.135",
+          "label": "akiya-athome.jp",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/48584"
         },
         {
-          "label": "空き家物件No.134",
+          "label": "akiya-athome.jp",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/47490"
         },
         {
-          "label": "空き家物件No.131",
+          "label": "akiya-athome.jp",
+          "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/47489"
+        },
+        {
+          "label": "akiya-athome.jp",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/47485"
         },
         {
-          "label": "空き家物件No.130",
+          "label": "akiya-athome.jp",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/47190"
         },
         {
-          "label": "空き家物件No.127",
+          "label": "akiya-athome.jp",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/46264"
         },
         {
-          "label": "空き家物件No.126",
+          "label": "akiya-athome.jp",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/46260"
         },
         {
-          "label": "空き家物件(No.123)(外部サイトへリンク)",
+          "label": "空き家物件（No.123）（外部サイトへリンク）",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/44801"
         },
         {
-          "label": "空き家物件No.122",
+          "label": "akiya-athome.jp",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/43840"
         },
         {
-          "label": "空き家物件(No.118)(外部サイトへリンク)",
+          "label": "空き家物件（No.118）（外部サイトへリンク）",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/42485"
         },
         {
-          "label": "空き家物件(No.112)(外部サイトへリンク)",
+          "label": "空き家物件（No.112)（外部サイトへリンク）",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/37925"
         },
         {
-          "label": "空き家物件(No.107)(外部サイトへリンク)",
+          "label": "空き家物件（No.107)（外部サイトへリンク）",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/39711"
         },
         {
-          "label": "空き家物件(No.102)(外部サイトへリンク)",
+          "label": "空き家物件（No.102)（外部サイトへリンク）",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/37922"
         },
         {
-          "label": "空き家物件(No.100)(外部サイトへリンク)",
+          "label": "空き家物件（No.100)（外部サイトへリンク）",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/36782"
         },
         {
-          "label": "空き家物件(No.94)(外部サイトへリンク)",
+          "label": "空き家物件（No.94)（外部サイトへリンク）",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/35544"
         },
         {
-          "label": "空き家物件(NO59)(外部サイトへリンク)",
+          "label": "空き家物件(NO59)（外部サイトへリンク）",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/19123"
         },
         {
-          "label": "空き家物件(NO41)(外部サイトへリンク)",
+          "label": "空き家物件（NO41）（外部サイトへリンク）",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/6916"
         },
         {
-          "label": "空き家物件(NO11)(外部サイトへリンク)",
+          "label": "空き家物件（NO11）（外部サイトへリンク）",
           "url": "http://ichikikushikino-c46219.akiya-athome.jp/bukken/detail/buy/4317"
         },
         {
-          "label": "at-home「空き家バンク」(外部サイトへリンク)",
+          "label": "at-home「空き家バンク」（外部サイトへリンク）",
           "url": "https://www.akiya-athome.jp/buy/46/219/"
         },
         {
-          "label": "LIFULL-HOME'S「空き家バンク」(外部サイトへリンク)",
+          "label": "LIFULL-HOME'S「空き家バンク」（外部サイトへリンク）",
           "url": "https://www.homes.co.jp/akiyabank/kagoshima/ichikikushikino/"
         }
       ],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 22）。抽出側の課題として保留",
-      "held_since": "2026-11-16",
-      "listing_rows": 22,
+      "listing_rows": 23,
       "listing_score": 1.0,
       "name": "いちき串木野市",
       "name_kana": "ｲﾁｷｸｼｷﾉｼ",
@@ -502,7 +503,10 @@
       "prefecture_slug": "kagoshima",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "http://www.city.ichikikushikino.lg.jp/kankyo1/kurashi/seikatsu/hojo/kojihojokin.html",
+        "http://www.city.ichikikushikino.lg.jp/tokei3/kurashi/machizukuri/jutaku.html"
+      ]
     },
     {
       "alternatives": [],
@@ -510,7 +514,7 @@
       "code": "462209",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.minamisatsuma.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.minamisatsuma.lg.jp/",
       "external_links": [],
@@ -543,7 +547,7 @@
       "code": "462217",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.shibushi.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.shibushi.lg.jp/",
       "external_links": [],
@@ -574,7 +578,7 @@
       "code": "462225",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.amami.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.amami.lg.jp/",
       "external_links": [],
@@ -601,7 +605,7 @@
       "code": "462233",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.minamikyushu.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.minamikyushu.lg.jp/",
       "external_links": [],
@@ -629,7 +633,7 @@
       "code": "462241",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.isa.kagoshima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.isa.kagoshima.jp/",
       "external_links": [],
@@ -659,7 +663,7 @@
       "code": "462250",
       "confidence": 0.75,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.aira.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.aira.lg.jp/",
       "external_links": [
@@ -698,7 +702,7 @@
       "code": "463035",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "鹿児島県 県内市町村に掲載された公式サイト（mishimamura.com）",
       "evidence_url": "https://www.pref.kagoshima.jp/aa02/link/shichoson.html",
       "external_links": [],
@@ -724,7 +728,7 @@
       "code": "463043",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "鹿児島県 県内市町村に掲載された公式サイト（www.tokara.jp）",
       "evidence_url": "https://www.pref.kagoshima.jp/aa02/link/shichoson.html",
       "external_links": [],
@@ -744,20 +748,15 @@
     },
     {
       "alternatives": [],
-      "bank_status": "available",
       "bank_url": "https://www.satsuma-net.jp/teiju/akiya/1/5623.html",
       "code": "463922",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "鹿児島県 県内市町村に掲載された公式サイト（www.satsuma-net.jp）",
       "evidence_url": "https://www.pref.kagoshima.jp/aa02/link/shichoson.html",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 59）。抽出側の課題として保留",
-      "held_since": "2026-11-15",
-      "listing_rows": 59,
+      "listing_rows": 61,
       "listing_score": 1.0,
       "name": "さつま町",
       "name_kana": "ｻﾂﾏﾁｮｳ",
@@ -770,7 +769,11 @@
       "prefecture_slug": "kagoshima",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.satsuma-net.jp/soshiki/yakuba/1013/1_1/ijuteiju_site/ijushien/jutaku/5320.html",
+        "https://www.satsuma-net.jp/teiju/ijushien/2/133.html",
+        "https://www.satsuma-net.jp/soshiki/yakuba/1013/1_1/hontai_site/sumai/josei/6324.html"
+      ]
     },
     {
       "alternatives": [],
@@ -778,7 +781,7 @@
       "code": "464040",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.nagashima.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.nagashima.lg.jp/",
       "external_links": [],
@@ -803,24 +806,16 @@
       ]
     },
     {
-      "alternatives": [
-        "https://www.town.yusui.kagoshima.jp/adv/ba.php?id=52&ef1=4",
-        "https://www.town.yusui.kagoshima.jp/soshiki/34/768.html"
-      ],
-      "bank_status": "available",
+      "alternatives": [],
       "bank_url": "https://www.town.yusui.kagoshima.jp/soshiki/34/787.html",
       "code": "464520",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.yusui.kagoshima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.yusui.kagoshima.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 50）。抽出側の課題として保留",
-      "held_since": "2026-11-28",
-      "listing_rows": 50,
+      "listing_rows": 46,
       "listing_score": 1.0,
       "name": "湧水町",
       "name_kana": "ﾕｳｽｲﾁｮｳ",
@@ -833,30 +828,28 @@
       "prefecture_slug": "kagoshima",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.town.yusui.kagoshima.jp/soshiki/34/768.html",
+        "https://www.town.yusui.kagoshima.jp/soshiki/34/7952.html"
+      ]
     },
     {
       "alternatives": [
         "http://www.town.kagoshima-osaki.lg.jp/",
-        "https://www.town.kagoshima-osaki.lg.jp/sitemap.html",
-        "https://www.town.kagoshima-osaki.lg.jp/shinchaku.xml",
-        "https://www.town.kagoshima-osaki.lg.jp/so_densan/iju.html",
-        "https://www.town.kagoshima-osaki.lg.jp/so_densan/moji.html"
+        "http://www.town.kagoshima-osaki.lg.jp/sitemap.html",
+        "http://www.town.kagoshima-osaki.lg.jp/shinchaku.xml",
+        "http://www.town.kagoshima-osaki.lg.jp/so_densan/iju.html",
+        "http://www.town.kagoshima-osaki.lg.jp/so_densan/moji.html"
       ],
-      "bank_status": "available",
-      "bank_url": "https://www.town.kagoshima-osaki.lg.jp/ke_kikaku/kurashi/ijuteju/sokushin/akiyabank.html",
+      "bank_url": "http://www.town.kagoshima-osaki.lg.jp/ke_kikaku/kurashi/ijuteju/sokushin/akiyabank.html",
       "code": "464686",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "鹿児島県 県内市町村に掲載された公式サイト（www.town.kagoshima-osaki.lg.jp）",
       "evidence_url": "https://www.pref.kagoshima.jp/aa02/link/shichoson.html",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 26）。抽出側の課題として保留",
-      "held_since": "2026-11-28",
-      "listing_rows": 26,
+      "listing_rows": 29,
       "listing_score": 1.0,
       "name": "大崎町",
       "name_kana": "ｵｵｻｷﾁｮｳ",
@@ -868,8 +861,7 @@
       "prefecture": "鹿児島県",
       "prefecture_slug": "kagoshima",
       "proposed_action": "承認",
-      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ"
     },
     {
       "alternatives": [
@@ -881,7 +873,7 @@
       "code": "464821",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "鹿児島県 県内市町村に掲載された公式サイト（www.higashikushira.com）",
       "evidence_url": "https://www.pref.kagoshima.jp/aa02/link/shichoson.html",
       "external_links": [],
@@ -905,32 +897,35 @@
       ]
     },
     {
-      "alternatives": [],
-      "bank_status": "none",
-      "bank_url": "https://www.town.kinko.lg.jp/",
+      "alternatives": [
+        "https://www.town.kinko.lg.jp/seisaku-h/kurashi/tochi/shisaku/akiyanoikisaki.html",
+        "https://www.town.kinko.lg.jp/seisaku-h/kurashi/tochi/shisaku/kaitainitsuite.html"
+      ],
+      "bank_url": "https://www.town.kinko.lg.jp/seisaku-h/kurashi/tochi/shisaku/akiyatoroku.html",
       "code": "464902",
-      "confidence": 0.6,
+      "confidence": 0.9185,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-03",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.kinko.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.kinko.lg.jp/",
       "external_links": [],
-      "extract_gap": false,
-      "listing_rows": null,
-      "listing_score": null,
+      "listing_rows": 18,
+      "listing_score": 1.0,
       "name": "錦江町",
       "name_kana": "ｷﾝｺｳﾁｮｳ",
       "official_url": "www.town.kinko.lg.jp",
       "operator_kind": "municipality",
-      "page_class": null,
+      "page_class": "listing_index",
       "pagination_pattern": null,
-      "policy": "link_only",
+      "policy": "crawl",
       "prefecture": "鹿児島県",
       "prefecture_slug": "kagoshima",
       "proposed_action": "承認",
-      "reason": "物件の一覧ではなかった（0 件・物件番号なし）。公式へのリンクのみ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
+      "subsidy_urls": [
+        "https://www.town.kinko.lg.jp/seisaku-h/kurashi/tochi/shisaku/kaitainitsuite.html",
+        "https://www.town.kinko.lg.jp/seisaku-h/kurashi/tochi/shisaku/jutakushutoku.html"
+      ]
     },
     {
       "alternatives": [
@@ -940,7 +935,7 @@
       "code": "464911",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.minamiosumi.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.minamiosumi.lg.jp/",
       "external_links": [],
@@ -967,7 +962,7 @@
       "code": "464929",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "鹿児島県 県内市町村に掲載された公式サイト（kimotsuki-town.jp）",
       "evidence_url": "https://www.pref.kagoshima.jp/aa02/link/shichoson.html",
       "external_links": [],
@@ -991,7 +986,7 @@
       "code": "465011",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "鹿児島県 県内市町村に掲載された公式サイト（town.nakatane.kagoshima.jp）",
       "evidence_url": "https://www.pref.kagoshima.jp/aa02/link/shichoson.html",
       "external_links": [],
@@ -1044,7 +1039,7 @@
       "code": "465054",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.yakushima.kagoshima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.yakushima.kagoshima.jp/",
       "external_links": [],
@@ -1070,7 +1065,7 @@
       "code": "465232",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.yamato.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.vill.yamato.lg.jp/",
       "external_links": [],

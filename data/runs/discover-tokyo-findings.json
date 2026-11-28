@@ -726,19 +726,14 @@
     },
     {
       "alternatives": [],
-      "bank_status": "available",
       "bank_url": "https://www.city.ome.tokyo.jp/site/ome-style/1420.html",
       "code": "132055",
       "confidence": 0.8274999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.ome.tokyo.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.ome.tokyo.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 5）。抽出側の課題として保留",
-      "held_since": "2026-11-10",
       "listing_rows": 5,
       "listing_score": 0.62,
       "name": "青梅市",
@@ -752,7 +747,10 @@
       "prefecture_slug": "tokyo",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.city.ome.tokyo.jp/soshiki/45/680.html",
+        "https://www.city.ome.tokyo.jp/soshiki/45/679.html"
+      ]
     },
     {
       "alternatives": [
@@ -1377,26 +1375,20 @@
     },
     {
       "alternatives": [
-        "http://www.vill.hinohara.tokyo.jp/0000000646.html",
         "https://www.vill.hinohara.tokyo.jp/0000000581.html",
         "https://www.vill.hinohara.tokyo.jp/0000000646.html",
-        "https://www.vill.hinohara.tokyo.jp/0000001735.html",
-        "https://www.vill.hinohara.tokyo.jp/0000000649.html"
+        "https://www.vill.hinohara.tokyo.jp/0000000649.html",
+        "https://www.vill.hinohara.tokyo.jp/0000001578.html"
       ],
-      "bank_status": "available",
       "bank_url": "http://www.vill.hinohara.tokyo.jp/0000000581.html",
       "code": "133078",
-      "confidence": 0.9185,
+      "confidence": 0.9045,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.hinohara.tokyo.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.hinohara.tokyo.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 18）。抽出側の課題として保留",
-      "held_since": "2026-11-15",
-      "listing_rows": 18,
+      "listing_rows": 16,
       "listing_score": 1.0,
       "name": "檜原村",
       "name_kana": "ﾋﾉﾊﾗﾑﾗ",
@@ -1409,7 +1401,9 @@
       "prefecture_slug": "tokyo",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.vill.hinohara.tokyo.jp/0000001578.html"
+      ]
     },
     {
       "alternatives": [

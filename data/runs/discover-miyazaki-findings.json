@@ -466,20 +466,15 @@
     },
     {
       "alternatives": [],
-      "bank_status": "available",
       "bank_url": "https://www.town.kijo.lg.jp/sosikikarasagasu/tiikiseisakuka/3/1/290.html",
       "code": "454044",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.kijo.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.kijo.lg.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 39）。抽出側の課題として保留",
-      "held_since": "2026-11-10",
-      "listing_rows": 39,
+      "listing_rows": 38,
       "listing_score": 1.0,
       "name": "木城町",
       "name_kana": "ｷｼﾞｮｳﾁｮｳ",
@@ -491,8 +486,7 @@
       "prefecture": "宮崎県",
       "prefecture_slug": "miyazaki",
       "proposed_action": "承認",
-      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ"
     },
     {
       "alternatives": [
@@ -648,27 +642,22 @@
     },
     {
       "alternatives": [
+        "https://www.town.miyazaki-misato.lg.jp/dynamic/search/pub/default.aspx?c_id=2&q=%e7%a9%ba%e5%ae%b6",
         "https://www.town.miyazaki-misato.lg.jp/kinkyu.html",
         "https://www.town.miyazaki-misato.lg.jp/default.html",
         "https://www.town.miyazaki-misato.lg.jp/sitemap.html",
-        "https://www.town.miyazaki-misato.lg.jp/new_list.xml",
-        "https://www.town.miyazaki-misato.lg.jp/new_list.html"
+        "https://www.town.miyazaki-misato.lg.jp/new_list.xml"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.town.miyazaki-misato.lg.jp/dynamic/info/pub/default.aspx?c_id=26",
       "code": "454311",
-      "confidence": 0.8975,
+      "confidence": 0.8765,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "宮崎県 県内市町村一覧に掲載された公式サイト（www.town.miyazaki-misato.lg.jp）",
       "evidence_url": "https://www.pref.miyazaki.lg.jp/kohosenryaku/kense/shichoson/shichosonmap.html",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 15）。抽出側の課題として保留",
-      "held_since": "2026-11-04",
-      "listing_rows": 15,
-      "listing_score": 1.0,
+      "listing_rows": 12,
+      "listing_score": 0.8,
       "name": "美郷町",
       "name_kana": "ﾐｻﾄﾁｮｳ",
       "official_url": "www.town.miyazaki-misato.lg.jp",
@@ -679,8 +668,7 @@
       "prefecture": "宮崎県",
       "prefecture_slug": "miyazaki",
       "proposed_action": "承認",
-      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ"
     },
     {
       "alternatives": [],

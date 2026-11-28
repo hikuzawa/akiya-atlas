@@ -53,43 +53,57 @@ sources:
   operator: 栃木市
   operator_kind: municipality
   official_url: https://www.city.tochigi.lg.jp/
-  policy: link_only
+  policy: crawl
   municipality:
     code: 092037
     name: 栃木市
     prefecture: 栃木県
     prefecture_slug: tochigi
     slug: 092037
-    bank_url: https://www.city.tochigi.lg.jp/
-    bank_status: none
+    bank_url: http://www.tochigi-akiya.jp/
+    bank_status: available
     extract_pending: false
     map_query: 栃木県栃木市
-    bank_note: 本サイトが確認した範囲では、この自治体の空き家バンクの物件ページを見つけられませんでした。移住・空き家の情報は公式サイトや県の窓口をご確認ください。
   operator_evidence:
     quote: 公式サイト（www.city.tochigi.lg.jp）から空き家バンクとして案内されているリンク
     url: https://www.city.tochigi.lg.jp/
-    checked_on: '2026-11-03'
+    checked_on: '2026-09-11'
+  pages:
+  - url: http://www.tochigi-akiya.jp/
+    kind: listing_index
+  - url: http://www.tochigi-akiya.jp/subsidy/index.php
+    kind: subsidy
+  allow_hosts:
+  - www.tochigi-akiya.jp
+  max_pages: 30
 - id: tochigi-092045
   name: 佐野市空き家バンク
   operator: 佐野市
   operator_kind: municipality
   official_url: https://www.city.sano.lg.jp/
-  policy: link_only
+  policy: crawl
   municipality:
     code: 092045
     name: 佐野市
     prefecture: 栃木県
     prefecture_slug: tochigi
     slug: 092045
-    bank_url: https://www.city.sano.lg.jp/
-    bank_status: none
+    bank_url: https://www.city.sano.lg.jp/cgi-bin/recruit.php/2/list
+    bank_status: available
     extract_pending: false
     map_query: 栃木県佐野市
-    bank_note: 本サイトが確認した範囲では、この自治体の空き家バンクの物件ページを見つけられませんでした。移住・空き家の情報は公式サイトや県の窓口をご確認ください。
   operator_evidence:
     quote: 公式ドメイン www.city.sano.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.sano.lg.jp/
-    checked_on: '2026-11-04'
+    checked_on: '2026-09-11'
+  pages:
+  - url: https://www.city.sano.lg.jp/cgi-bin/recruit.php/2/list
+    kind: listing_index
+  - url: https://www.city.sano.lg.jp/ijuteiju/sumu/housing_bank/943.html
+    kind: subsidy
+  allow_hosts:
+  - www.city.sano.lg.jp
+  max_pages: 30
 - id: tochigi-092053
   name: 鹿沼市空き家バンク
   operator: 鹿沼市
@@ -322,22 +336,29 @@ sources:
   operator: 那須烏山市
   operator_kind: municipality
   official_url: https://www.city.nasukarasuyama.lg.jp/
-  policy: link_only
+  policy: crawl
   municipality:
     code: 092151
     name: 那須烏山市
     prefecture: 栃木県
     prefecture_slug: tochigi
     slug: 092151
-    bank_url: https://www.city.nasukarasuyama.lg.jp/nasukara-life/vacant-house-bank/
-    bank_status: info
+    bank_url: https://www.city.nasukarasuyama.lg.jp/nasukara-life/vacant-house-bank/page004598.html
+    bank_status: available
     extract_pending: false
     map_query: 栃木県那須烏山市
-    bank_note: この自治体の空き家バンクは制度案内が中心で、物件は利用登録後などに公開される方式です。詳しくは公式の空き家バンクページをご確認ください。
   operator_evidence:
     quote: 公式ドメイン www.city.nasukarasuyama.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.nasukarasuyama.lg.jp/
-    checked_on: '2026-11-10'
+    checked_on: '2026-09-11'
+  pages:
+  - url: https://www.city.nasukarasuyama.lg.jp/nasukara-life/vacant-house-bank/page004598.html
+    kind: listing_index
+  - url: https://www.city.nasukarasuyama.lg.jp/nasukara-life/vacant-house-bank/page001804.html
+    kind: subsidy
+  allow_hosts:
+  - www.city.nasukarasuyama.lg.jp
+  max_pages: 30
 - id: tochigi-092169
   name: 下野市空き家バンク
   operator: 下野市
@@ -404,12 +425,12 @@ sources:
     slug: 093424
     bank_url: https://www.town.mashiko.lg.jp/mashikonokurashi/akiya.php
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 栃木県益子町
   operator_evidence:
     quote: 公式ドメイン www.town.mashiko.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.town.mashiko.lg.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.mashiko.lg.jp/mashikonokurashi/akiya.php
     kind: listing_index
@@ -524,15 +545,19 @@ sources:
     slug: 093611
     bank_url: https://www.town.mibu.tochigi.jp/docs/2020052100013/
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 栃木県壬生町
   operator_evidence:
     quote: 公式ドメイン www.town.mibu.tochigi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.town.mibu.tochigi.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.mibu.tochigi.jp/docs/2020052100013/
     kind: listing_index
+  - url: https://www.town.mibu.tochigi.jp/docs/2023032000013/
+    kind: subsidy
+  - url: https://www.town.mibu.tochigi.jp/docs/2026062400013/
+    kind: subsidy
   allow_hosts:
   - www.town.mibu.tochigi.jp
   max_pages: 30
@@ -581,23 +606,26 @@ sources:
     prefecture: 栃木県
     prefecture_slug: tochigi
     slug: 093840
-    bank_url: https://www.town.shioya.tochigi.jp/info/2891
+    bank_url: https://www.town.shioya.tochigi.jp/info/1080
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 栃木県塩谷町
   operator_evidence:
     quote: 公式ドメイン www.town.shioya.tochigi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.town.shioya.tochigi.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
-  - url: https://www.town.shioya.tochigi.jp/info/2891
+  - url: https://www.town.shioya.tochigi.jp/info/1080
     kind: listing_index
+  - url: https://www.town.shioya.tochigi.jp/info/2064
+    kind: subsidy
+  - url: https://www.town.shioya.tochigi.jp/info/2509
+    kind: subsidy
+  - url: https://www.town.shioya.tochigi.jp/info/2488
+    kind: subsidy
   allow_hosts:
   - www.town.shioya.tochigi.jp
   max_pages: 30
-  external_links:
-  - label: 有限会社シービーエス
-    url: https://www.hatomarksite.com/search/zentaku/agent/00070901909
 - id: tochigi-093866
   name: 高根沢町空き家バンク
   operator: 高根沢町

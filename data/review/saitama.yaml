@@ -1,6 +1,6 @@
 prefecture: 埼玉県
 prefecture_slug: saitama
-created_at: '2026-11-14T23:32:19+00:00'
+created_at: '2026-09-14T23:30:08+00:00'
 candidates:
 - key: '111007'
   label: 埼玉県 さいたま市
@@ -707,7 +707,7 @@ candidates:
   url: https://www.town.tokigawa.lg.jp/info/1063
   page_class: listing_index
   class_label: 物件一覧（静的）
-  confidence: 0.93
+  confidence: 0.92
   operator_kind: municipality
   evidence_quote: 公式ドメイン www.town.tokigawa.lg.jp（.lg.jp、地方公共団体専用ドメイン）
   evidence_url: https://www.town.tokigawa.lg.jp/
@@ -760,15 +760,15 @@ candidates:
   note: null
 - key: '113654'
   label: 埼玉県 小鹿野町
-  url: https://www.town.ogano.lg.jp/
-  page_class: null
-  class_label: null
-  confidence: 0.6
+  url: http://www.chichibuakiyabank.com/
+  page_class: listing_index
+  class_label: 物件一覧（静的）
+  confidence: 0.85
   operator_kind: municipality
   evidence_quote: 公式サイト（www.town.ogano.lg.jp）から空き家バンクとして案内されているリンク
   evidence_url: https://www.town.ogano.lg.jp/
-  reason: 公式サイトは確認できたが物件ページを特定できず。公式へのリンクのみ
-  proposed_policy: link_only
+  reason: 自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ
+  proposed_policy: crawl
   proposed_action: 承認
   decision: null
   note: null

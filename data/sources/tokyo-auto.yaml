@@ -641,15 +641,19 @@ sources:
     slug: '132055'
     bank_url: https://www.city.ome.tokyo.jp/site/ome-style/1420.html
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 東京都青梅市
   operator_evidence:
     quote: 公式ドメイン www.city.ome.tokyo.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.ome.tokyo.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.ome.tokyo.jp/site/ome-style/1420.html
     kind: listing_index
+  - url: https://www.city.ome.tokyo.jp/soshiki/45/680.html
+    kind: subsidy
+  - url: https://www.city.ome.tokyo.jp/soshiki/45/679.html
+    kind: subsidy
   allow_hosts:
   - www.city.ome.tokyo.jp
   max_pages: 30
@@ -1204,15 +1208,17 @@ sources:
     slug: '133078'
     bank_url: http://www.vill.hinohara.tokyo.jp/0000000581.html
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 東京都檜原村
   operator_evidence:
     quote: 公式ドメイン www.vill.hinohara.tokyo.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.vill.hinohara.tokyo.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: http://www.vill.hinohara.tokyo.jp/0000000581.html
     kind: listing_index
+  - url: https://www.vill.hinohara.tokyo.jp/0000001578.html
+    kind: subsidy
   allow_hosts:
   - www.vill.hinohara.tokyo.jp
   max_pages: 30

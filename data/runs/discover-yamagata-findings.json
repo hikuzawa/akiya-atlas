@@ -4,19 +4,14 @@
       "alternatives": [
         "https://www.city.yamagata-yamagata.lg.jp/kurashi/tochi/1006582/index.html"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.city.yamagata-yamagata.lg.jp/kurashi/tochi/1006582/1006583/1002505.html",
       "code": "062014",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "山形県 山形県内市町村ページに掲載された公式サイト（www.city.yamagata-yamagata.lg.jp）",
       "evidence_url": "https://www.pref.yamagata.jp/020026/kensei/information/clink.html",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 43）。抽出側の課題として保留",
-      "held_since": "2026-11-10",
       "listing_rows": 43,
       "listing_score": 1.0,
       "name": "山形市",
@@ -29,8 +24,7 @@
       "prefecture": "山形県",
       "prefecture_slug": "yamagata",
       "proposed_action": "承認",
-      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ"
     },
     {
       "alternatives": [],
@@ -185,21 +179,20 @@
       ]
     },
     {
-      "alternatives": [],
-      "bank_status": "available",
+      "alternatives": [
+        "https://www.city.kaminoyama.yamagata.jp/soshiki/12/kaminoyama-akiyabank.html",
+        "https://www.city.kaminoyama.yamagata.jp/soshiki/3/tiikiokosi2026.html",
+        "https://www.city.kaminoyama.yamagata.jp/soshiki/12/km20141218.html"
+      ],
       "bank_url": "https://www.city.kaminoyama.yamagata.jp/soshiki/12/kaminoyama-akiyabank2.html",
       "code": "062073",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.kaminoyama.yamagata.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.kaminoyama.yamagata.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 99）。抽出側の課題として保留",
-      "held_since": "2026-11-01",
-      "listing_rows": 99,
+      "listing_rows": 100,
       "listing_score": 1.0,
       "name": "上山市",
       "name_kana": "ｶﾐﾉﾔﾏｼ",
@@ -212,24 +205,23 @@
       "prefecture_slug": "yamagata",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.city.kaminoyama.yamagata.jp/soshiki/12/km20141218.html"
+      ]
     },
     {
-      "alternatives": [],
-      "bank_status": "available",
+      "alternatives": [
+        "https://www.city.murayama.lg.jp/kanko/rose/akibara.html"
+      ],
       "bank_url": "https://www.city.murayama.lg.jp/kurashi/sumai/akiyabankjoho.html",
       "code": "062081",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.murayama.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.murayama.lg.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 33）。抽出側の課題として保留",
-      "held_since": "2026-11-10",
-      "listing_rows": 33,
+      "listing_rows": 27,
       "listing_score": 1.0,
       "name": "村山市",
       "name_kana": "ﾑﾗﾔﾏｼ",
@@ -242,7 +234,11 @@
       "prefecture_slug": "yamagata",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.city.murayama.lg.jp/kurashi/sumai/akiyakazai.html",
+        "https://www.city.murayama.lg.jp/kurashi/josei/josei/sintikutoti.html",
+        "https://www.city.murayama.lg.jp/shisei/keikaku_seisaku/ijuteiju/seisaku20180807142.html"
+      ]
     },
     {
       "alternatives": [
@@ -373,32 +369,67 @@
       "reason": "公式サイトは確認できたが物件ページを特定できず。公式へのリンクのみ"
     },
     {
-      "alternatives": [],
-      "bank_status": "none",
-      "bank_url": "https://www.town.yamanobe.yamagata.jp/",
+      "alternatives": [
+        "https://www.town.yamanobe.yamagata.jp/soshiki/29/akiyadaiziten.html",
+        "https://www.town.yamanobe.yamagata.jp/soshiki/35/akiya-akiyabank.html",
+        "https://www.town.yamanobe.yamagata.jp/soshiki/35/akiya-seiyakubukken.html",
+        "https://www.town.yamanobe.yamagata.jp/life/2/18/89/",
+        "https://www.town.yamanobe.yamagata.jp/soshiki/29/endingnote.html"
+      ],
+      "bank_url": "https://www.town.yamanobe.yamagata.jp/soshiki/35/akiyabank-touroku-01.html",
       "code": "063011",
-      "confidence": 0.6,
+      "confidence": 0.8484999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-16",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.yamanobe.yamagata.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.yamanobe.yamagata.jp/",
-      "external_links": [],
-      "extract_gap": false,
-      "listing_rows": null,
-      "listing_score": null,
+      "external_links": [
+        {
+          "label": "at home でみる",
+          "url": "https://yamanobe-t06301.akiya-athome.jp/bukken/detail/buy/%E6%9D%B1%E6%9D%91%E5%B1%B1%E9%83%A1%E5%B1%B1%E8%BE%BA%E7%94%BA%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-41398"
+        },
+        {
+          "label": "at home でみる",
+          "url": "https://yamanobe-t06301.akiya-athome.jp/bukken/detail/buy/%E6%9D%B1%E6%9D%91%E5%B1%B1%E9%83%A1%E5%B1%B1%E8%BE%BA%E7%94%BA%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-41399"
+        },
+        {
+          "label": "at home でみる",
+          "url": "https://yamanobe-t06301.akiya-athome.jp/bukken/detail/buy/%E6%9D%B1%E6%9D%91%E5%B1%B1%E9%83%A1%E5%B1%B1%E8%BE%BA%E7%94%BA%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-43165"
+        },
+        {
+          "label": "at home でみる",
+          "url": "https://yamanobe-t06301.akiya-athome.jp/bukken/detail/buy/%E6%9D%B1%E6%9D%91%E5%B1%B1%E9%83%A1%E5%B1%B1%E8%BE%BA%E7%94%BA%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-44235"
+        },
+        {
+          "label": "at home でみる",
+          "url": "https://yamanobe-t06301.akiya-athome.jp/bukken/detail/buy/%E6%9D%B1%E6%9D%91%E5%B1%B1%E9%83%A1%E5%B1%B1%E8%BE%BA%E7%94%BA%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-45544"
+        },
+        {
+          "label": "at home でみる",
+          "url": "https://yamanobe-t06301.akiya-athome.jp/bukken/detail/buy/%E6%9D%B1%E6%9D%91%E5%B1%B1%E9%83%A1%E5%B1%B1%E8%BE%BA%E7%94%BA%E5%A3%B2%E4%BA%8B%E6%A5%AD%E7%94%A8%28%E5%BB%BA%E7%89%A9%E5%85%A8%E9%83%A8%29-45535"
+        },
+        {
+          "label": "at home でみる",
+          "url": "https://yamanobe-t06301.akiya-athome.jp/bukken/detail/buy/%E6%9D%B1%E6%9D%91%E5%B1%B1%E9%83%A1%E5%B1%B1%E8%BE%BA%E7%94%BA%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-46641"
+        }
+      ],
+      "listing_rows": 8,
+      "listing_score": 1.0,
       "name": "山辺町",
       "name_kana": "ﾔﾏﾉﾍﾞﾏﾁ",
       "official_url": "www.town.yamanobe.yamagata.jp",
       "operator_kind": "municipality",
-      "page_class": null,
+      "page_class": "listing_index",
       "pagination_pattern": null,
-      "policy": "link_only",
+      "policy": "crawl",
       "prefecture": "山形県",
       "prefecture_slug": "yamagata",
       "proposed_action": "承認",
-      "reason": "物件の一覧ではなかった（0 件・物件番号なし）。公式へのリンクのみ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
+      "subsidy_urls": [
+        "https://www.town.yamanobe.yamagata.jp/soshiki/35/akiyakaisyuuhojyo7.html",
+        "https://www.town.yamanobe.yamagata.jp/soshiki/35/akiyakaisyuuhojyo.html"
+      ]
     },
     {
       "alternatives": [
@@ -458,22 +489,19 @@
       "alternatives": [
         "https://www.town.nishikawa.yamagata.jp/life/1/3/17/",
         "https://www.town.nishikawa.yamagata.jp/site/iju/3216.html",
-        "https://www.town.nishikawa.yamagata.jp/site/iju/3217.html",
         "https://www.town.nishikawa.yamagata.jp/site/iju/3198.html",
-        "https://www.town.nishikawa.yamagata.jp/site/iju/11422.html"
+        "https://www.town.nishikawa.yamagata.jp/site/iju/3199.html",
+        "https://www.town.nishikawa.yamagata.jp/site/iju/10818.html"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.town.nishikawa.yamagata.jp/site/iju/1440.html",
       "code": "063223",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": "^https?://www\\.town\\.nishikawa\\.yamagata\\.jp/site/iju/\\d+\\.html$",
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.nishikawa.yamagata.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.nishikawa.yamagata.jp/",
       "external_links": [],
-      "extract_gap": false,
-      "listing_rows": 30,
+      "listing_rows": 28,
       "listing_score": 1.0,
       "name": "西川町",
       "name_kana": "ﾆｼｶﾜﾏﾁ",
@@ -486,7 +514,10 @@
       "prefecture_slug": "yamagata",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.town.nishikawa.yamagata.jp/soshiki/kensetsu/9187.html",
+        "https://www.town.nishikawa.yamagata.jp/soshiki/somu/2683.html"
+      ]
     },
     {
       "alternatives": [],
@@ -805,21 +836,16 @@
     },
     {
       "alternatives": [],
-      "bank_status": "available",
       "bank_url": "https://www.town.kawanishi.yamagata.jp/kurashi/jutaku/akiyabank.html",
       "code": "063827",
-      "confidence": 0.8554999999999999,
+      "confidence": 0.8345,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.kawanishi.yamagata.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.kawanishi.yamagata.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 9）。抽出側の課題として保留",
-      "held_since": "2026-11-28",
-      "listing_rows": 9,
-      "listing_score": 1.0,
+      "listing_rows": 6,
+      "listing_score": 0.76,
       "name": "川西町",
       "name_kana": "ｶﾜﾆｼﾏﾁ",
       "official_url": "www.town.kawanishi.yamagata.jp",
@@ -830,8 +856,7 @@
       "prefecture": "山形県",
       "prefecture_slug": "yamagata",
       "proposed_action": "承認",
-      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ"
     },
     {
       "alternatives": [
@@ -888,32 +913,37 @@
       ]
     },
     {
-      "alternatives": [],
-      "bank_status": "none",
-      "bank_url": "https://www.town.iide.yamagata.jp/",
+      "alternatives": [
+        "https://www.town.iide.yamagata.jp/001/ecotown-tsubaki_bunjo.html",
+        "https://www.town.iide.yamagata.jp/001/akiyamuryousoudan_2020.html",
+        "https://www.town.iide.yamagata.jp/001/ecotown-tsubaki_shiteikenchiku.html"
+      ],
+      "bank_url": "https://www.town.iide.yamagata.jp/001/akiyajyouhou_1.html",
       "code": "064033",
-      "confidence": 0.6,
+      "confidence": 0.8554999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-04",
-      "evidence_quote": "山形県 山形県内市町村ページに掲載された公式サイト（www.town.iide.yamagata.jp）。サイトを取得できなかったためリンクのみ（robots.txt 502: 今回は巡回しない）",
-      "evidence_url": "https://www.pref.yamagata.jp/020026/kensei/information/clink.html",
+      "evidence_checked_on": "2026-09-11",
+      "evidence_quote": "公式ドメイン www.town.iide.yamagata.jp（city/town/vill の地理型ドメイン、自治体に限定）",
+      "evidence_url": "https://www.town.iide.yamagata.jp/",
       "external_links": [],
-      "extract_gap": false,
-      "listing_rows": null,
-      "listing_score": null,
+      "listing_rows": 9,
+      "listing_score": 1.0,
       "name": "飯豊町",
       "name_kana": "ｲｲﾃﾞﾏﾁ",
       "official_url": "www.town.iide.yamagata.jp",
       "operator_kind": "municipality",
-      "page_class": null,
+      "page_class": "listing_index",
       "pagination_pattern": null,
-      "policy": "link_only",
+      "policy": "crawl",
       "prefecture": "山形県",
       "prefecture_slug": "yamagata",
       "proposed_action": "承認",
-      "reason": "公式サイトは確認できたが物件ページを特定できず。公式へのリンクのみ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
+      "subsidy_urls": [
+        "https://www.town.iide.yamagata.jp/003/kaitai4.html",
+        "https://www.town.iide.yamagata.jp/001/r05_akiyarenovation_hojokin.html",
+        "https://www.town.iide.yamagata.jp/003/seismic_diagnosis.html"
+      ]
     },
     {
       "alternatives": [
@@ -951,20 +981,15 @@
       "alternatives": [
         "https://www.town.shonai.lg.jp/kurashi/kurashi/akiyataisaku/index.html"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.town.shonai.lg.jp/kurashi/kurashi/akiyataisaku/akiyabank/index.html",
       "code": "064289",
-      "confidence": 0.9115,
+      "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "山形県 山形県内市町村ページに掲載された公式サイト（www.town.shonai.lg.jp）",
       "evidence_url": "https://www.pref.yamagata.jp/020026/kensei/information/clink.html",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 17）。抽出側の課題として保留",
-      "held_since": "2026-11-28",
-      "listing_rows": 17,
+      "listing_rows": 20,
       "listing_score": 1.0,
       "name": "庄内町",
       "name_kana": "ｼﾖｳﾅｲﾏﾁ",
@@ -977,7 +1002,11 @@
       "prefecture_slug": "yamagata",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.town.shonai.lg.jp/kurashi/kurashi/akiyataisaku/kensetsu0420251222152426502.html",
+        "https://www.town.shonai.lg.jp/kurashi/kurashi/akiyataisaku/kensetsu0320220421115221986.html",
+        "https://www.town.shonai.lg.jp/kurashi/kurashi/zyuutaku/index.html"
+      ]
     },
     {
       "alternatives": [

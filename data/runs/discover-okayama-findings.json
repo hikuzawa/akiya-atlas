@@ -403,25 +403,20 @@
     },
     {
       "alternatives": [
-        "https://www.city.asakuchi.lg.jp/page/21786.html",
         "https://www.city.asakuchi.lg.jp/page/21878.html",
         "https://www.city.asakuchi.lg.jp/page/1035.html",
+        "https://www.city.asakuchi.lg.jp/page/1034.html",
         "https://www.city.asakuchi.lg.jp/page/19896.html"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.city.asakuchi.lg.jp/page/13085.html",
       "code": "332160",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.asakuchi.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.asakuchi.lg.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 54）。抽出側の課題として保留",
-      "held_since": "2026-11-16",
-      "listing_rows": 54,
+      "listing_rows": 51,
       "listing_score": 1.0,
       "name": "浅口市",
       "name_kana": "ｱｻｸﾁｼ",
@@ -434,7 +429,11 @@
       "prefecture_slug": "okayama",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.city.asakuchi.lg.jp/page/1035.html",
+        "https://www.city.asakuchi.lg.jp/page/19896.html",
+        "https://www.city.asakuchi.lg.jp/page/1034.html"
+      ]
     },
     {
       "alternatives": [
@@ -736,32 +735,38 @@
       "reason": "空き家バンクの制度案内ページ（物件は登録制など）。リンクのみ"
     },
     {
-      "alternatives": [],
-      "bank_status": "review",
-      "bank_url": null,
+      "alternatives": [
+        "https://www.town.kibichuo.lg.jp/site/teijyu/6685.html",
+        "https://www.town.kibichuo.lg.jp/site/teijyu/190.html",
+        "https://www.town.kibichuo.lg.jp/site/teijyu/711.html",
+        "https://www.town.kibichuo.lg.jp/site/teijyu/12507.html"
+      ],
+      "bank_url": "https://www.town.kibichuo.lg.jp/site/teijyu/1576.html",
       "code": "336815",
-      "confidence": 0.2,
+      "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": null,
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.kibichuo.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.kibichuo.lg.jp/",
       "external_links": [],
-      "extract_gap": false,
-      "listing_rows": null,
-      "listing_score": null,
+      "listing_rows": 52,
+      "listing_score": 1.0,
       "name": "吉備中央町",
       "name_kana": "ｷﾋﾞﾁｭｳｵｳﾁｮｳ",
       "official_url": "www.town.kibichuo.lg.jp",
-      "operator_kind": "unknown",
-      "page_class": null,
+      "operator_kind": "municipality",
+      "page_class": "listing_index",
       "pagination_pattern": null,
-      "policy": "pending",
+      "policy": "crawl",
       "prefecture": "岡山県",
       "prefecture_slug": "okayama",
-      "proposed_action": "URL修正",
-      "reason": "物件の一覧ではなかった（0 件・物件番号なし）。公式へのリンクのみ",
-      "subsidy_urls": []
+      "proposed_action": "承認",
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
+      "subsidy_urls": [
+        "https://www.town.kibichuo.lg.jp/site/teijyu/190.html",
+        "https://www.town.kibichuo.lg.jp/site/teijyu/12507.html",
+        "https://www.town.kibichuo.lg.jp/site/teijyu/711.html"
+      ]
     }
   ]
 }

@@ -1,4 +1,4 @@
-"""レポートメール用の AI アナリスト解説 & 具体的改善提案（案1・案2・案3）生成。
+"""レポートメール用の AI アナリスト解説 & 具体的改善提案（案1・案2・案3）生成（GA4 単独集計対応）。
 
 優先順:
 1. Antigravity CLI (`agy`) ヘッドレス実行
@@ -24,7 +24,6 @@ from akiya_atlas.analytics_report import (
     AiAnalystCommentary,
     AiImprovementProposal,
     AnalyticsReportData,
-    classify_page_kind,
 )
 from akiya_atlas.env_config import get_setting
 
@@ -81,23 +80,20 @@ def resolve_agy_binary(root: Path | None = None) -> str | None:
 
 
 def build_rule_based_commentary(data: AnalyticsReportData) -> AiAnalystCommentary:
-    """API未設定や障害時でも、実データから的確な総評と改善提案①②③を生成する。"""
+    """API未設定や障害時でも、GA4 の実データから的確な総評と改善提案①②③を生成する。"""
     kpi = data.kpi
     peak_h = f"{data.peak_hour:02d}"
-    low_ctr = data.low_ctr_pages[0] if data.low_ctr_pages else None
-    top_q = data.top_queries[0] if data.top_queries else None
+    top_page = data.top_pages[0] if data.top_pages else None
+    top_ref = data.referrers[0] if data.referrers else None
 
-    if kpi.page_views == 0 and kpi.search_impressions == 0:
+    if kpi.page_views == 0:
         return AiAnalystCommentary(
             provider="rule-based",
-            headline=(
-                "アクセス・検索データの計測蓄積フェーズです。"
-                "GA4・Cloudflare権限と検索露出を確認しましょう。"
-            ),
+            headline="GA4 計測データの蓄積フェーズです。回遊導線と所有者向け導線を整えましょう。",
             detailed_analysis=(
-                "対象期間のページビューおよび検索表示がまだ 0 件（または計測APIの権限設定前）です。"
-                "GA4 測定ID・プロパティID と Cloudflare Account Analytics Read 権限を確認しつつ、"
-                "都道府県・市町村ページの内部リンク導線や検索フィルターの使いやすさを整えるのが効果的です。"
+                "対象期間の GA4 ページビューがまだ 0 件（または GA4 API 読み取り用"
+                "サービスアカウントの閲覧者登録前）です。サイト上の GA4 タグ計測は稼働中のため、"
+                "まずは初回訪問者が迷わず物件を探せる絞り込み導線や `/owners/` 誘導を整えましょう。"
             ),
             proposals=[
                 AiImprovementProposal(
@@ -136,67 +132,51 @@ def build_rule_based_commentary(data: AnalyticsReportData) -> AiAnalystCommentar
             ],
         )
 
-    headline_parts = []
-    if kpi.page_views > 0:
-        headline_parts.append(
-            f"期間PVは {kpi.page_views:,}（/owners/ 到達率 {kpi.owners_reach_pct}%）"
-        )
-    if kpi.search_impressions > 0:
-        headline_parts.append(
-            f"検索表示 {kpi.search_impressions:,}回・{kpi.search_clicks:,}クリック"
-            f"（CTR {kpi.search_ctr_pct}%）"
-        )
-    headline = " / ".join(headline_parts) + " で推移しています。"
+    headline = (
+        f"期間PVは {kpi.page_views:,}（{kpi.unique_visitors:,} UU） / "
+        f"公式送客 {kpi.official_link_clicks:,}回・/owners/ 到達率 {kpi.owners_reach_pct}% です。"
+    )
 
-    analysis: list[str] = []
-    if kpi.page_views > 0:
+    analysis: list[str] = [
+        f"当期は {kpi.page_views:,} PV（アクティブユーザー {kpi.unique_visitors:,}、"
+        f"セッション {kpi.sessions:,}）を記録し、時間帯では {peak_h}:00台"
+        f"（全体の {data.peak_hour_share_pct}%）がピークです。"
+    ]
+    if top_page:
         analysis.append(
-            f"当期は {kpi.page_views:,} PV（訪問 {kpi.unique_visitors:,}）を記録し、"
-            f"時間帯では {peak_h}:00台（全体の {data.peak_hour_share_pct}%）がピークです。"
+            f"ページ別では `{top_page.path}`（{top_page.kind_label}）が "
+            f"{top_page.page_views:,} PV（構成比 {top_page.share_pct}%）で最上位となっています。"
         )
-    if kpi.search_impressions > 0:
+    if top_ref:
         analysis.append(
-            f"Google検索では平均掲載順位 {kpi.search_avg_position}位で "
-            f"{kpi.search_clicks:,} クリックを獲得しています。"
-        )
-    if top_q:
-        analysis.append(f"検索語では「{top_q.query}」（表示 {top_q.impressions:,}回）が上位です。")
-    if low_ctr:
-        analysis.append(
-            f"一方、`{low_ctr.path}` は {low_ctr.impressions:,}回表示されながら "
-            f"CTR {low_ctr.ctr_pct}% に留まっており改善余地があります。"
+            f"流入チャネルは「{top_ref.label_ja}」が {top_ref.share_pct}% を占めています。"
         )
     analysis.append(
-        f"収益導線である `/owners/` への到達は {kpi.owners_pv:,} PV、"
-        f"広告転送クリックは {kpi.ad_clicks} 回です。"
+        f"自治体公式リンク送客は {kpi.official_link_clicks:,} 回"
+        f"（送客率 {kpi.official_ctr_pct}%）、"
+        f"`/owners/` 到達は {kpi.owners_pv:,} PV、広告転送クリックは {kpi.ad_clicks} 回です。"
     )
 
     p1 = (
         AiImprovementProposal(
             id="1",
             title=(
-                f"高表示・低CTRページ（{low_ctr.path} 等 "
-                f"{classify_page_kind(low_ctr.path)}）のタイトル・説明文の事実情報強化"
+                f"アクセス上位ページ（{top_page.path} 等 {top_page.kind_label}）から"
+                "近隣市町村・補助制度への比較導線を強化"
             ),
             reason=(
-                f"`{low_ctr.path}` が検索で {low_ctr.impressions:,}回"
-                f"（平均 {low_ctr.position}位）表示されつつ CTR {low_ctr.ctr_pct}% と低く、"
-                "掲載件数・価格帯・補助制度件数の明示で改善が見込めるため。"
+                f"`{top_page.path}` に {top_page.page_views:,} PV（全体の {top_page.share_pct}%）が"
+                "集まっており、同県内の物件掲載中市町村へ横展開する導線の効果が高いため。"
             ),
-            expected_impact=(
-                "検索結果からのCTR改善（docs/improvements にベースライン固定の上で検証）"
-            ),
+            expected_impact="1セッションあたり閲覧ページ数と自治体公式送客数の増加",
             reply_hint="「案1を実装して」と返信",
         )
-        if low_ctr
+        if top_page
         else AiImprovementProposal(
             id="1",
-            title="都道府県ページのメタ説明文と冒頭サマリーに掲載物件数・最安価格・補助制度件数を明示",
-            reason=(
-                "検索結果で他サイトや自治体一覧と並んだ際、"
-                "横断比較できる具体的な件数と価格が見える方が選ばれやすいため。"
-            ),
-            expected_impact="都道府県ページの検索CTRと回遊率の向上",
+            title="都道府県ページの冒頭サマリーに掲載物件数・最安価格・補助制度件数を明示",
+            reason="検索流入直後に県内の規模感と価格帯がひと目で分かるようにするため。",
+            expected_impact="都道府県ページから市町村・物件詳細への遷移率向上",
             reply_hint="「案1を実装して」と返信",
         )
     )
@@ -243,7 +223,7 @@ def build_rule_based_commentary(data: AnalyticsReportData) -> AiAnalystCommentar
             id="3",
             title="トップ・都道府県ページから『無償譲渡・100万円未満・補助金あり』物件への導線改善",
             reason=(
-                "検索流入ユーザーが価格帯や補助制度の有無を軸に横断比較しやすくすることで、"
+                "価格帯や補助制度の有無を軸に横断比較しやすくすることで、"
                 "複数自治体の物件閲覧が増えるため。"
             ),
             expected_impact="1訪問あたり閲覧ページ数と自治体公式リンク送客数の増加",
@@ -267,20 +247,19 @@ def _build_analyst_prompt(ws: Workspace, data: AnalyticsReportData) -> str:
         "reportType": data.report_type,
         "periodLabelJa": data.period_label_ja,
         "previousLabelJa": data.previous_label_ja,
-        "sourcesStatus": data.sources_status,
+        "ga4Status": data.ga4_status,
         "kpi": {
-            "trafficSource": data.kpi.traffic_source_label,
             "pageViews": data.kpi.page_views,
             "uniqueVisitors": data.kpi.unique_visitors,
+            "sessions": data.kpi.sessions,
             "pvDeltaPct": data.kpi.pv_delta_pct,
-            "searchClicks": data.kpi.search_clicks,
-            "searchImpressions": data.kpi.search_impressions,
-            "searchCtrPct": data.kpi.search_ctr_pct,
-            "searchAvgPosition": data.kpi.search_avg_position,
+            "officialLinkClicks": data.kpi.official_link_clicks,
+            "officialCtrPct": data.kpi.official_ctr_pct,
             "ownersPv": data.kpi.owners_pv,
             "ownersReachPct": data.kpi.owners_reach_pct,
-            "officialLinkClicks": data.kpi.official_link_clicks,
+            "ownerCtaClicks": data.kpi.owner_cta_clicks,
             "adClicks": data.kpi.ad_clicks,
+            "ownersAdCtrPct": data.kpi.owners_ad_ctr_pct,
         },
         "peakHourJst": {
             "hour": data.peak_hour,
@@ -290,48 +269,22 @@ def _build_analyst_prompt(ws: Workspace, data: AnalyticsReportData) -> str:
         "pageKindShares": [
             {"kind": k, "pv": n, "sharePct": pct} for k, n, pct in data.page_kind_shares
         ],
-        "topPages": [vars(p) for p in data.top_pages[:8]],
-        "lowCtrPages": [
-            {
-                "path": p.path,
-                "impressions": p.impressions,
-                "clicks": p.clicks,
-                "ctrPct": p.ctr_pct,
-                "position": p.position,
-            }
-            for p in data.low_ctr_pages[:6]
-        ],
-        "topQueries": [
-            {
-                "query": q.query,
-                "impressions": q.impressions,
-                "clicks": q.clicks,
-                "ctrPct": q.ctr_pct,
-                "position": q.position,
-            }
-            for q in data.top_queries[:8]
-        ],
+        "topPages": [vars(p) for p in data.top_pages[:10]],
         "placements": [vars(p) for p in data.placements],
         "devices": vars(data.devices),
         "referrers": [vars(r) for r in data.referrers],
-        "indexProgress": {
-            "indexed": data.indexed_urls,
-            "inspected": data.inspected_urls,
-            "submitted": data.submitted_urls,
-            "notIndexedTop": data.not_indexed_top,
-        },
     }
 
     return "\n".join(
         [
             "あなたは全国の自治体空き家バンク横断検索サイト「空き家アトラス (akiya-atlas.com)」"
             "専属のデータアナリスト兼シニアPython/フロントエンドエンジニアです。",
-            "以下のアクセス解析・検索パフォーマンス・アフィリエイト枠クリックJSONと、"
+            "以下の Google Analytics 4 (GA4) 集計JSONと、"
             "このプロジェクトの厳格な設計規約を踏まえ、日本語でJSONスキーマ通りに回答してください。",
             "",
             "【出力条件】",
             "- headline: 今回の状況を1文（60文字前後）で端的に要約",
-            "- detailedAnalysis: アクセス傾向・検索流入(CTR/順位)・ページ種別・"
+            "- detailedAnalysis: GA4のアクセス傾向・流入チャネル・ページ種別・公式リンク送客・"
             "/owners/到達率・広告クリックの分析を200〜320文字程度で解説",
             "- proposals: このサイトのコード（pages.py / templates / static）を改修して実装できる"
             "具体的な改善案をちょうど3件（idは '1', '2', '3'、"
@@ -347,11 +300,11 @@ def _build_analyst_prompt(ws: Workspace, data: AnalyticsReportData) -> str:
             "（それらのページからは `/owners/` への内部導線のみ改善可）。"
             "広告リンクは必ず `/go/<案件>/<枠>/` 経由で冒頭に広告表記が必要。",
             "4. すでに実装済みの機能（基本的なsitemap.xml/robots.txt、JSON-LD WebSite、"
-            "Cloudflare RUM自動挿入、GA4タグ・オプトアウト・クリック計測、"
-            "市町村タイトルの件数表示 0001）と同じ重複提案はしないこと。",
+            "GA4タグ・オプトアウト・クリック計測、市町村タイトルの件数表示 0001）"
+            "と同じ重複提案はしないこと。",
             f"現在のテンプレート一覧: {json.dumps(templates_list, ensure_ascii=False)}",
             "",
-            "【集計データ】",
+            "【GA4 集計データ】",
             json.dumps(compact_payload, ensure_ascii=False),
         ]
     )
@@ -396,7 +349,7 @@ def _normalize_commentary(raw: Any, provider: str) -> AiAnalystCommentary | None
                     id=str(item.get("id") or idx + 1),
                     title=title,
                     reason=reason,
-                    expected_impact=impact or "検索流入・回遊率・送客効率の改善",
+                    expected_impact=impact or "回遊率・自治体送客・所有者導線の改善",
                     reply_hint=hint,
                 )
             )

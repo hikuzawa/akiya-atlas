@@ -64,21 +64,19 @@ sources:
     prefecture: 高知県
     prefecture_slug: kochi
     slug: '392031'
-    bank_url: https://www.city.aki.kochi.jp/iju/startbusiness/
+    bank_url: https://www.city.aki.kochi.jp/iju/reside/list.php
     bank_status: available
     extract_pending: false
     map_query: 高知県安芸市
   operator_evidence:
     quote: 公式ドメイン www.city.aki.kochi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.aki.kochi.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
-  - url: https://www.city.aki.kochi.jp/iju/startbusiness/
+  - url: https://www.city.aki.kochi.jp/iju/reside/list.php
     kind: listing_index
-    follow:
-    - pattern: ^https?://www\.city\.aki\.kochi\.jp/iju/info/dtl\d+\.php$
-      kind: listing_detail
-      max_links: 60
+  - url: https://www.city.aki.kochi.jp/life/dtl.php?hdnKey=8109
+    kind: subsidy
   allow_hosts:
   - www.city.aki.kochi.jp
   max_pages: 30
@@ -275,15 +273,21 @@ sources:
     slug: '392120'
     bank_url: https://www.city.kami.lg.jp/site/akiya/akiya.html
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 高知県香美市
   operator_evidence:
     quote: 公式ドメイン www.city.kami.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.kami.lg.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.kami.lg.jp/site/akiya/akiya.html
     kind: listing_index
+  - url: https://www.city.kami.lg.jp/soshiki/9/akiyahojo.html
+    kind: subsidy
+  - url: https://www.city.kami.lg.jp/soshiki/9/taishin.html
+    kind: subsidy
+  - url: https://www.city.kami.lg.jp/soshiki/9/rokyu.html
+    kind: subsidy
   allow_hosts:
   - www.city.kami.lg.jp
   max_pages: 30
@@ -454,15 +458,21 @@ sources:
     slug: '393070'
     bank_url: https://www.vill.geisei.kochi.jp/pages/m001580.php
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 高知県芸西村
   operator_evidence:
     quote: 公式ドメイン www.vill.geisei.kochi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.vill.geisei.kochi.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.vill.geisei.kochi.jp/pages/m001580.php
     kind: listing_index
+  - url: https://www.vill.geisei.kochi.jp/pages/m001633.php
+    kind: subsidy
+  - url: https://www.vill.geisei.kochi.jp/pages/m001632.php
+    kind: subsidy
+  - url: https://www.vill.geisei.kochi.jp/pages/m000427.php
+    kind: subsidy
   allow_hosts:
   - www.vill.geisei.kochi.jp
   max_pages: 30
@@ -480,12 +490,12 @@ sources:
     slug: '393410'
     bank_url: https://www.town.motoyama.kochi.jp/kurashi_tetsuzuki/iju_teiju/613.html
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 高知県本山町
   operator_evidence:
     quote: 公式ドメイン www.town.motoyama.kochi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.town.motoyama.kochi.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.motoyama.kochi.jp/kurashi_tetsuzuki/iju_teiju/613.html
     kind: listing_index
@@ -672,15 +682,19 @@ sources:
     slug: '394025'
     bank_url: https://www.town.sakawa.lg.jp/life/dtl.php?hdnKey=1336
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 高知県佐川町
   operator_evidence:
     quote: 公式ドメイン www.town.sakawa.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.town.sakawa.lg.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.sakawa.lg.jp/life/dtl.php?hdnKey=1336
     kind: listing_index
+  - url: https://www.town.sakawa.lg.jp/life/dtl.php?hdnKey=2416
+    kind: subsidy
+  - url: https://www.town.sakawa.lg.jp/life/dtl.php?hdnKey=2418
+    kind: subsidy
   allow_hosts:
   - www.town.sakawa.lg.jp
   max_pages: 30
@@ -698,12 +712,12 @@ sources:
     slug: '394033'
     bank_url: https://www.town.ochi.kochi.jp/ijyu/house
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 高知県越知町
   operator_evidence:
     quote: 公式ドメイン www.town.ochi.kochi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.town.ochi.kochi.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.ochi.kochi.jp/ijyu/house
     kind: listing_index
@@ -757,22 +771,27 @@ sources:
   operator: 津野町
   operator_kind: municipality
   official_url: https://town.kochi-tsuno.lg.jp/
-  policy: link_only
+  policy: crawl
   municipality:
     code: '394114'
     name: 津野町
     prefecture: 高知県
     prefecture_slug: kochi
     slug: '394114'
-    bank_url: https://town.kochi-tsuno.lg.jp/
-    bank_status: none
+    bank_url: https://town.kochi-tsuno.lg.jp/kurashi/ijyu/ijyu_residence/house
+    bank_status: available
     extract_pending: false
     map_query: 高知県津野町
-    bank_note: 本サイトが確認した範囲では、この自治体の空き家バンクの物件ページを見つけられませんでした。移住・空き家の情報は公式サイトや県の窓口をご確認ください。
   operator_evidence:
     quote: 高知県 県内市町村に掲載された公式サイト。ページの題名は「津野町 | 高知県津野町の公式ホームページです。イベント情報、町の概要、くらしの」（town.kochi-tsuno.lg.jp）
     url: https://www.pref.kochi.lg.jp/link/kennai_shichoson.html
-    checked_on: '2026-11-14'
+    checked_on: '2026-09-17'
+  pages:
+  - url: https://town.kochi-tsuno.lg.jp/kurashi/ijyu/ijyu_residence/house
+    kind: listing_index
+  allow_hosts:
+  - town.kochi-tsuno.lg.jp
+  max_pages: 30
 - id: kochi-394122
   name: 四万十町空き家バンク
   operator: 四万十町
@@ -787,15 +806,23 @@ sources:
     slug: '394122'
     bank_url: https://www.town.shimanto.lg.jp/life/detail.php?hdnKey=10395
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 高知県四万十町
   operator_evidence:
     quote: 公式ドメイン www.town.shimanto.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.town.shimanto.lg.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.shimanto.lg.jp/life/detail.php?hdnKey=10395
     kind: listing_index
+  - url: https://www.town.shimanto.lg.jp/life/detail.php?hdnKey=11772
+    kind: subsidy
+  - url: https://www.town.shimanto.lg.jp/life/detail.php?hdnKey=4090
+    kind: subsidy
+  - url: https://www.town.shimanto.lg.jp/life/detail.php?hdnKey=11725
+    kind: subsidy
+  - url: https://www.town.shimanto.lg.jp/life/detail.php?hdnKey=11416
+    kind: subsidy
   allow_hosts:
   - www.town.shimanto.lg.jp
   max_pages: 30
@@ -813,12 +840,12 @@ sources:
     slug: '394246'
     bank_url: https://www.town.otsuki.kochi.jp/iju/info/akiya.php
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 高知県大月町
   operator_evidence:
     quote: 公式ドメイン www.town.otsuki.kochi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.town.otsuki.kochi.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.otsuki.kochi.jp/iju/info/akiya.php
     kind: listing_index

@@ -1385,20 +1385,15 @@
         "https://www.town.tokigawa.lg.jp/info/1012",
         "https://www.town.tokigawa.lg.jp/info/1474"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.town.tokigawa.lg.jp/info/1063",
       "code": "113492",
-      "confidence": 0.9324999999999999,
+      "confidence": 0.9185,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.tokigawa.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.tokigawa.lg.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 21）。抽出側の課題として保留",
-      "held_since": "2026-11-28",
-      "listing_rows": 21,
+      "listing_rows": 18,
       "listing_score": 1.0,
       "name": "ときがわ町",
       "name_kana": "ﾄｷｶﾞﾜﾏﾁ",
@@ -1411,7 +1406,12 @@
       "prefecture_slug": "saitama",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.town.tokigawa.lg.jp/info/2722",
+        "https://www.town.tokigawa.lg.jp/info/899",
+        "https://www.town.tokigawa.lg.jp/info/3493",
+        "https://www.town.tokigawa.lg.jp/info/2245"
+      ]
     },
     {
       "alternatives": [
@@ -1498,32 +1498,37 @@
       ]
     },
     {
-      "alternatives": [],
-      "bank_status": "none",
-      "bank_url": "https://www.town.ogano.lg.jp/",
+      "alternatives": [
+        "https://www.town.ogano.lg.jp/kurashi-tetsuzuki/akiyasien/",
+        "https://www.town.ogano.lg.jp/chousei-jouhou/public-facility/choyuakikoukyoshisetu/"
+      ],
+      "bank_url": "http://www.chichibuakiyabank.com/",
       "code": "113654",
-      "confidence": 0.6,
-      "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-10",
+      "confidence": 0.8484999999999999,
+      "cross_linked": true,
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式サイト（www.town.ogano.lg.jp）から空き家バンクとして案内されているリンク",
       "evidence_url": "https://www.town.ogano.lg.jp/",
       "external_links": [],
-      "extract_gap": false,
-      "listing_rows": null,
-      "listing_score": null,
+      "listing_rows": 8,
+      "listing_score": 0.85,
       "name": "小鹿野町",
       "name_kana": "ｵｶﾞﾉﾏﾁ",
       "official_url": "www.town.ogano.lg.jp",
       "operator_kind": "municipality",
-      "page_class": null,
+      "page_class": "listing_index",
       "pagination_pattern": null,
-      "policy": "link_only",
+      "policy": "crawl",
       "prefecture": "埼玉県",
       "prefecture_slug": "saitama",
       "proposed_action": "承認",
-      "reason": "公式サイトは確認できたが物件ページを特定できず。公式へのリンクのみ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
+      "subsidy_urls": [
+        "https://www.town.ogano.lg.jp/kurashi-tetsuzuki/sumai-sien/taiyoukou_hojyokin/",
+        "https://www.town.ogano.lg.jp/kurashi-tetsuzuki/sumai-sien/tenpo-rifoomujyosei/",
+        "https://www.town.ogano.lg.jp/kurashi-tetsuzuki/sumai-sien/jyuutakusyutokujyosei/",
+        "https://www.town.ogano.lg.jp/kurashi-tetsuzuki/akiyasien/akiyakaisyuuhozyo/"
+      ]
     },
     {
       "alternatives": [],

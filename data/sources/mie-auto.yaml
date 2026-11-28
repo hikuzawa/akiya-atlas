@@ -178,22 +178,29 @@ sources:
   operator: 名張市
   operator_kind: municipality
   official_url: https://www.city.nabari.lg.jp/
-  policy: link_only
+  policy: crawl
   municipality:
     code: '242080'
     name: 名張市
     prefecture: 三重県
     prefecture_slug: mie
     slug: '242080'
-    bank_url: https://www.city.nabari.lg.jp/020/060/040/index.html
-    bank_status: info
+    bank_url: https://www.city.nabari.lg.jp/s043/030/080/160/20260721140347.html
+    bank_status: available
     extract_pending: false
     map_query: 三重県名張市
-    bank_note: この自治体の空き家バンクは制度案内が中心で、物件は利用登録後などに公開される方式です。詳しくは公式の空き家バンクページをご確認ください。
   operator_evidence:
     quote: 公式ドメイン www.city.nabari.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.nabari.lg.jp/
-    checked_on: '2026-10-30'
+    checked_on: '2026-09-11'
+  pages:
+  - url: https://www.city.nabari.lg.jp/s043/030/080/160/20260721140347.html
+    kind: listing_index
+  - url: https://www.city.nabari.lg.jp/020/060/020/index.html
+    kind: subsidy
+  allow_hosts:
+  - www.city.nabari.lg.jp
+  max_pages: 30
 - id: mie-242098
   name: 尾鷲市空き家バンク
   operator: 尾鷲市
@@ -229,12 +236,12 @@ sources:
     slug: '242101'
     bank_url: https://www.city.kameyama.mie.jp/docs/2021010500012/akiya_bank.html
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 三重県亀山市
   operator_evidence:
     quote: 公式ドメイン www.city.kameyama.mie.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.kameyama.mie.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.kameyama.mie.jp/docs/2021010500012/akiya_bank.html
     kind: listing_index
@@ -320,15 +327,17 @@ sources:
     slug: '242144'
     bank_url: https://www.city.inabe.mie.jp/kurashi/jutaku/1000847.html
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 三重県いなべ市
   operator_evidence:
     quote: 公式ドメイン www.city.inabe.mie.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.inabe.mie.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.inabe.mie.jp/kurashi/jutaku/1000847.html
     kind: listing_index
+  - url: https://www.city.inabe.mie.jp/kurashi/jutaku/1007395.html
+    kind: subsidy
   allow_hosts:
   - www.city.inabe.mie.jp
   max_pages: 30
@@ -337,22 +346,33 @@ sources:
   operator: 志摩市
   operator_kind: municipality
   official_url: https://www.city.shima.mie.jp/
-  policy: link_only
+  policy: crawl
   municipality:
     code: '242152'
     name: 志摩市
     prefecture: 三重県
     prefecture_slug: mie
     slug: '242152'
-    bank_url: https://www.city.shima.mie.jp/
-    bank_status: none
+    bank_url: https://www.city.shima.mie.jp/cgi-bin/recruit.php/1/list
+    bank_status: available
     extract_pending: false
     map_query: 三重県志摩市
-    bank_note: 本サイトが確認した範囲では、この自治体の空き家バンクの物件ページを見つけられませんでした。移住・空き家の情報は公式サイトや県の窓口をご確認ください。
   operator_evidence:
     quote: 公式ドメイン www.city.shima.mie.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.shima.mie.jp/
-    checked_on: '2026-11-20'
+    checked_on: '2026-09-11'
+  pages:
+  - url: https://www.city.shima.mie.jp/cgi-bin/recruit.php/1/list
+    kind: listing_index
+  - url: https://www.city.shima.mie.jp/kakuka/kensetsubu/eizenshitsu/eizen_sumai/1454318955400.html
+    kind: subsidy
+  - url: https://www.city.shima.mie.jp/kakuka/kensetsubu/eizenshitsu/eizen_sumai/akiya/4939.html
+    kind: subsidy
+  - url: https://www.city.shima.mie.jp/kakuka/kensetsubu/eizenshitsu/eizen_sumai/akiya/4986.html
+    kind: subsidy
+  allow_hosts:
+  - www.city.shima.mie.jp
+  max_pages: 30
 - id: mie-242161
   name: 伊賀市空き家バンク
   operator: 伊賀市

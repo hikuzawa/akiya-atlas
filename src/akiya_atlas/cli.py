@@ -430,7 +430,7 @@ def _register(app: typer.Typer) -> None:
             bool, typer.Option("--no-ai", help="LLM / agy を呼ばずルールベース分析のみにする")
         ] = False,
     ) -> None:
-        """アクセス解析レポート（Cloudflare RUM + GA4 + GSC + AI提案）を生成・送信する。"""
+        """GA4 アクセス解析レポート（PV・送客・広告枠クリック + AI提案）を生成・送信する。"""
         from akiya_atlas.analytics_report import (
             ReportRangeMode,
             ReportType,

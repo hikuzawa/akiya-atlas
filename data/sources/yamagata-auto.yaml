@@ -14,12 +14,12 @@ sources:
     slug: '062014'
     bank_url: https://www.city.yamagata-yamagata.lg.jp/kurashi/tochi/1006582/1006583/1002505.html
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 山形県山形市
   operator_evidence:
     quote: 山形県 山形県内市町村ページに掲載された公式サイト（www.city.yamagata-yamagata.lg.jp）
     url: https://www.pref.yamagata.jp/020026/kensei/information/clink.html
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.yamagata-yamagata.lg.jp/kurashi/tochi/1006582/1006583/1002505.html
     kind: listing_index
@@ -183,12 +183,12 @@ sources:
     slug: '062073'
     bank_url: https://www.city.kaminoyama.yamagata.jp/soshiki/12/kaminoyama-akiyabank2.html
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 山形県上山市
   operator_evidence:
     quote: 公式ドメイン www.city.kaminoyama.yamagata.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.kaminoyama.yamagata.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.kaminoyama.yamagata.jp/soshiki/12/kaminoyama-akiyabank2.html
     kind: listing_index
@@ -196,6 +196,8 @@ sources:
     - pattern: https?://www\.city\.kaminoyama\.yamagata\.jp/soshiki/12/kaminoyama\-akiyabank2\.html/?\?(?:.*&)?(?:page|p|pg|pagenum|page_no|pageno)=\d+
       kind: listing_index
       max_links: 20
+  - url: https://www.city.kaminoyama.yamagata.jp/soshiki/12/km20141218.html
+    kind: subsidy
   allow_hosts:
   - www.city.kaminoyama.yamagata.jp
   max_pages: 30
@@ -213,15 +215,21 @@ sources:
     slug: 062081
     bank_url: https://www.city.murayama.lg.jp/kurashi/sumai/akiyabankjoho.html
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 山形県村山市
   operator_evidence:
     quote: 公式ドメイン www.city.murayama.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.murayama.lg.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.city.murayama.lg.jp/kurashi/sumai/akiyabankjoho.html
     kind: listing_index
+  - url: https://www.city.murayama.lg.jp/kurashi/sumai/akiyakazai.html
+    kind: subsidy
+  - url: https://www.city.murayama.lg.jp/kurashi/josei/josei/sintikutoti.html
+    kind: subsidy
+  - url: https://www.city.murayama.lg.jp/shisei/keikaku_seisaku/ijuteiju/seisaku20180807142.html
+    kind: subsidy
   allow_hosts:
   - www.city.murayama.lg.jp
   max_pages: 30
@@ -341,22 +349,46 @@ sources:
   operator: 山辺町
   operator_kind: municipality
   official_url: https://www.town.yamanobe.yamagata.jp/
-  policy: link_only
+  policy: crawl
   municipality:
     code: '063011'
     name: 山辺町
     prefecture: 山形県
     prefecture_slug: yamagata
     slug: '063011'
-    bank_url: https://www.town.yamanobe.yamagata.jp/
-    bank_status: none
+    bank_url: https://www.town.yamanobe.yamagata.jp/soshiki/35/akiyabank-touroku-01.html
+    bank_status: available
     extract_pending: false
     map_query: 山形県山辺町
-    bank_note: 本サイトが確認した範囲では、この自治体の空き家バンクの物件ページを見つけられませんでした。移住・空き家の情報は公式サイトや県の窓口をご確認ください。
   operator_evidence:
     quote: 公式ドメイン www.town.yamanobe.yamagata.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.town.yamanobe.yamagata.jp/
-    checked_on: '2026-11-16'
+    checked_on: '2026-09-11'
+  pages:
+  - url: https://www.town.yamanobe.yamagata.jp/soshiki/35/akiyabank-touroku-01.html
+    kind: listing_index
+  - url: https://www.town.yamanobe.yamagata.jp/soshiki/35/akiyakaisyuuhojyo7.html
+    kind: subsidy
+  - url: https://www.town.yamanobe.yamagata.jp/soshiki/35/akiyakaisyuuhojyo.html
+    kind: subsidy
+  allow_hosts:
+  - www.town.yamanobe.yamagata.jp
+  max_pages: 30
+  external_links:
+  - label: at home でみる
+    url: https://yamanobe-t06301.akiya-athome.jp/bukken/detail/buy/%E6%9D%B1%E6%9D%91%E5%B1%B1%E9%83%A1%E5%B1%B1%E8%BE%BA%E7%94%BA%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-41398
+  - label: at home でみる
+    url: https://yamanobe-t06301.akiya-athome.jp/bukken/detail/buy/%E6%9D%B1%E6%9D%91%E5%B1%B1%E9%83%A1%E5%B1%B1%E8%BE%BA%E7%94%BA%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-41399
+  - label: at home でみる
+    url: https://yamanobe-t06301.akiya-athome.jp/bukken/detail/buy/%E6%9D%B1%E6%9D%91%E5%B1%B1%E9%83%A1%E5%B1%B1%E8%BE%BA%E7%94%BA%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-43165
+  - label: at home でみる
+    url: https://yamanobe-t06301.akiya-athome.jp/bukken/detail/buy/%E6%9D%B1%E6%9D%91%E5%B1%B1%E9%83%A1%E5%B1%B1%E8%BE%BA%E7%94%BA%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-44235
+  - label: at home でみる
+    url: https://yamanobe-t06301.akiya-athome.jp/bukken/detail/buy/%E6%9D%B1%E6%9D%91%E5%B1%B1%E9%83%A1%E5%B1%B1%E8%BE%BA%E7%94%BA%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-45544
+  - label: at home でみる
+    url: https://yamanobe-t06301.akiya-athome.jp/bukken/detail/buy/%E6%9D%B1%E6%9D%91%E5%B1%B1%E9%83%A1%E5%B1%B1%E8%BE%BA%E7%94%BA%E5%A3%B2%E4%BA%8B%E6%A5%AD%E7%94%A8%28%E5%BB%BA%E7%89%A9%E5%85%A8%E9%83%A8%29-45535
+  - label: at home でみる
+    url: https://yamanobe-t06301.akiya-athome.jp/bukken/detail/buy/%E6%9D%B1%E6%9D%91%E5%B1%B1%E9%83%A1%E5%B1%B1%E8%BE%BA%E7%94%BA%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-46641
 - id: yamagata-063029
   name: 中山町空き家バンク
   operator: 中山町
@@ -424,14 +456,14 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.town.nishikawa.yamagata.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.town.nishikawa.yamagata.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.nishikawa.yamagata.jp/site/iju/1440.html
     kind: listing_index
-    follow:
-    - pattern: ^https?://www\.town\.nishikawa\.yamagata\.jp/site/iju/\d+\.html$
-      kind: listing_detail
-      max_links: 60
+  - url: https://www.town.nishikawa.yamagata.jp/soshiki/kensetsu/9187.html
+    kind: subsidy
+  - url: https://www.town.nishikawa.yamagata.jp/soshiki/somu/2683.html
+    kind: subsidy
   allow_hosts:
   - www.town.nishikawa.yamagata.jp
   max_pages: 30
@@ -742,12 +774,12 @@ sources:
     slug: 063827
     bank_url: https://www.town.kawanishi.yamagata.jp/kurashi/jutaku/akiyabank.html
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 山形県川西町
   operator_evidence:
     quote: 公式ドメイン www.town.kawanishi.yamagata.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.town.kawanishi.yamagata.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.kawanishi.yamagata.jp/kurashi/jutaku/akiyabank.html
     kind: listing_index
@@ -809,22 +841,33 @@ sources:
   operator: 飯豊町
   operator_kind: municipality
   official_url: https://www.town.iide.yamagata.jp/
-  policy: link_only
+  policy: crawl
   municipality:
     code: '064033'
     name: 飯豊町
     prefecture: 山形県
     prefecture_slug: yamagata
     slug: '064033'
-    bank_url: https://www.town.iide.yamagata.jp/
-    bank_status: none
+    bank_url: https://www.town.iide.yamagata.jp/001/akiyajyouhou_1.html
+    bank_status: available
     extract_pending: false
     map_query: 山形県飯豊町
-    bank_note: 本サイトが確認した範囲では、この自治体の空き家バンクの物件ページを見つけられませんでした。移住・空き家の情報は公式サイトや県の窓口をご確認ください。
   operator_evidence:
-    quote: '山形県 山形県内市町村ページに掲載された公式サイト（www.town.iide.yamagata.jp）。サイトを取得できなかったためリンクのみ（robots.txt 502: 今回は巡回しない）'
-    url: https://www.pref.yamagata.jp/020026/kensei/information/clink.html
-    checked_on: '2026-11-04'
+    quote: 公式ドメイン www.town.iide.yamagata.jp（city/town/vill の地理型ドメイン、自治体に限定）
+    url: https://www.town.iide.yamagata.jp/
+    checked_on: '2026-09-11'
+  pages:
+  - url: https://www.town.iide.yamagata.jp/001/akiyajyouhou_1.html
+    kind: listing_index
+  - url: https://www.town.iide.yamagata.jp/003/kaitai4.html
+    kind: subsidy
+  - url: https://www.town.iide.yamagata.jp/001/r05_akiyarenovation_hojokin.html
+    kind: subsidy
+  - url: https://www.town.iide.yamagata.jp/003/seismic_diagnosis.html
+    kind: subsidy
+  allow_hosts:
+  - www.town.iide.yamagata.jp
+  max_pages: 30
 - id: yamagata-064262
   name: 三川町空き家バンク
   operator: 三川町
@@ -868,15 +911,21 @@ sources:
     slug: 064289
     bank_url: https://www.town.shonai.lg.jp/kurashi/kurashi/akiyataisaku/akiyabank/index.html
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 山形県庄内町
   operator_evidence:
     quote: 山形県 山形県内市町村ページに掲載された公式サイト（www.town.shonai.lg.jp）
     url: https://www.pref.yamagata.jp/020026/kensei/information/clink.html
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.shonai.lg.jp/kurashi/kurashi/akiyataisaku/akiyabank/index.html
     kind: listing_index
+  - url: https://www.town.shonai.lg.jp/kurashi/kurashi/akiyataisaku/kensetsu0420251222152426502.html
+    kind: subsidy
+  - url: https://www.town.shonai.lg.jp/kurashi/kurashi/akiyataisaku/kensetsu0320220421115221986.html
+    kind: subsidy
+  - url: https://www.town.shonai.lg.jp/kurashi/kurashi/zyuutaku/index.html
+    kind: subsidy
   allow_hosts:
   - www.town.shonai.lg.jp
   max_pages: 30

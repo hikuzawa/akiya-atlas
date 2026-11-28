@@ -1,4 +1,4 @@
-"""リッチ HTML アクセス解析レポートメール（＋プレーンテキスト版）の描画。
+"""リッチ HTML アクセス解析レポートメール（＋プレーンテキスト版）の描画（GA4 単独集計）。
 
 Gmail（PC / スマホアプリ）で崩れないテーブルレイアウト＋インラインスタイルで出力する。
 件名には `[空き家アトラス]` プレフィックスを付け、同じ Gmail アカウントで `cammetry2` 等と
@@ -175,12 +175,6 @@ def _render_top_pages_table(data: AnalyticsReportData) -> str:
     for idx, p in enumerate(data.top_pages):
         bg = "#ffffff" if idx % 2 == 0 else "#f8fafc"
         full_url = f"{data.site_url.rstrip('/')}{p.path}"
-        pos_str = f"{p.search_position:.1f}位" if p.search_impressions > 0 else "—"
-        gsc_str = (
-            f"{p.search_clicks:,} / {p.search_impressions:,} ({p.search_ctr_pct:.1f}%)"
-            if p.search_impressions > 0
-            else "—"
-        )
         rows.append(
             f"""
             <tr style="background:{bg};">
@@ -189,8 +183,8 @@ def _render_top_pages_table(data: AnalyticsReportData) -> str:
                 <a href="{_esc(full_url)}" style="color:#1B3A6B;text-decoration:none;font-weight:700;word-break:break-all;">{_esc(p.path)}</a>
               </td>
               <td align="right" style="padding:8px 8px;border-bottom:1px solid #e2e8f0;font-size:12px;font-weight:700;color:#0f172a;">{p.page_views:,}</td>
-              <td align="right" style="padding:8px 8px;border-bottom:1px solid #e2e8f0;font-size:11px;color:#334155;">{gsc_str}</td>
-              <td align="right" style="padding:8px 10px;border-bottom:1px solid #e2e8f0;font-size:11px;color:#475569;">{pos_str}</td>
+              <td align="right" style="padding:8px 8px;border-bottom:1px solid #e2e8f0;font-size:11px;color:#334155;">{p.active_users:,}</td>
+              <td align="right" style="padding:8px 10px;border-bottom:1px solid #e2e8f0;font-size:11px;color:#475569;">{p.share_pct:.1f}%</td>
             </tr>
             """
         )
@@ -201,77 +195,13 @@ def _render_top_pages_table(data: AnalyticsReportData) -> str:
         <tr style="background:#1B3A6B;color:#ffffff;">
           <th align="left" style="padding:8px 10px;font-size:11px;">ページ</th>
           <th align="right" style="padding:8px 8px;font-size:11px;">PV</th>
-          <th align="right" style="padding:8px 8px;font-size:11px;">検索Click/表示(CTR)</th>
-          <th align="right" style="padding:8px 10px;font-size:11px;">順位</th>
+          <th align="right" style="padding:8px 8px;font-size:11px;">UU</th>
+          <th align="right" style="padding:8px 10px;font-size:11px;">構成比</th>
         </tr>
       </thead>
       <tbody>{''.join(rows)}</tbody>
     </table>
     """
-
-
-def _render_search_opportunities(data: AnalyticsReportData) -> str:
-    blocks: list[str] = []
-    if data.low_ctr_pages:
-        rows = "".join(
-            f"""
-            <tr>
-              <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;font-size:12px;word-break:break-all;">
-                <a href="{_esc(data.site_url.rstrip('/') + p.path)}" style="color:#9a3412;text-decoration:none;font-weight:700;">{_esc(p.path)}</a>
-              </td>
-              <td align="right" style="padding:6px 8px;border-bottom:1px solid #f1f5f9;font-size:12px;">{p.impressions:,}</td>
-              <td align="right" style="padding:6px 8px;border-bottom:1px solid #f1f5f9;font-size:12px;font-weight:700;">{p.clicks:,} ({p.ctr_pct:.1f}%)</td>
-              <td align="right" style="padding:6px 8px;border-bottom:1px solid #f1f5f9;font-size:12px;">{p.position:.1f}位</td>
-            </tr>
-            """
-            for p in data.low_ctr_pages[:6]
-        )
-        blocks.append(
-            f"""
-            <div style="font-size:13px;font-weight:800;color:#9a3412;margin:8px 0 6px 0;">🔍 改善チャンス: 表示が多いのに CTR が低いページ</div>
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;margin-bottom:12px;">
-              <thead>
-                <tr style="background:#ffedd5;color:#7c2d12;">
-                  <th align="left" style="padding:6px 8px;font-size:11px;">パス</th>
-                  <th align="right" style="padding:6px 8px;font-size:11px;">表示</th>
-                  <th align="right" style="padding:6px 8px;font-size:11px;">Click (CTR)</th>
-                  <th align="right" style="padding:6px 8px;font-size:11px;">平均順位</th>
-                </tr>
-              </thead>
-              <tbody>{rows}</tbody>
-            </table>
-            """
-        )
-
-    if data.top_queries:
-        q_rows = "".join(
-            f"""
-            <tr>
-              <td style="padding:5px 8px;border-bottom:1px solid #f1f5f9;font-size:12px;color:#0f172a;font-weight:600;">{_esc(q.query)}</td>
-              <td align="right" style="padding:5px 8px;border-bottom:1px solid #f1f5f9;font-size:12px;">{q.clicks:,} / {q.impressions:,}</td>
-              <td align="right" style="padding:5px 8px;border-bottom:1px solid #f1f5f9;font-size:12px;">{q.ctr_pct:.1f}%</td>
-              <td align="right" style="padding:5px 8px;border-bottom:1px solid #f1f5f9;font-size:12px;">{q.position:.1f}位</td>
-            </tr>
-            """
-            for q in data.top_queries[:8]
-        )
-        blocks.append(
-            f"""
-            <div style="font-size:13px;font-weight:800;color:#0f172a;margin:6px 0;">🔎 上位検索クエリ（Search Console）</div>
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;">
-              <thead>
-                <tr style="background:#e2e8f0;color:#1e293b;">
-                  <th align="left" style="padding:6px 8px;font-size:11px;">検索語</th>
-                  <th align="right" style="padding:6px 8px;font-size:11px;">Click / 表示</th>
-                  <th align="right" style="padding:6px 8px;font-size:11px;">CTR</th>
-                  <th align="right" style="padding:6px 8px;font-size:11px;">順位</th>
-                </tr>
-              </thead>
-              <tbody>{q_rows}</tbody>
-            </table>
-            """
-        )
-    return "".join(blocks)
 
 
 def _render_placements(data: AnalyticsReportData) -> str:
@@ -320,7 +250,7 @@ def _render_devices_and_referrers(data: AnalyticsReportData) -> str:
             for r in data.referrers
         )
         if data.referrers
-        else '<tr><td style="padding:6px 0;font-size:12px;color:#64748b;">外部参照元データはまだありません</td></tr>'
+        else '<tr><td style="padding:6px 0;font-size:12px;color:#64748b;">流入チャネルデータはまだありません</td></tr>'
     )
     return f"""
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
@@ -329,7 +259,7 @@ def _render_devices_and_referrers(data: AnalyticsReportData) -> str:
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;">
             <tr>
               <td style="padding:12px 14px;font-size:12px;color:#334155;line-height:1.7;">
-                <div style="font-weight:800;color:#0f172a;margin-bottom:6px;">📱 デバイス比率</div>
+                <div style="font-weight:800;color:#0f172a;margin-bottom:6px;">📱 デバイス比率 (GA4)</div>
                 <div>スマホ: <b>{d.mobile_pct}%</b> ({d.mobile:,})</div>
                 <div>PC: <b>{d.desktop_pct}%</b> ({d.desktop:,})</div>
                 <div>タブレット: <b>{d.tablet_pct}%</b> ({d.tablet:,})</div>
@@ -341,7 +271,7 @@ def _render_devices_and_referrers(data: AnalyticsReportData) -> str:
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;">
             <tr>
               <td style="padding:12px 14px;">
-                <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:6px;">🌐 流入元 TOP 6</div>
+                <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:6px;">🌐 流入チャネル TOP 6 (GA4)</div>
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0">{ref_rows}</table>
               </td>
             </tr>
@@ -358,13 +288,12 @@ def render_analytics_report_email(data: AnalyticsReportData) -> tuple[str, str, 
     kpi = data.kpi
     subject = (
         f"[空き家アトラス] {badge['label']} ({data.period_label_ja}) | "
-        f"{kpi.page_views:,}PV / 検索{kpi.search_clicks:,}Click / 広告{kpi.ad_clicks}Click"
+        f"{kpi.page_views:,}PV ({kpi.unique_visitors:,}UU) / 公式送客{kpi.official_link_clicks:,}回 / 広告{kpi.ad_clicks}回"
     )
 
     insights_html = "".join(
         f'<li style="margin:4px 0;line-height:1.6;">{_esc(line)}</li>' for line in data.insights
     )
-    search_opps_html = _render_search_opportunities(data)
 
     html = f"""<!DOCTYPE html>
 <html lang="ja">
@@ -383,8 +312,8 @@ def render_analytics_report_email(data: AnalyticsReportData) -> tuple[str, str, 
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                 <tr>
                   <td>
-                    <div style="font-size:18px;font-weight:800;letter-spacing:0.02em;">空き家アトラス // Analytics</div>
-                    <div style="font-size:12px;color:#cbd5e1;margin-top:4px;">アクセス解析・検索パフォーマンス・送客レポート</div>
+                    <div style="font-size:18px;font-weight:800;letter-spacing:0.02em;">空き家アトラス // GA4 Analytics</div>
+                    <div style="font-size:12px;color:#cbd5e1;margin-top:4px;">Google Analytics 4 アクセス解析・送客レポート</div>
                   </td>
                   <td align="right" valign="top">
                     <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:{badge['bg']};color:{badge['fg']};font-size:11px;font-weight:800;">{_esc(badge['label'])}</span>
@@ -402,23 +331,23 @@ def render_analytics_report_email(data: AnalyticsReportData) -> tuple[str, str, 
                   {_kpi_card(
                       f"総ページビュー ({kpi.traffic_source_label})",
                       f"{kpi.page_views:,} PV",
-                      f"訪問・UU: {kpi.unique_visitors:,}",
+                      f"UU: {kpi.unique_visitors:,} / セッション: {kpi.sessions:,}",
                       _delta_badge(kpi.pv_delta_pct, data.previous_label_ja),
                       "#1B3A6B",
                   )}
                   {_kpi_card(
-                      "Google 検索流入 (GSC)",
-                      f"{kpi.search_clicks:,} Click",
-                      f"表示 {kpi.search_impressions:,} / CTR {kpi.search_ctr_pct}% / {kpi.search_avg_position}位",
-                      _delta_badge(kpi.search_clicks_delta_pct, data.previous_label_ja),
+                      "自治体公式リンク送客 (GA4)",
+                      f"{kpi.official_link_clicks:,} 回",
+                      f"全PV対比 送客率: {kpi.official_ctr_pct}%",
+                      _delta_badge(kpi.official_clicks_delta_pct, data.previous_label_ja),
                       "#0284c7",
                   )}
                 </tr>
                 <tr>
                   {_kpi_card(
-                      "所有者ページ到達 & 公式送客",
+                      "所有者ページ (/owners/) 到達",
                       f"{kpi.owners_pv:,} PV ({kpi.owners_reach_pct}%)",
-                      f"自治体公式クリック: {kpi.official_link_clicks:,} 回",
+                      f"誘導カード押下: {kpi.owner_cta_clicks:,} 回",
                       _delta_badge(kpi.owners_delta_pct, data.previous_label_ja),
                       "#059669",
                   )}
@@ -458,12 +387,10 @@ def render_analytics_report_email(data: AnalyticsReportData) -> tuple[str, str, 
 
           <tr>
             <td style="padding:4px 24px 18px 24px;">
-              <div style="font-size:15px;font-weight:800;color:#0f172a;margin-bottom:8px;">📊 人気ページ TOP 10（PV &amp; Search Console 統合）</div>
+              <div style="font-size:15px;font-weight:800;color:#0f172a;margin-bottom:8px;">📊 人気ページ TOP 10（GA4）</div>
               {_render_top_pages_table(data)}
             </td>
           </tr>
-
-          {f'<tr><td style="padding:4px 24px 18px 24px;">{search_opps_html}</td></tr>' if search_opps_html else ''}
 
           <tr>
             <td style="padding:4px 24px 18px 24px;">
@@ -495,10 +422,10 @@ def render_analytics_report_email(data: AnalyticsReportData) -> tuple[str, str, 
         f"[空き家アトラス] {badge['label']} ({data.period_label_ja})",
         f"生成日時: {data.generated_at_ja}",
         "----------------------------------------",
-        f"総PV ({kpi.traffic_source_label}): {kpi.page_views:,} PV (訪問/UU: {kpi.unique_visitors:,})",
-        f"Google検索: {kpi.search_clicks:,} Click / 表示 {kpi.search_impressions:,} (CTR {kpi.search_ctr_pct}%, 平均 {kpi.search_avg_position}位)",
-        f"/owners/ 到達: {kpi.owners_pv:,} PV ({kpi.owners_reach_pct}%) / 自治体公式クリック: {kpi.official_link_clicks:,}",
-        f"広告クリック (/go/): {kpi.ad_clicks:,} 回",
+        f"総PV ({kpi.traffic_source_label}): {kpi.page_views:,} PV (UU: {kpi.unique_visitors:,} / セッション: {kpi.sessions:,})",
+        f"自治体公式リンク送客: {kpi.official_link_clicks:,} 回 (送客率 {kpi.official_ctr_pct}%)",
+        f"/owners/ 到達: {kpi.owners_pv:,} PV ({kpi.owners_reach_pct}%) / 誘導カード押下: {kpi.owner_cta_clicks:,} 回",
+        f"広告クリック (/go/): {kpi.ad_clicks:,} 回 (/owners/ 対比 CTR {kpi.owners_ad_ctr_pct}%)",
         "",
         "[自動分析ハイライト]",
         *(f"- {line}" for line in data.insights),
@@ -517,9 +444,9 @@ def render_analytics_report_email(data: AnalyticsReportData) -> tuple[str, str, 
         ]
     text_lines += [
         "",
-        "[人気ページ TOP 10]",
+        "[人気ページ TOP 10 (GA4)]",
         *(
-            f"{i + 1}. [{p.kind_label}] {p.path}: {p.page_views:,} PV / 検索 {p.search_clicks} Click ({p.search_impressions} 表示)"
+            f"{i + 1}. [{p.kind_label}] {p.path}: {p.page_views:,} PV / {p.active_users:,} UU ({p.share_pct:.1f}%)"
             for i, p in enumerate(data.top_pages)
         ),
         "",

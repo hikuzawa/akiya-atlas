@@ -6,7 +6,7 @@
       "code": "072010",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-18",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.fukushima.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.fukushima.fukushima.jp/",
       "external_links": [],
@@ -30,7 +30,7 @@
       "code": "072028",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-18",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.aizuwakamatsu.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.aizuwakamatsu.fukushima.jp/",
       "external_links": [],
@@ -64,7 +64,7 @@
       "code": "072036",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-18",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.koriyama.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.koriyama.lg.jp/",
       "external_links": [],
@@ -100,7 +100,7 @@
       "code": "072044",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-18",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.iwaki.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.iwaki.lg.jp/",
       "external_links": [],
@@ -119,32 +119,34 @@
       "reason": "公式サイトは確認できたが物件ページを特定できず。公式へのリンクのみ"
     },
     {
-      "alternatives": [],
-      "bank_status": "none",
-      "bank_url": "https://www.city.shirakawa.fukushima.jp/",
+      "alternatives": [
+        "https://www.city.shirakawa.fukushima.jp/page/dir008068.html",
+        "https://www.city.shirakawa.fukushima.jp/page/dir008069.html",
+        "https://www.city.shirakawa.fukushima.jp/page/dir008071.html",
+        "https://www.city.shirakawa.fukushima.jp/page/page009158.html",
+        "https://www.city.shirakawa.fukushima.jp/page/page002523.html"
+      ],
+      "bank_url": "https://www.city.shirakawa.fukushima.jp/page/page005272.html",
       "code": "072052",
-      "confidence": 0.6,
+      "confidence": 0.8975,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-15",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.shirakawa.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.shirakawa.fukushima.jp/",
       "external_links": [],
-      "extract_gap": false,
-      "listing_rows": null,
-      "listing_score": null,
+      "listing_rows": 15,
+      "listing_score": 1.0,
       "name": "白河市",
       "name_kana": "ｼﾗｶﾜｼ",
       "official_url": "www.city.shirakawa.fukushima.jp",
       "operator_kind": "municipality",
-      "page_class": null,
+      "page_class": "listing_index",
       "pagination_pattern": null,
-      "policy": "link_only",
+      "policy": "crawl",
       "prefecture": "福島県",
       "prefecture_slug": "fukushima",
       "proposed_action": "承認",
-      "reason": "物件の一覧ではなかった（0 件・物件番号なし）。公式へのリンクのみ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ"
     },
     {
       "alternatives": [
@@ -154,7 +156,7 @@
       "code": "072079",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-18",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.sukagawa.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.sukagawa.fukushima.jp/",
       "external_links": [],
@@ -187,7 +189,7 @@
       "code": "072087",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-18",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.kitakata.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.kitakata.fukushima.jp/",
       "external_links": [],
@@ -217,7 +219,7 @@
       "code": "072095",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-18",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.soma.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.soma.fukushima.jp/",
       "external_links": [],
@@ -237,19 +239,17 @@
     },
     {
       "alternatives": [
-        "https://www.pref.fukushima.lg.jp/sec/41065b/akiyasyoyuusya.html",
         "https://nihonmatsu-c07210.akiya-athome.jp/",
+        "https://www.pref.fukushima.lg.jp/sec/41065b/akiyasyoyuusya.html",
         "https://www.city.nihonmatsu.lg.jp/kurashi_tetsuduki/jyutaku_kouen/page013854.html",
         "https://www.city.nihonmatsu.lg.jp/kurashi_tetsuduki/jyutaku_kouen/page013154.html",
         "https://www.city.nihonmatsu.lg.jp/kurashi_tetsuduki/jyutaku_kouen/page012315.html"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.city.nihonmatsu.lg.jp/ijyu_teijyu/kurasu/page000100.html",
       "code": "072109",
-      "confidence": 0.8484999999999999,
+      "confidence": 0.8554999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.nihonmatsu.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.nihonmatsu.lg.jp/",
       "external_links": [
@@ -258,10 +258,7 @@
           "url": "https://nihonmatsu-c07210.akiya-athome.jp/"
         }
       ],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 8）。抽出側の課題として保留",
-      "held_since": "2026-11-15",
-      "listing_rows": 8,
+      "listing_rows": 9,
       "listing_score": 1.0,
       "name": "二本松市",
       "name_kana": "ﾆﾎﾝﾏﾂｼ",
@@ -274,7 +271,12 @@
       "prefecture_slug": "fukushima",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.city.nihonmatsu.lg.jp/ijyu_teijyu/kurasu/page011942.html",
+        "https://www.city.nihonmatsu.lg.jp/ijyu_teijyu/kurasu/page007221.html",
+        "https://www.city.nihonmatsu.lg.jp/ijyu_teijyu/kurasu/page001080.html",
+        "https://www.city.nihonmatsu.lg.jp/kurashi_tetsuduki/jyutaku_kouen/page008267.html"
+      ]
     },
     {
       "alternatives": [],
@@ -282,7 +284,7 @@
       "code": "072117",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-18",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.tamura.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.tamura.lg.jp/",
       "external_links": [
@@ -310,19 +312,14 @@
     },
     {
       "alternatives": [],
-      "bank_status": "available",
       "bank_url": "https://www.minamisoma-akiya.org/",
       "code": "072125",
       "confidence": 0.9185,
       "cross_linked": true,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式サイト（www.city.minamisoma.lg.jp）から空き家バンクとして案内されているリンク",
       "evidence_url": "https://www.city.minamisoma.lg.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 18）。抽出側の課題として保留",
-      "held_since": "2026-11-28",
       "listing_rows": 18,
       "listing_score": 1.0,
       "name": "南相馬市",
@@ -335,8 +332,7 @@
       "prefecture": "福島県",
       "prefecture_slug": "fukushima",
       "proposed_action": "承認",
-      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ"
     },
     {
       "alternatives": [],
@@ -344,7 +340,7 @@
       "code": "072133",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-18",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "福島県 市役所・町村役場一覧に掲載された公式サイト（www.city.fukushima-date.lg.jp）",
       "evidence_url": "https://www.pref.fukushima.lg.jp/sec/01145a/yakuba.html",
       "external_links": [],
@@ -375,7 +371,7 @@
       "code": "072141",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-18",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.motomiya.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.motomiya.lg.jp/",
       "external_links": [],
@@ -405,7 +401,7 @@
       "code": "073016",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-18",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.koori.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.koori.fukushima.jp/",
       "external_links": [],
@@ -435,7 +431,7 @@
       "code": "073032",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-18",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.kunimi.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.kunimi.fukushima.jp/",
       "external_links": [],
@@ -459,23 +455,16 @@
       ]
     },
     {
-      "alternatives": [
-        "https://www.town.kawamata.lg.jp/site/kurashi-tetsuzuki/list59-784.html"
-      ],
-      "bank_status": "available",
+      "alternatives": [],
       "bank_url": "https://www.town.kawamata.lg.jp/site/kurashi-tetsuzuki/akiyatoubanktourokubukken.html",
       "code": "073083",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.kawamata.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.kawamata.lg.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 41）。抽出側の課題として保留",
-      "held_since": "2026-11-10",
-      "listing_rows": 41,
+      "listing_rows": 42,
       "listing_score": 1.0,
       "name": "川俣町",
       "name_kana": "ｶﾜﾏﾀﾏﾁ",
@@ -488,7 +477,9 @@
       "prefecture_slug": "fukushima",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.town.kawamata.lg.jp/site/kurashi-tetsuzuki/akiyataisakusogoshienzigyo.html"
+      ]
     },
     {
       "alternatives": [
@@ -499,7 +490,7 @@
       "code": "073229",
       "confidence": 0.8765,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-30",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.otama.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.otama.fukushima.jp/",
       "external_links": [],
@@ -527,7 +518,7 @@
       "code": "073423",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-30",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.kagamiishi.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.kagamiishi.fukushima.jp/",
       "external_links": [],
@@ -551,7 +542,7 @@
       "code": "073440",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-30",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.tenei.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.tenei.fukushima.jp/",
       "external_links": [],
@@ -582,7 +573,7 @@
       "code": "073628",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-30",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.shimogo.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.shimogo.fukushima.jp/",
       "external_links": [],
@@ -611,7 +602,7 @@
       "code": "073644",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-30",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.hinoemata.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.vill.hinoemata.lg.jp/",
       "external_links": [],
@@ -633,241 +624,232 @@
       "alternatives": [
         "https://www.town.tadami.lg.jp/abouttown/ui.html"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.town.tadami.lg.jp/akiyabank/index.html",
       "code": "073679",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.tadami.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.tadami.lg.jp/",
       "external_links": [
         {
-          "label": "詳細(外部サイト)",
-          "url": "https://www.homes.co.jp/akiyabank/b-49525/"
+          "label": "詳細（外部サイト）",
+          "url": "https://www.homes.co.jp/akiyabank/b-49410/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-49282/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-49098/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-48366/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-44844/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-44213/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-45551/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-38173/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-37995/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-37464/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-37327/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-33640/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-32598/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-26360/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-24041/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-17887/"
         },
         {
-          "label": "詳細(外部サイト)",
-          "url": "https://www.homes.co.jp/akiyabank/b-49555/"
-        },
-        {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-45575/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-42971/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-33641/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-33518/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-24838/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-17357/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-43546/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-45533/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-31732/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-37802/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-38163/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-31158/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-33444/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-29611/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-29843/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-27701/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-30578/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-33266/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-27486/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-21016/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-26128/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-20583/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-22661/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-22030/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-29945/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-16035/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-21258/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-12769/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-19559/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-12770/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-15982/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-17534/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-15571/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-11816/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-15543/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-16037/"
         },
         {
-          "label": "詳細(外部サイト)",
+          "label": "詳細（外部サイト）",
           "url": "https://www.homes.co.jp/akiyabank/b-7623/"
         }
       ],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 33）。抽出側の課題として保留",
-      "held_since": "2026-11-03",
-      "listing_rows": 33,
+      "listing_rows": 30,
       "listing_score": 1.0,
       "name": "只見町",
       "name_kana": "ﾀﾀﾞﾐﾏﾁ",
@@ -880,63 +862,79 @@
       "prefecture_slug": "fukushima",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.town.tadami.lg.jp/abouttown/ui-jyutaku.html"
+      ]
     },
     {
-      "alternatives": [],
-      "bank_status": "info",
-      "bank_url": "https://www.town.minamiaizu.lg.jp/official/kurashi_tetsuzuki/sumai/akiya/index.html",
+      "alternatives": [
+        "https://www.town.minamiaizu.lg.jp/official/kurashi_tetsuzuki/sumai/akiya/index.html"
+      ],
+      "bank_url": "https://www.town.minamiaizu.lg.jp/cgi-bin/recruit.php/1/list",
       "code": "073687",
-      "confidence": 0.6,
+      "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-20",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.minamiaizu.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.minamiaizu.lg.jp/",
       "external_links": [],
-      "extract_gap": false,
-      "listing_rows": 0,
-      "listing_score": 0.0,
+      "listing_rows": 91,
+      "listing_score": 1.0,
       "name": "南会津町",
       "name_kana": "ﾐﾅﾐｱｲﾂﾞﾏﾁ",
       "official_url": "www.town.minamiaizu.lg.jp",
       "operator_kind": "municipality",
-      "page_class": "not_listing",
+      "page_class": "listing_index",
       "pagination_pattern": null,
-      "policy": "link_only",
+      "policy": "crawl",
       "prefecture": "福島県",
       "prefecture_slug": "fukushima",
       "proposed_action": "承認",
-      "reason": "空き家バンクの制度案内ページ（物件は登録制など）。リンクのみ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
+      "subsidy_urls": [
+        "https://www.town.minamiaizu.lg.jp/official/soshikikarasagasu/sogoseisakuka/iju/3038.html"
+      ]
     },
     {
-      "alternatives": [],
-      "bank_status": "none",
-      "bank_url": "https://www.vill.kitashiobara.fukushima.jp/",
+      "alternatives": [
+        "https://www.vill.kitashiobara.fukushima.jp/life/1/3/20/",
+        "https://www.vill.kitashiobara.fukushima.jp/site/iju/8965.html",
+        "https://www.vill.kitashiobara.fukushima.jp/site/iju/1406.html",
+        "https://www.vill.kitashiobara.fukushima.jp/site/iju/list7-9.html",
+        "https://www.vill.kitashiobara.fukushima.jp/site/iju/list7-79.html"
+      ],
+      "bank_url": "https://www.vill.kitashiobara.fukushima.jp/site/iju/1412.html",
       "code": "074021",
-      "confidence": 0.6,
+      "confidence": 0.9185,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-15",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.kitashiobara.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.kitashiobara.fukushima.jp/",
-      "external_links": [],
-      "extract_gap": false,
-      "listing_rows": null,
-      "listing_score": null,
+      "external_links": [
+        {
+          "label": "↠アットホーム空き家バンク",
+          "url": "https://kitashiobara-v07402.akiya-athome.jp/"
+        }
+      ],
+      "listing_rows": 18,
+      "listing_score": 1.0,
       "name": "北塩原村",
       "name_kana": "ｷﾀｼｵﾊﾞﾗﾑﾗ",
       "official_url": "www.vill.kitashiobara.fukushima.jp",
       "operator_kind": "municipality",
-      "page_class": null,
+      "page_class": "listing_index",
       "pagination_pattern": null,
-      "policy": "link_only",
+      "policy": "crawl",
       "prefecture": "福島県",
       "prefecture_slug": "fukushima",
       "proposed_action": "承認",
-      "reason": "物件の一覧ではなかった（0 件・物件番号なし）。公式へのリンクのみ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
+      "subsidy_urls": [
+        "https://www.vill.kitashiobara.fukushima.jp/soshiki/kensetsu/5461.html",
+        "https://www.vill.kitashiobara.fukushima.jp/soshiki/kensetsu/5472.html",
+        "https://www.vill.kitashiobara.fukushima.jp/soshiki/kensetsu/5480.html",
+        "https://www.vill.kitashiobara.fukushima.jp/site/iju/1120.html"
+      ]
     },
     {
       "alternatives": [],
@@ -944,7 +942,7 @@
       "code": "074055",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-30",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.nishiaizu.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.nishiaizu.fukushima.jp/",
       "external_links": [],
@@ -971,7 +969,7 @@
       "code": "074071",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-30",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.bandai.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.bandai.fukushima.jp/",
       "external_links": [],
@@ -999,7 +997,7 @@
       "code": "074080",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-30",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.inawashiro.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.inawashiro.fukushima.jp/",
       "external_links": [],
@@ -1019,28 +1017,23 @@
     },
     {
       "alternatives": [],
-      "bank_status": "available",
       "bank_url": "https://www.town.aizubange.fukushima.jp/site/akiya-bank/",
       "code": "074217",
       "confidence": 0.8065,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.aizubange.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.aizubange.fukushima.jp/",
       "external_links": [
         {
-          "label": "Lifullhome'S空き家バンク(外部リンク)",
+          "label": "Lifullhome'S空き家バンク（外部リンク）",
           "url": "https://www.homes.co.jp/akiyabank/"
         },
         {
-          "label": "Lifullhome'S空き家バンク(会津坂下町のトップページ)(外部リンク)",
+          "label": "Lifullhome'S空き家バンク（会津坂下町のトップページ）（外部リンク）",
           "url": "https://www.homes.co.jp/akiyabank/fukushima/kawanuma_aizubange/"
         }
       ],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 2）。抽出側の課題として保留",
-      "held_since": "2026-11-28",
       "listing_rows": 2,
       "listing_score": 0.36,
       "name": "会津坂下町",
@@ -1054,7 +1047,11 @@
       "prefecture_slug": "fukushima",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.town.aizubange.fukushima.jp/soshiki/2/13535.html",
+        "https://www.town.aizubange.fukushima.jp/soshiki/2/15872.html",
+        "https://www.town.aizubange.fukushima.jp/soshiki/28/18883.html"
+      ]
     },
     {
       "alternatives": [
@@ -1067,7 +1064,7 @@
       "code": "074225",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-31",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.yugawa.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.yugawa.fukushima.jp/",
       "external_links": [
@@ -1109,7 +1106,7 @@
       "code": "074233",
       "confidence": 0.8065,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-31",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.yanaizu.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.yanaizu.fukushima.jp/",
       "external_links": [
@@ -1148,7 +1145,7 @@
       "code": "074446",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-31",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.mishima.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.mishima.fukushima.jp/",
       "external_links": [
@@ -1182,28 +1179,23 @@
         "https://www.town.kaneyama.fukushima.jp/site/akiyajyoho/akiya-3.html",
         "https://www.town.kaneyama.fukushima.jp/site/akiyajyoho/izyuu.html"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.town.kaneyama.fukushima.jp/site/akiyajyoho/akiya-2.html",
       "code": "074454",
       "confidence": 0.8624999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.kaneyama.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.kaneyama.fukushima.jp/",
       "external_links": [
         {
-          "label": "LIFFUL空き家バンク",
+          "label": "homes.co.jp",
           "url": "https://www.homes.co.jp/akiyabank/"
         },
         {
-          "label": "全国版空き家・空き地バンク",
+          "label": "akiya-athome.jp",
           "url": "https://www.akiya-athome.jp/"
         }
       ],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 10）。抽出側の課題として保留",
-      "held_since": "2026-11-16",
       "listing_rows": 10,
       "listing_score": 1.0,
       "name": "金山町",
@@ -1217,7 +1209,10 @@
       "prefecture_slug": "fukushima",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.town.kaneyama.fukushima.jp/site/akiyajyoho/izyuu.html",
+        "https://www.town.kaneyama.fukushima.jp/soshiki/33/taisinsindan.html"
+      ]
     },
     {
       "alternatives": [],
@@ -1225,7 +1220,7 @@
       "code": "074462",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-31",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.showa.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.showa.fukushima.jp/",
       "external_links": [
@@ -1254,7 +1249,7 @@
       "code": "074471",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-31",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.aizumisato.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.aizumisato.fukushima.jp/",
       "external_links": [],
@@ -1280,7 +1275,7 @@
       "code": "074616",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-31",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.nishigo.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.nishigo.fukushima.jp/",
       "external_links": [],
@@ -1299,32 +1294,38 @@
       "reason": "空き家バンクの制度案内ページ（物件は登録制など）。リンクのみ"
     },
     {
-      "alternatives": [],
-      "bank_status": "none",
-      "bank_url": "https://www.vill.izumizaki.fukushima.jp/",
+      "alternatives": [
+        "https://www.vill.izumizaki.fukushima.jp/kurashi-tetsuduki/kenchiku-jutaku/page001581.html",
+        "https://www.vill.izumizaki.fukushima.jp/kurashi-tetsuduki/news/page002026.html",
+        "https://www.vill.izumizaki.fukushima.jp/",
+        "https://www.vill.izumizaki.fukushima.jp/link/",
+        "https://www.vill.izumizaki.fukushima.jp/gyosei/"
+      ],
+      "bank_url": "https://www.vill.izumizaki.fukushima.jp/kurashi-tetsuduki/kenchiku-jutaku/page002028.html",
       "code": "074641",
-      "confidence": 0.6,
+      "confidence": 0.8065,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-10",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.izumizaki.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.izumizaki.fukushima.jp/",
       "external_links": [],
-      "extract_gap": false,
-      "listing_rows": null,
-      "listing_score": null,
+      "listing_rows": 2,
+      "listing_score": 0.41,
       "name": "泉崎村",
       "name_kana": "ｲｽﾞﾐｻﾞｷﾑﾗ",
       "official_url": "www.vill.izumizaki.fukushima.jp",
       "operator_kind": "municipality",
-      "page_class": null,
+      "page_class": "listing_index",
       "pagination_pattern": null,
-      "policy": "link_only",
+      "policy": "crawl",
       "prefecture": "福島県",
       "prefecture_slug": "fukushima",
       "proposed_action": "承認",
-      "reason": "物件の一覧ではなかった（0 件・物件番号なし）。公式へのリンクのみ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
+      "subsidy_urls": [
+        "https://www.vill.izumizaki.fukushima.jp/kurashi-tetsuduki/news/page002025.html",
+        "https://www.vill.izumizaki.fukushima.jp/kurashi-tetsuduki/news/page002026.html"
+      ]
     },
     {
       "alternatives": [],
@@ -1332,7 +1333,7 @@
       "code": "074659",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-31",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "福島県 市役所・町村役場一覧に掲載された公式サイト（www.vill-nakajima.jp）",
       "evidence_url": "https://www.pref.fukushima.lg.jp/sec/01145a/yakuba.html",
       "external_links": [],
@@ -1356,7 +1357,7 @@
       "code": "074667",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-31",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.yabuki.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.yabuki.fukushima.jp/",
       "external_links": [],
@@ -1389,7 +1390,7 @@
       "code": "074811",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-31",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.tanagura.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.tanagura.fukushima.jp/",
       "external_links": [],
@@ -1416,21 +1417,16 @@
         "https://www.town.yamatsuri.fukushima.jp/page/page000953.html",
         "https://www.town.yamatsuri.fukushima.jp/page/page001135.html"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.town.yamatsuri.fukushima.jp/page/page000628.html",
       "code": "074829",
-      "confidence": 0.8345,
+      "confidence": 0.8274999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.yamatsuri.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.yamatsuri.fukushima.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 6）。抽出側の課題として保留",
-      "held_since": "2026-11-16",
-      "listing_rows": 6,
-      "listing_score": 0.66,
+      "listing_rows": 5,
+      "listing_score": 0.55,
       "name": "矢祭町",
       "name_kana": "ﾔﾏﾂﾘﾏﾁ",
       "official_url": "www.town.yamatsuri.fukushima.jp",
@@ -1442,7 +1438,12 @@
       "prefecture_slug": "fukushima",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.town.yamatsuri.fukushima.jp/page/page001135.html",
+        "https://www.town.yamatsuri.fukushima.jp/page/page000953.html",
+        "https://www.town.yamatsuri.fukushima.jp/page/page000613.html",
+        "https://www.town.yamatsuri.fukushima.jp/page/page000612.html"
+      ]
     },
     {
       "alternatives": [
@@ -1453,7 +1454,7 @@
       "code": "074837",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-31",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.hanawa.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.hanawa.fukushima.jp/",
       "external_links": [],
@@ -1487,7 +1488,7 @@
       "code": "074845",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-31",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.samegawa.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.samegawa.fukushima.jp/",
       "external_links": [],
@@ -1513,7 +1514,7 @@
       "code": "075019",
       "confidence": 0.8065,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-31",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.ishikawa.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.ishikawa.fukushima.jp/",
       "external_links": [],
@@ -1536,32 +1537,36 @@
       ]
     },
     {
-      "alternatives": [],
-      "bank_status": "none",
-      "bank_url": "https://www.vill.tamakawa.fukushima.jp/",
+      "alternatives": [
+        "https://www.vill.tamakawa.fukushima.jp/akiya/"
+      ],
+      "bank_url": "https://www.vill.tamakawa.fukushima.jp/akiya/vacant-house-bank/",
       "code": "075027",
-      "confidence": 0.6,
+      "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-16",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.tamakawa.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.tamakawa.fukushima.jp/",
       "external_links": [],
-      "extract_gap": false,
-      "listing_rows": null,
-      "listing_score": null,
+      "listing_rows": 32,
+      "listing_score": 1.0,
       "name": "玉川村",
       "name_kana": "ﾀﾏｶﾜﾑﾗ",
       "official_url": "www.vill.tamakawa.fukushima.jp",
       "operator_kind": "municipality",
-      "page_class": null,
+      "page_class": "listing_index",
       "pagination_pattern": null,
-      "policy": "link_only",
+      "policy": "crawl",
       "prefecture": "福島県",
       "prefecture_slug": "fukushima",
       "proposed_action": "承認",
-      "reason": "物件の一覧ではなかった（0 件・物件番号なし）。公式へのリンクのみ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
+      "subsidy_urls": [
+        "https://www.vill.tamakawa.fukushima.jp/guide/plan/001638.html",
+        "https://www.vill.tamakawa.fukushima.jp/guide/plan/000070.html",
+        "https://www.vill.tamakawa.fukushima.jp/guide/project/002274.html",
+        "https://www.vill.tamakawa.fukushima.jp/guide/region/003850.html"
+      ]
     },
     {
       "alternatives": [
@@ -1574,7 +1579,7 @@
       "code": "075035",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-31",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.hirata.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.hirata.fukushima.jp/",
       "external_links": [],
@@ -1606,7 +1611,7 @@
       "code": "075043",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-31",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.asakawa.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.asakawa.fukushima.jp/",
       "external_links": [],
@@ -1632,7 +1637,7 @@
       "code": "075051",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-10-31",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.furudono.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.furudono.fukushima.jp/",
       "external_links": [],
@@ -1662,7 +1667,7 @@
       "code": "075213",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-01",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.miharu.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.miharu.fukushima.jp/",
       "external_links": [],
@@ -1686,7 +1691,7 @@
       "code": "075221",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-01",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.ono.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.ono.fukushima.jp/",
       "external_links": [],
@@ -1710,7 +1715,7 @@
       "code": "075418",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-01",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.hirono.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.hirono.fukushima.jp/",
       "external_links": [],
@@ -1739,7 +1744,7 @@
       "code": "075426",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-01",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.naraha.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.naraha.lg.jp/",
       "external_links": [],
@@ -1772,7 +1777,7 @@
       "code": "075434",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-01",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "福島県 市役所・町村役場一覧に掲載された公式サイト（www.tomioka-town.jp）",
       "evidence_url": "https://www.pref.fukushima.lg.jp/sec/01145a/yakuba.html",
       "external_links": [],
@@ -1799,7 +1804,7 @@
       "code": "075442",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-01",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "福島県 市役所・町村役場一覧に掲載された公式サイト（www.kawauchimura.jp）",
       "evidence_url": "https://www.pref.fukushima.lg.jp/sec/01145a/yakuba.html",
       "external_links": [],
@@ -1823,7 +1828,7 @@
       "code": "075451",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-01",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.okuma.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.okuma.fukushima.jp/",
       "external_links": [],
@@ -1847,7 +1852,7 @@
       "code": "075469",
       "confidence": 0.75,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-01",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "福島県 市役所・町村役場一覧に掲載された公式サイト（www.town.fukushima-futaba.lg.jp）",
       "evidence_url": "https://www.pref.fukushima.lg.jp/sec/01145a/yakuba.html",
       "external_links": [],
@@ -1869,32 +1874,36 @@
       ]
     },
     {
-      "alternatives": [],
-      "bank_status": "none",
-      "bank_url": "https://www.town.namie.fukushima.jp/",
+      "alternatives": [
+        "https://www.town.namie.fukushima.jp/life/13/17/48/",
+        "https://www.town.namie.fukushima.jp/soshiki/23/16931.html"
+      ],
+      "bank_url": "https://www.town.namie.fukushima.jp/soshiki/23/25795.html",
       "code": "075477",
-      "confidence": 0.6,
+      "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-10",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.namie.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.namie.fukushima.jp/",
       "external_links": [],
-      "extract_gap": false,
-      "listing_rows": null,
-      "listing_score": null,
+      "listing_rows": 119,
+      "listing_score": 1.0,
       "name": "浪江町",
       "name_kana": "ﾅﾐｴﾏﾁ",
       "official_url": "www.town.namie.fukushima.jp",
       "operator_kind": "municipality",
-      "page_class": null,
+      "page_class": "listing_index",
       "pagination_pattern": null,
-      "policy": "link_only",
+      "policy": "crawl",
       "prefecture": "福島県",
       "prefecture_slug": "fukushima",
       "proposed_action": "承認",
-      "reason": "物件の一覧ではなかった（0 件・物件番号なし）。公式へのリンクのみ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
+      "subsidy_urls": [
+        "https://www.town.namie.fukushima.jp/soshiki/23/38833.html",
+        "https://www.town.namie.fukushima.jp/soshiki/20/33719.html",
+        "https://www.town.namie.fukushima.jp/soshiki/23/39232.html"
+      ]
     },
     {
       "alternatives": [
@@ -1904,7 +1913,7 @@
       "code": "075485",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-01",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "福島県 市役所・町村役場一覧に掲載された公式サイト（www.katsurao.org）",
       "evidence_url": "https://www.pref.fukushima.lg.jp/sec/01145a/yakuba.html",
       "external_links": [],
@@ -1932,7 +1941,7 @@
       "code": "075612",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-01",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "福島県 市役所・町村役場一覧に掲載された公式サイト（www.shinchi-town.jp）",
       "evidence_url": "https://www.pref.fukushima.lg.jp/sec/01145a/yakuba.html",
       "external_links": [],
@@ -1959,7 +1968,7 @@
       "code": "075647",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-01",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.iitate.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.iitate.fukushima.jp/",
       "external_links": [],

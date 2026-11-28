@@ -110,14 +110,31 @@ jobs:
         run: uv run sitemill crawl
 
       - name: Extract
+        id: extract
         if: inputs.mode != 'deploy-only' # deploy-only では飛ばす
         working-directory: akiya-atlas
+        # APIキー失効や一時障害でもビルド・公開自体が止まらないよう後続の健全性チェックで判定する
+        continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: uv run sitemill extract
 
+      - name: Extract の健全性を確認（LLM 認証・残高エラー時は既存データを保護）
+        id: extract_health
+        if: inputs.mode != 'deploy-only'
+        working-directory: akiya-atlas
+        run: |
+          uv run python .github/scripts/check_extract_health.py --extract-outcome "${{ steps.extract.outcome }}"
+
+      - name: LLM エラー時に未完了の data 変更を破棄（既存データの保護）
+        if: inputs.mode != 'deploy-only' && steps.extract_health.outputs.healthy == 'false'
+        working-directory: akiya-atlas
+        run: |
+          git checkout -- data/
+          git clean -fd data/runs data/state data/records data/subsidies data/sources data/review
+
       - name: Heal（巡回しても 0 件の source を同一サイト内で再評価し、差し替えか状態見直し）
-        if: inputs.mode != 'deploy-only' # deploy-only では飛ばす
+        if: inputs.mode != 'deploy-only' && steps.extract_health.outputs.healthy != 'false'
         working-directory: akiya-atlas
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -125,7 +142,7 @@ jobs:
 
       - name: 運営主体の確かめ直し（確認日の古い順に 20 自治体。LLM なし。ADR 0018）
         id: recheck
-        if: inputs.mode != 'deploy-only' # deploy-only では飛ばす
+        if: inputs.mode != 'deploy-only' && steps.extract_health.outputs.healthy != 'false'
         working-directory: akiya-atlas
         # 落ちても今夜のデータの取り込みと配置は続ける。失敗は下の通知ステップが Issue に出す
         continue-on-error: true
@@ -168,7 +185,7 @@ jobs:
         run: uv run akiya-atlas publish-check
 
       - name: Eval (fixture、劣化検知)
-        if: inputs.mode != 'deploy-only' # deploy-only では飛ばす
+        if: inputs.mode != 'deploy-only' && steps.extract_health.outputs.healthy != 'false'
         working-directory: akiya-atlas
         run: uv run sitemill eval
 
@@ -191,7 +208,7 @@ jobs:
 
       - name: Commit data changes
         id: commit
-        if: inputs.mode != 'deploy-only' # deploy-only では飛ばす
+        if: inputs.mode != 'deploy-only' && steps.extract_health.outputs.healthy != 'false'
         working-directory: akiya-atlas
         # push が競合しても配置（deploy）は続ける。失敗は下の通知ステップが outcome を見て Issue に出す
         continue-on-error: true
@@ -216,10 +233,10 @@ jobs:
           echo "::error::3 回試しても data を push できなかった（配置は続行）"
           exit 1
 
-      # deploy-only はデータをコミットしないが、歯止めの基準（通った回・受け入れた回）だけは残す。
-      # 残さないと、翌晩も古い基準と比べて止まり続ける
+      # deploy-only（または LLM エラーによるデータ保護スキップ時）はデータをコミットしないが、
+      # 歯止めの基準（通った回・受け入れた回）だけは残す。残さないと、翌晩も古い基準と比べて止まり続ける
       - name: 歯止めの基準を残す（deploy-only のとき）
-        if: inputs.mode == 'deploy-only' && steps.guard.outcome == 'success'
+        if: (inputs.mode == 'deploy-only' || steps.extract_health.outputs.healthy == 'false') && steps.guard.outcome == 'success'
         working-directory: akiya-atlas
         continue-on-error: true
         run: |
@@ -321,7 +338,7 @@ jobs:
           fi
 
       - name: 失敗時に Issue で通知
-        if: failure() || steps.commit.outcome == 'failure' || steps.recheck.outcome == 'failure'
+        if: failure() || steps.commit.outcome == 'failure' || steps.recheck.outcome == 'failure' || steps.extract_health.outputs.healthy == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }} # 作業ディレクトリ直下は git 管理外なので、対象リポジトリを明示する
@@ -329,10 +346,14 @@ jobs:
           JOB_STATUS: ${{ job.status }}
           COMMIT_OUTCOME: ${{ steps.commit.outcome }}
           RECHECK_OUTCOME: ${{ steps.recheck.outcome }}
+          EXTRACT_HEALTHY: ${{ steps.extract_health.outputs.healthy }}
+          EXTRACT_REASON: ${{ steps.extract_health.outputs.reason }}
         run: |
           gh label create pipeline-failure --color B60205 --description "日次パイプラインの失敗" 2>/dev/null || true
           num=$(gh issue list --label pipeline-failure --state open --json number --jq '.[0].number // empty')
-          if [ "$JOB_STATUS" = "success" ] && [ "$COMMIT_OUTCOME" = "failure" ]; then
+          if [ "$JOB_STATUS" = "success" ] && [ "$EXTRACT_HEALTHY" = "false" ]; then
+            msg="$(date -u +%FT%TZ) に LLM API エラーのため新規抽出のみスキップしました（既存データを保護してビルド・本番配置は正常完了）: $RUN_URL — $EXTRACT_REASON"
+          elif [ "$JOB_STATUS" = "success" ] && [ "$COMMIT_OUTCOME" = "failure" ]; then
             msg="$(date -u +%FT%TZ) に data の push が失敗しました（並行する push と競合。配置は実行済み）: $RUN_URL"
           elif [ "$JOB_STATUS" = "success" ] && [ "$RECHECK_OUTCOME" = "failure" ]; then
             msg="$(date -u +%FT%TZ) に運営主体の確かめ直し（ADR 0018）が失敗しました（取り込みと配置は実行済み）: $RUN_URL"

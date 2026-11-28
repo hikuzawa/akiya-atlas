@@ -1265,15 +1265,23 @@ sources:
     slug: '113492'
     bank_url: https://www.town.tokigawa.lg.jp/info/1063
     bank_status: available
-    extract_pending: true
+    extract_pending: false
     map_query: 埼玉県ときがわ町
   operator_evidence:
     quote: 公式ドメイン www.town.tokigawa.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.town.tokigawa.lg.jp/
-    checked_on: '2026-11-28'
+    checked_on: '2026-09-11'
   pages:
   - url: https://www.town.tokigawa.lg.jp/info/1063
     kind: listing_index
+  - url: https://www.town.tokigawa.lg.jp/info/2722
+    kind: subsidy
+  - url: https://www.town.tokigawa.lg.jp/info/899
+    kind: subsidy
+  - url: https://www.town.tokigawa.lg.jp/info/3493
+    kind: subsidy
+  - url: https://www.town.tokigawa.lg.jp/info/2245
+    kind: subsidy
   allow_hosts:
   - www.town.tokigawa.lg.jp
   max_pages: 30
@@ -1363,22 +1371,36 @@ sources:
   operator: 小鹿野町
   operator_kind: municipality
   official_url: https://www.town.ogano.lg.jp/
-  policy: link_only
+  policy: crawl
   municipality:
     code: '113654'
     name: 小鹿野町
     prefecture: 埼玉県
     prefecture_slug: saitama
     slug: '113654'
-    bank_url: https://www.town.ogano.lg.jp/
-    bank_status: none
+    bank_url: http://www.chichibuakiyabank.com/
+    bank_status: available
     extract_pending: false
     map_query: 埼玉県小鹿野町
-    bank_note: 本サイトが確認した範囲では、この自治体の空き家バンクの物件ページを見つけられませんでした。移住・空き家の情報は公式サイトや県の窓口をご確認ください。
   operator_evidence:
     quote: 公式サイト（www.town.ogano.lg.jp）から空き家バンクとして案内されているリンク
     url: https://www.town.ogano.lg.jp/
-    checked_on: '2026-11-10'
+    checked_on: '2026-09-11'
+  pages:
+  - url: http://www.chichibuakiyabank.com/
+    kind: listing_index
+  - url: https://www.town.ogano.lg.jp/kurashi-tetsuzuki/sumai-sien/taiyoukou_hojyokin/
+    kind: subsidy
+  - url: https://www.town.ogano.lg.jp/kurashi-tetsuzuki/sumai-sien/tenpo-rifoomujyosei/
+    kind: subsidy
+  - url: https://www.town.ogano.lg.jp/kurashi-tetsuzuki/sumai-sien/jyuutakusyutokujyosei/
+    kind: subsidy
+  - url: https://www.town.ogano.lg.jp/kurashi-tetsuzuki/akiyasien/akiyakaisyuuhozyo/
+    kind: subsidy
+  allow_hosts:
+  - www.chichibuakiyabank.com
+  - www.town.ogano.lg.jp
+  max_pages: 30
 - id: saitama-113697
   name: 東秩父村空き家バンク
   operator: 東秩父村

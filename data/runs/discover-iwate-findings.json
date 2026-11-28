@@ -6,7 +6,7 @@
       "code": "032018",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.morioka.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.morioka.iwate.jp/",
       "external_links": [],
@@ -30,7 +30,7 @@
       "code": "032026",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.miyako.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.miyako.iwate.jp/",
       "external_links": [
@@ -66,7 +66,7 @@
       "code": "032034",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.ofunato.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.ofunato.iwate.jp/",
       "external_links": [],
@@ -96,7 +96,7 @@
       "code": "032051",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.hanamaki.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.hanamaki.iwate.jp/",
       "external_links": [],
@@ -122,7 +122,7 @@
       "code": "032069",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.kitakami.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.kitakami.iwate.jp/",
       "external_links": [],
@@ -146,7 +146,7 @@
       "code": "032077",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.kuji.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.kuji.lg.jp/",
       "external_links": [],
@@ -170,7 +170,7 @@
       "code": "032085",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.tono.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.tono.iwate.jp/",
       "external_links": [],
@@ -194,7 +194,7 @@
       "code": "032093",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.ichinoseki.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.ichinoseki.iwate.jp/",
       "external_links": [],
@@ -223,7 +223,7 @@
       "code": "032107",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.rikuzentakata.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.rikuzentakata.iwate.jp/",
       "external_links": [],
@@ -253,7 +253,7 @@
       "code": "032115",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.kamaishi.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.kamaishi.iwate.jp/",
       "external_links": [],
@@ -283,7 +283,7 @@
       "code": "032131",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.ninohe.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.ninohe.lg.jp/",
       "external_links": [],
@@ -302,32 +302,142 @@
       "reason": "公式サイトは確認できたが物件ページを特定できず。公式へのリンクのみ"
     },
     {
-      "alternatives": [],
-      "bank_status": "none",
-      "bank_url": "https://www.city.hachimantai.lg.jp/",
+      "alternatives": [
+        "https://www.city.hachimantai.lg.jp/life/1/19/92/",
+        "https://www.city.hachimantai.lg.jp/site/ijyu-4/31685.html"
+      ],
+      "bank_url": "https://www.city.hachimantai.lg.jp/site/ijyu-4/1816.html",
       "code": "032140",
-      "confidence": 0.6,
+      "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-16",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.hachimantai.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.hachimantai.lg.jp/",
-      "external_links": [],
-      "extract_gap": false,
-      "listing_rows": null,
-      "listing_score": null,
+      "external_links": [
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-47360"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-46964"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-44113"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-44104"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-41203"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-39378"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-47201"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-25988"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-46985"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-43870"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-41118"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-33236"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-39380"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-33238"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-25610"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-45930"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-46884"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-39382"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-39381"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-45921"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-33228"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-48095"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-25588"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E4%BA%8B%E6%A5%AD%E7%94%A8%28%E5%BB%BA%E7%89%A9%E5%85%A8%E9%83%A8%29-46247"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-44114"
+        },
+        {
+          "label": "物件詳細ページはこちら",
+          "url": "https://hachimantai-c03214.akiya-athome.jp/bukken/detail/buy/%E5%85%AB%E5%B9%A1%E5%B9%B3%E5%B8%82%E5%A3%B2%E6%88%B8%E5%BB%BA%E4%BD%8F%E5%AE%85-39383"
+        }
+      ],
+      "listing_rows": 31,
+      "listing_score": 1.0,
       "name": "八幡平市",
       "name_kana": "ﾊﾁﾏﾝﾀｲｼ",
       "official_url": "www.city.hachimantai.lg.jp",
       "operator_kind": "municipality",
-      "page_class": null,
+      "page_class": "listing_index",
       "pagination_pattern": null,
-      "policy": "link_only",
+      "policy": "crawl",
       "prefecture": "岩手県",
       "prefecture_slug": "iwate",
       "proposed_action": "承認",
-      "reason": "物件の一覧ではなかった（0 件・物件番号なし）。公式へのリンクのみ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
+      "subsidy_urls": [
+        "https://www.city.hachimantai.lg.jp/soshiki/machi/11371.html",
+        "https://www.city.hachimantai.lg.jp/site/ijyu-4/list39-847.html",
+        "https://www.city.hachimantai.lg.jp/soshiki/kensetsuka/11079.html",
+        "https://www.city.hachimantai.lg.jp/soshiki/kensetsuka/1967.html"
+      ]
     },
     {
       "alternatives": [
@@ -337,7 +447,7 @@
       "code": "032158",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.oshu.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.oshu.iwate.jp/",
       "external_links": [],
@@ -373,7 +483,7 @@
       "code": "032166",
       "confidence": 0.8065,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.takizawa.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.city.takizawa.iwate.jp/",
       "external_links": [
@@ -408,13 +518,11 @@
     },
     {
       "alternatives": [],
-      "bank_status": "available",
       "bank_url": "https://www.town.shizukuishi.iwate.jp/docs/2014121000281/",
       "code": "033014",
-      "confidence": 0.8484999999999999,
+      "confidence": 0.8554999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.shizukuishi.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.shizukuishi.iwate.jp/",
       "external_links": [
@@ -423,10 +531,7 @@
           "url": "https://www.akiya-athome.jp"
         }
       ],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 8）。抽出側の課題として保留",
-      "held_since": "2026-11-10",
-      "listing_rows": 8,
+      "listing_rows": 9,
       "listing_score": 1.0,
       "name": "雫石町",
       "name_kana": "ｼｽﾞｸｲｼﾁｮｳ",
@@ -439,7 +544,9 @@
       "prefecture_slug": "iwate",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.town.shizukuishi.iwate.jp/docs/2016072600053/"
+      ]
     },
     {
       "alternatives": [
@@ -453,7 +560,7 @@
       "code": "033022",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.kuzumaki.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.kuzumaki.lg.jp/",
       "external_links": [],
@@ -479,7 +586,7 @@
       "code": "033031",
       "confidence": 0.9045,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン town.iwate.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://town.iwate.iwate.jp/",
       "external_links": [],
@@ -503,7 +610,7 @@
       "code": "033219",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.shiwa.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.shiwa.iwate.jp/",
       "external_links": [],
@@ -527,7 +634,7 @@
       "code": "033227",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.yahaba.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.yahaba.iwate.jp/",
       "external_links": [],
@@ -554,7 +661,7 @@
       "code": "033669",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-26",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.nishiwaga.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.nishiwaga.lg.jp/",
       "external_links": [],
@@ -587,7 +694,7 @@
       "code": "033812",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.kanegasaki.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.kanegasaki.iwate.jp/",
       "external_links": [],
@@ -623,7 +730,7 @@
       "code": "034029",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.hiraizumi.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.hiraizumi.iwate.jp/",
       "external_links": [],
@@ -657,7 +764,7 @@
       "code": "034410",
       "confidence": 0.887,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.sumita.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.sumita.iwate.jp/",
       "external_links": [],
@@ -686,7 +793,7 @@
       "code": "034614",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.otsuchi.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.otsuchi.iwate.jp/",
       "external_links": [],
@@ -712,7 +819,7 @@
       "code": "034827",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.yamada.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.yamada.iwate.jp/",
       "external_links": [],
@@ -766,7 +873,7 @@
       "code": "034843",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.tanohata.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.tanohata.iwate.jp/",
       "external_links": [],
@@ -790,7 +897,7 @@
       "code": "034851",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.fudai.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.fudai.iwate.jp/",
       "external_links": [],
@@ -812,19 +919,14 @@
       "alternatives": [
         "https://www.town.karumai.iwate.jp/article/mokuteki/hikkoshi/jutakusumai/entry-basename.html"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.town.karumai.iwate.jp/article/kurashitetsuduki/living/jyutaku/entry-basename.html",
       "code": "035017",
       "confidence": 0.8205,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.karumai.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.karumai.iwate.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 4）。抽出側の課題として保留",
-      "held_since": "2026-11-04",
       "listing_rows": 4,
       "listing_score": 0.54,
       "name": "軽米町",
@@ -837,8 +939,7 @@
       "prefecture": "岩手県",
       "prefecture_slug": "iwate",
       "proposed_action": "承認",
-      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ"
     },
     {
       "alternatives": [],
@@ -846,7 +947,7 @@
       "code": "035033",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.noda.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.noda.iwate.jp/",
       "external_links": [],
@@ -870,7 +971,7 @@
       "code": "035068",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.vill.kunohe.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.vill.kunohe.iwate.jp/",
       "external_links": [],
@@ -900,7 +1001,7 @@
       "code": "035076",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.hirono.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.hirono.iwate.jp/",
       "external_links": [
@@ -938,7 +1039,7 @@
       "code": "035246",
       "confidence": 0.6,
       "cross_linked": false,
-      "evidence_checked_on": "2026-11-27",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.ichinohe.iwate.jp（city/town/vill の地理型ドメイン、自治体に限定）",
       "evidence_url": "https://www.town.ichinohe.iwate.jp/",
       "external_links": [

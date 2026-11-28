@@ -145,20 +145,15 @@
         "https://www.city.awa.lg.jp/category/bunya/jutaku/akiya/",
         "https://www.city.awa.lg.jp/docs/2025102900025/"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.city.awa.lg.jp/docs/2025111300021/",
       "code": "362069",
       "confidence": 0.9324999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.city.awa.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.city.awa.lg.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 68）。抽出側の課題として保留",
-      "held_since": "2026-11-17",
-      "listing_rows": 68,
+      "listing_rows": 64,
       "listing_score": 1.0,
       "name": "阿波市",
       "name_kana": "ｱﾜｼ",
@@ -171,7 +166,12 @@
       "prefecture_slug": "tokushima",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.city.awa.lg.jp/docs/2017062200024/",
+        "https://www.city.awa.lg.jp/docs/2025082000029/",
+        "https://www.city.awa.lg.jp/docs/2022062700016/",
+        "https://www.city.awa.lg.jp/docs/2026060100014/"
+      ]
     },
     {
       "alternatives": [],
@@ -400,21 +400,16 @@
     },
     {
       "alternatives": [],
-      "bank_status": "available",
       "bank_url": "https://www.town.tokushima-mugi.lg.jp/doc/2024112500010/",
       "code": "363839",
-      "confidence": 0.8345,
+      "confidence": 0.8274999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "徳島県の市町村一覧に掲載された公式サイト（www.town.tokushima-mugi.lg.jp）",
       "evidence_url": "https://www.pref.tokushima.lg.jp/kenseijoho/kanrennochiiki/shichouson/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 6）。抽出側の課題として保留",
-      "held_since": "2026-11-11",
-      "listing_rows": 6,
-      "listing_score": 0.8,
+      "listing_rows": 5,
+      "listing_score": 0.69,
       "name": "牟岐町",
       "name_kana": "ﾑｷﾞﾁｮｳ",
       "official_url": "www.town.tokushima-mugi.lg.jp",
@@ -426,27 +421,27 @@
       "prefecture_slug": "tokushima",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.town.tokushima-mugi.lg.jp/doc/2024062700041/",
+        "https://www.town.tokushima-mugi.lg.jp/doc/2025021300043/"
+      ]
     },
     {
       "alternatives": [
         "https://www.town.minami.lg.jp/docs/115.html",
         "https://www.town.minami.lg.jp/docs/5962610.html",
         "https://www.town.minami.lg.jp/docs/3559826.html",
-        "https://www.town.minami.lg.jp/docs/5646476.html",
-        "https://www.town.minami.lg.jp/docs/6419141.html"
+        "https://www.town.minami.lg.jp/docs/5400215.html",
+        "https://www.town.minami.lg.jp/docs/5646476.html"
       ],
-      "bank_status": "available",
-      "bank_url": "https://www.town.minami.lg.jp/docs/6523620.html",
+      "bank_url": "https://www.town.minami.lg.jp/docs/4937966.html",
       "code": "363871",
       "confidence": 0.8205,
       "cross_linked": false,
-      "detail_pattern": "^https?://www\\.town\\.minami\\.lg\\.jp/docs/\\d+\\.html$",
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.minami.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.minami.lg.jp/",
       "external_links": [],
-      "extract_gap": false,
       "listing_rows": 4,
       "listing_score": 0.45,
       "name": "美波町",
@@ -459,27 +454,21 @@
       "prefecture": "徳島県",
       "prefecture_slug": "tokushima",
       "proposed_action": "承認",
-      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ"
     },
     {
       "alternatives": [
         "https://www.town.kaiyo.lg.jp/docs/2024052400012/",
         "https://www.town.kaiyo.lg.jp/docs/2024052300015/"
       ],
-      "bank_status": "available",
       "bank_url": "https://www.town.kaiyo.lg.jp/docs/2016040400050/",
       "code": "363880",
       "confidence": 0.9464999999999999,
       "cross_linked": false,
-      "detail_pattern": null,
-      "evidence_checked_on": "2026-11-28",
+      "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.kaiyo.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.kaiyo.lg.jp/",
       "external_links": [],
-      "extract_gap": true,
-      "held_reason": "一覧に見えるのに 0 件（物件行 0）。抽出側の課題として保留",
-      "held_since": "2026-11-15",
       "listing_rows": 0,
       "listing_score": 0.4,
       "name": "海陽町",
@@ -493,7 +482,11 @@
       "prefecture_slug": "tokushima",
       "proposed_action": "承認",
       "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
-      "subsidy_urls": []
+      "subsidy_urls": [
+        "https://www.town.kaiyo.lg.jp/docs/2025051600021/",
+        "https://www.town.kaiyo.lg.jp/docs/2024052300015/",
+        "https://www.town.kaiyo.lg.jp/docs/2026033000013/"
+      ]
     },
     {
       "alternatives": [
