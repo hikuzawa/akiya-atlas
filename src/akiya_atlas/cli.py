@@ -471,6 +471,53 @@ def _register(app: typer.Typer) -> None:
         typer.echo("")
         typer.echo(text)
 
+    @app.command("agy-sync")
+    def agy_sync_cmd(
+        source: Annotated[
+            list[str] | None,
+            typer.Option("--source", "-s", help="対象の自治体 source_id（省略時は全巡回対象）"),
+        ] = None,
+        limit: Annotated[
+            int | None,
+            typer.Option("--limit", help="1回あたりに agy で抽出する最大ページ数"),
+        ] = None,
+        skip_crawl: Annotated[
+            bool, typer.Option("--skip-crawl", help="巡回を省き未抽出ページの再開から行う")
+        ] = False,
+        accept_guard: Annotated[
+            bool, typer.Option("--accept-guard", help="公開前の歯止め基準を更新して通す")
+        ] = False,
+        push: Annotated[
+            bool, typer.Option("--push/--no-push", help="data 変更を GitHub main に push する")
+        ] = True,
+        deploy: Annotated[
+            bool,
+            typer.Option("--deploy/--no-deploy", help="Cloudflare Pages 本番反映を起動する"),
+        ] = True,
+    ) -> None:
+        """API不要・Antigravity (agy) で巡回→抽出→自己修復→ビルド→検査→反映を実行する。"""
+        from akiya_atlas.agy_pipeline import run_agy_daily_pipeline
+
+        rt = commands.Runtime.open()
+        res = run_agy_daily_pipeline(
+            rt,
+            source_ids=source or None,
+            extract_limit=limit,
+            skip_crawl=skip_crawl,
+            accept_guard=accept_guard,
+            push=push,
+            deploy=deploy,
+        )
+        typer.echo(
+            f"[{res.status}] crawled={res.crawled_pages} extracted={res.extracted_pages} "
+            f"items={res.extracted_items} remaining={res.remaining_pending} "
+            f"pages={res.built_pages} sha={res.commit_sha or '-'} deploy={res.deploy_note}"
+        )
+        if res.error:
+            typer.echo(f"詳細: {res.error}", err=res.status != "quota_paused")
+        if res.status in ("failed", "guard_blocked"):
+            raise typer.Exit(code=1)
+
     @app.command("ai-agent")
     def ai_agent_cmd(
         check_only: Annotated[
@@ -478,10 +525,10 @@ def _register(app: typer.Typer) -> None:
         ] = False,
         poll_once: Annotated[
             bool,
-            typer.Option("--poll-once", help="定時送信判定とIMAPチェックを1回だけ実行して終了"),
+            typer.Option("--poll-once", help="定時更新・レポート送信・IMAPチェックを1回だけ実行"),
         ] = False,
     ) -> None:
-        """24時間常駐アクセス解析レポート配信 & Gmail 返信自動改修エージェントを起動する。"""
+        """24時間常駐 AI エージェント（agy日次自動更新 & GA4レポート配信 & 返信改修）を起動する。"""
         from akiya_atlas.host_ai_agent import print_agent_diagnostics, run_agent_loop
 
         rt = commands.Runtime.open()

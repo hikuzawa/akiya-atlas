@@ -1,36 +1,16 @@
-# アクセス解析レポート配信（GA4 単独）& メール返信自動改修エージェント 運用手順書
+# Raspberry Pi 5 24時間自動稼働セットアップ手順書（API不要・Antigravity 専用）
 
-`cammetry2` と同様に、Google Analytics 4（GA4）単独で集計した日次・週次・月次のアクセス解析 HTML メール（AI アナリスト総評＋改善案①②③付き）を受け取り、そのメールに「案1を実装して」等と返信するだけで自動実装・公開前検査・Cloudflare Pages 本番反映まで回すための手順書です。
+`ANTHROPIC_API_KEY` などの有料外部 API を一切使わず、**Antigravity CLI (`agy`)** だけで以下の 3 つを **Raspberry Pi 5 上で 24 時間 365 日全自動稼働** させる手順書です（`cammetry2` と同じラズパイ・同じ Gmail アカウントで同時稼働できます）。
 
----
-
-## 1. 事前準備（GA4・Gmail）
-
-### 1-1. Web サイト側の GA4 計測（設定済み: `G-F515P6E1CQ`）
-- 公開サイト（`https://akiya-atlas.com`）への GA4 タグ埋め込みは **`GA4_MEASUREMENT_ID=G-F515P6E1CQ` だけで完了** しています。GA4 の管理画面（リアルタイム・レポート画面）でそのままアクセス数・クリックイベントを確認できます。
-- **自分のアクセスの除外（オプトアウト）**:
-  PC・スマホそれぞれのブラウザで一度だけ `https://akiya-atlas.com/about/?optout=1#analytics-optout` を開くと、そのブラウザに除外設定が保存され、GA4 の統計・クリック計測から自分の操作が除外されます。
-
-### 1-2. HTML メールレポートに GA4 の数値を自動取得させる設定（任意）
-プログラムから Google のサーバーへアクセスして数値を読み取るため、サービスアカウントの閲覧権限のみ設定します（**数値のプロパティ ID は `G-F515P6E1CQ` から自動解決されるため手入力不要です**）。
-
-1. [Google Cloud Console](https://console.cloud.google.com/) でプロジェクトを開き、以下の 2 つの API を有効化します：
-   - **Google Analytics Data API**（数値レポート取得用）
-   - **Google Analytics Admin API**（`G-F515P6E1CQ` からプロパティ ID を自動解決するため）
-2. 「IAM と管理 > サービスアカウント」でサービスアカウントを作成し、JSON キーを発行します。
-3. GA4 管理画面の「プロパティのアクセス管理」を開き、発行したサービスアカウントのメールアドレス（`xxx@xxx.iam.gserviceaccount.com`）を **「閲覧者（Viewer）」** 権限で追加します。
-4. JSON キーを base64 1行（または JSON 文字列）にして `.env` の `GA4_SERVICE_ACCOUNT_KEY=` に設定します。
-
-### 1-3. Gmail アプリパスワードの設定
-`cammetry2` で使用している Gmail アカウントとアプリパスワードをそのまま共用できます。
-- 空き家アトラスのレポートは `[空き家アトラス]` の件名で配信され、返信検知も `[空き家アトラス]`（または直接指示の件名 `[空き家アトラス指示]` / `[AKIYA指示]`）のみに反応するため、**同じラズパイ・同じ Gmail アカウントで `cammetry2` と同時稼働しても混線しません**。
-- 定時配信時刻も `cammetry2`（09:00 / 09:05 / 09:10 JST）と重ならないよう、**日次 09:15 / 週次月曜 09:20 / 月次1日 09:25 JST** に設定されています。
+1. **毎日のサイト自動更新（毎日 03:30 JST）**: 全国自治体の空き家バンク巡回 → `agy` による物件・補助制度抽出 → 自己修復 → ビルド & 公開前検査 → GitHub push & Cloudflare Pages 本番公開（途中で `agy` の一時クォータ上限に達しても、回復時刻に自動で続きから再開して完走します）
+2. **GA4 アクセス解析 HTML メール配信（毎日 09:15 / 月曜 09:20 / 毎月1日 09:25 JST）**: GA4 単独集計 + AI アナリスト改善提案①②③を配信
+3. **メール返信による自動サイト改修（60秒周期監視）**: レポートメールに「案1を実装して」等と返信するだけで `agy` が自動実装・全検査・本番デプロイまで実行
 
 ---
 
-## 2. Raspberry Pi 5 へのセットアップ手順
+## 1. Raspberry Pi 5 への配置と初期設定
 
-Raspberry Pi 5 上に `akiya-atlas` と隣り合う `sitemill` を配置します（`pyproject.toml` が `../sitemill` を参照するため、同じ親ディレクトリに並べます）。
+`akiya-atlas` は共通エンジン `sitemill`（`../sitemill`）を参照するため、同じ親フォルダ（例: `~/projects/`）に並べてクローンします。
 
 ```bash
 mkdir -p ~/projects && cd ~/projects
@@ -39,52 +19,71 @@ git clone https://github.com/hikuzawa/akiya-atlas.git
 
 cd ~/projects/akiya-atlas
 uv sync --frozen
-cp .env.example .env
-nano .env
 ```
 
-### `.env` に設定する項目
-
-```env
-# GA4 測定 ID（設定済み）と API 読み取り用サービスアカウント鍵
-GA4_MEASUREMENT_ID=G-F515P6E1CQ
-GA4_SERVICE_ACCOUNT_KEY=...
-# ※ GA4_PROPERTY_ID は空のままで G-F515P6E1CQ から自動解決されます
-
-# Gmail 送受信（cammetry2 と同じ設定でOK）
-SMTP_USER=あなたのGmailアドレス
-SMTP_PASS=16文字のGoogleアプリパスワード
-REPORT_TO_EMAIL=レポートを受け取るメールアドレス
-```
-
-また、AI 自動改修後に GitHub への `git push` と `gh workflow run pipeline.yml -f mode=deploy-only`（Cloudflare Pages 即時配置）を自動実行できるよう、Raspberry Pi 上で一度だけ GitHub CLI のログインを済ませておきます：
+### GitHub CLI と Antigravity CLI のログイン確認
+すでに `cammetry2` 用にラズパイへ `agy` と `gh` が入っていればそのまま使えます。未ログインの場合のみ 1 度だけ実行します：
 
 ```bash
+# Antigravity CLI の確認（ログイン済みならモデル一覧が出ます）
+agy models
+
+# GitHub CLI のログイン（git push と Cloudflare Pages 自動配置トリガーに使用）
 gh auth login
 gh auth setup-git
 ```
 
 ---
 
-## 3. 動作確認コマンド（手元 PC / Raspberry Pi 共通）
+## 2. `.env` の作成（API キー不要）
 
 ```bash
-# 1. 環境診断（agy / gh / GA4 / Gmail の設定確認）
-uv run akiya-atlas ai-agent --check-only
+cd ~/projects/akiya-atlas
+cp .env.example .env
+nano .env
+```
 
-# 2. レポートを手元でプレビュー生成（メール送信せず HTML を確認）
-uv run akiya-atlas analytics-report --type weekly --preview logs/preview-weekly.html
+最低限、以下の項目だけ書けば稼働します（`ANTHROPIC_API_KEY` は不要です）：
 
-# 3. テストとして今すぐ 1 通 HTML メールを送信してみる
-uv run akiya-atlas analytics-report --type daily --send --force
+```env
+# Web サイトの GA4 計測 ID（本番反映済み）
+GA4_MEASUREMENT_ID=G-F515P6E1CQ
 
-# 4. 定時送信判定＋Gmail 返信チェックを 1 サイクルだけ実行する
-uv run akiya-atlas ai-agent --poll-once
+# メールレポート内に GA4 API の実数値を載せる場合（任意・後からでもOK）
+# ※ GA4_PROPERTY_ID は G-F515P6E1CQ から自動解決されるため記入不要
+GA4_SERVICE_ACCOUNT_KEY=
+
+# Gmail 送受信（cammetry2 と同じ Gmail・アプリパスワードをそのまま共用可能）
+SMTP_USER=あなたのGmailアドレス
+SMTP_PASS=16文字のGoogleアプリパスワード
+REPORT_TO_EMAIL=レポートを受け取るメールアドレス
 ```
 
 ---
 
-## 4. Raspberry Pi 5 での 24 時間常駐化（systemd 登録）
+## 3. 動作確認コマンド
+
+systemd に登録する前に、手元で 1 コマンドずつ確認できます：
+
+```bash
+# 1. 環境診断（agy / gh / 日次更新スケジュール / GA4 / Gmail の確認）
+uv run akiya-atlas ai-agent --check-only
+
+# 2. Antigravity (agy) によるデータ更新テスト（例: 1自治体だけ・pushなしで確認）
+uv run akiya-atlas agy-sync --source nagano-202193 --limit 2 --no-push --no-deploy
+
+# 3. 今すぐ本番データ更新（巡回→agy抽出→検査→GitHub push→Cloudflare Pages反映）を1回回す場合
+uv run akiya-atlas agy-sync
+
+# 4. GA4 レポートメールを今すぐ 1 通テスト送信する
+uv run akiya-atlas analytics-report --type daily --send --force
+```
+
+---
+
+## 4. Raspberry Pi 5 での 24 時間常駐化（systemd 自動起動登録）
+
+`cammetry2` と同じく、ラズパイの電源を入れたらバックグラウンドで 24 時間動き続け、万一プロセスが落ちても 15 秒後に自動復旧するよう systemd に登録します。
 
 ```bash
 cd ~/projects/akiya-atlas
@@ -92,29 +91,29 @@ chmod +x tools/install_host_agent_systemd.sh
 ./tools/install_host_agent_systemd.sh
 ```
 
-### 稼働確認・ログ監視・再起動コマンド
+### よく使う運用・確認コマンド
 
 ```bash
-# ステータス確認
+# 稼働ステータスの確認
 sudo systemctl status akiya-atlas-ai-agent
 
-# リアルタイムログ確認
+# リアルタイムログの監視（Ctrl+C で終了）
 sudo journalctl -u akiya-atlas-ai-agent -f
 
-# .env を変更した後の再起動
+# .env や設定を変更したときの再起動
 sudo systemctl restart akiya-atlas-ai-agent
 ```
 
 ---
 
-## 5. メールからの改修指示の使い方
+## 5. `cammetry2` と同じラズパイで動かす際の安心設計
 
-1. **レポートメールにそのまま返信する**:
-   毎日・毎週・毎月届く `[空き家アトラス] ...` のメールに返信し、本文の先頭に以下のように書くだけです：
-   - `案1を実装して`
-   - `案2と案3の間を取って、市町村ページの /owners/ 導線カードにもう少し補助制度件数が分かる説明を足して`
-   - `いま一番閲覧されている市町村ページから近隣自治体へ回遊しやすくするにはどうすべき？`（質問のみの場合はコードを触らず `[AI回答]` メールが返ります）
-2. **新規メールで直接指示を送る**:
-   件名に `[空き家アトラス指示]` または `[AKIYA指示]` を入れて自分宛て（`SMTP_USER`）にメールを送ると、レポートへの返信でなくても同じ自動改修フローが起動します。
-3. **自動安全装置**:
-   AI の変更後に `ruff check`・`pytest`・`sitemill build`・`ad-check`・`publish-check`・`scan-secrets --staged` がすべて自動実行されます。1 つでも違反があれば本番には一切反映されず自動で元のコミットへロールバックされ、`[AI対応失敗]` メールで理由が通知されます。
+- **時間帯の自動分散**:
+  - `03:30 JST`: 空き家アトラスの日次自治体巡回 & `agy` 抽出 & 本番デプロイ
+  - `09:00〜09:10 JST`: `cammetry2` の日次・週次・月次レポート生成
+  - `09:15〜09:25 JST`: 空き家アトラスの日次・週次・月次レポート生成
+  `agy` の呼び出しタイミングが重ならないように自動でオフセットされています。
+- **Gmail 共用でも混線ゼロ**:
+  空き家アトラスのメールは `[空き家アトラス]` の件名にのみ反応するため、`[CAMMETRY // JP]` の返信と混線することはありません。
+- **クォータ上限の自動待機＆再開**:
+  自治体の更新が多い日に `agy` の時間あたり利用枠に達しても、そこまでの抽出結果を保存して自動で待機し、枠がリセットされた時刻に続きのページから自動再開して最後まで公開します。

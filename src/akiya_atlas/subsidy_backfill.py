@@ -112,8 +112,13 @@ def run_subsidy_backfill(
                 echo(f"{name}: {line}")
             ids = subsidy_source_ids(ws, slug)
             if ids:
+                from akiya_atlas.agy_provider import make_agy_provider
+                from akiya_atlas.ai_analyst import resolve_agy_binary
+
+                agy_prov = make_agy_provider(ws)[0] if resolve_agy_binary(ws.root) else None
+                ext_workers = 1 if agy_prov is not None else workers
                 crawl = commands.cmd_crawl(rt, ids, workers=workers)
-                extract = commands.cmd_extract(rt, ids, workers=workers)
+                extract = commands.cmd_extract(rt, ids, provider=agy_prov, workers=ext_workers)
                 llm = extract.llm.model_dump() if extract.llm else {}
                 cost = (
                     llm.get("input_tokens", 0) / 1e6 * PRICE_IN

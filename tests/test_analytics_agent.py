@@ -440,3 +440,194 @@ def test_mailer_settings_strips_app_password_spaces(
     assert cfg.configured
     assert cfg.smtp_pass == "abcdefghijklmnop"
     assert cfg.report_to == "owner@example.com"
+
+
+def test_agy_llm_provider_extracts_listings_without_api_key(
+    sample_ws: Workspace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import subprocess
+
+    from sitemill.store.raw import RawCache
+
+    from akiya_atlas.agy_provider import AgyLLMProvider
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    url = "https://www.city.tomi.nagano.jp/akiya/list"
+    # INLINE_PROMPT_MAX_CHARS を超える長文で一時ファイル経路も検証
+    padding = "空き家案内テキスト。" * 800
+    html = (
+        "<html><body><h1>東御市空き家バンク</h1>"
+        "<article>物件番号 No.555 / 所在地 東御市田中 / 売買価格 380万円 / "
+        "土地面積 250㎡ / 建物面積 92㎡ / 建築年 昭和58年 / 木造平屋建 / 間取り 4LDK / "
+        f"状況 募集中</article><p>{padding}</p></body></html>"
+    )
+    raw = RawCache(sample_ws.raw_dir)
+    raw.save(
+        "nagano-tomi",
+        url,
+        html.encode("utf-8"),
+        {"content_hash": "hash555", "encoding": "utf-8"},
+    )
+
+    state = CrawlState()
+    state.urls[url] = UrlState(
+        url=url,
+        source_id="nagano-tomi",
+        kind="listing_index",
+        content_hash="hash555",
+        fetched_at=datetime(2026, 12, 1, 0, 0, tzinfo=UTC),
+        pending_extract=True,
+    )
+    state.save(sample_ws.state_dir / "crawl.json")
+
+    seen_cwds: list[Path] = []
+
+    def fake_run(args: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        cwd = Path(str(kwargs["cwd"]))
+        seen_cwds.append(cwd)
+        # 長文入力が一時ファイル page_input.txt に書き出されていることを確認
+        assert (cwd / "page_input.txt").is_file()
+        assert (cwd / "schema.json").is_file()
+        payload = {
+            "structured_output": {
+                "listings": [
+                    {
+                        "listing_no_quote": "No.555",
+                        "deal_type": "sale",
+                        "title": "田中地区の木造平屋4LDK",
+                        "summary": (
+                            "東御市田中にある4LDKの売買物件です。"
+                            "詳細は自治体公式ページで確認できます。"
+                        ),
+                        "address_quote": "東御市田中",
+                        "price_quote": "380万円",
+                        "rent_quote": None,
+                        "land_area_quote": "250㎡",
+                        "floor_area_quote": "92㎡",
+                        "built_year_quote": "昭和58年",
+                        "structure_quote": "木造平屋建",
+                        "layout_quote": "4LDK",
+                        "status_quote": "募集中",
+                    }
+                ]
+            }
+        }
+        return subprocess.CompletedProcess(
+            args=args,
+            returncode=0,
+            stdout=json.dumps(payload, ensure_ascii=False),
+            stderr="",
+        )
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+
+    prov = AgyLLMProvider(
+        "agy",
+        work_base_dir=sample_ws.root / "logs" / "agy_tmp",
+        effort="low",
+    )
+    rt = commands.Runtime(ws=sample_ws, service=service)
+    rep = commands.cmd_extract(rt, ["nagano-tomi"], provider=prov, workers=1)
+
+    assert rep.stages.get("extract", {}).get("pages") == 1
+    assert rep.stages.get("extract", {}).get("items") == 1
+    assert len(seen_cwds) == 1
+    # 実行後は一時ディレクトリが自動クリーンアップされていること
+    assert not seen_cwds[0].exists()
+
+    from akiya_atlas.schema import record_id_for
+
+    store = RecordStore(sample_ws.records_dir / "nagano-tomi.jsonl")
+    rec = store.get(record_id_for("nagano-tomi", "555"))
+    assert rec is not None
+    assert rec["price"]["value"] == 3_800_000
+    assert rec["provenance"]["extractor"]["provider"] == "agy"
+
+
+def test_agy_quota_circuit_breaker_and_daily_sync_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import subprocess
+
+    from akiya_atlas.agy_provider import AgyLLMProvider, AgyQuotaExhaustedError
+
+    call_count = 0
+
+    def fake_quota_run(args: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        nonlocal call_count
+        call_count += 1
+        return subprocess.CompletedProcess(
+            args=args,
+            returncode=1,
+            stdout="",
+            stderr=(
+                'AGY_ERROR: {"error_code": 429, '
+                '"short_error": "Individual quota reached. Resets in 45m 0s"}'
+            ),
+        )
+
+    monkeypatch.setattr(subprocess, "run", fake_quota_run)
+    prov = AgyLLMProvider("agy", work_base_dir=tmp_path / "tmp")
+
+    with pytest.raises(AgyQuotaExhaustedError) as exc_info:
+        prov.complete_json(
+            system="sys",
+            user="usr",
+            schema={"type": "object", "required": ["listings"]},
+            model="agy",
+            max_tokens=1000,
+            temperature=0.0,
+        )
+    # 45分 (2700秒) + 2分バッファ (120秒) = 2820秒
+    assert exc_info.value.reset_delay_seconds == 2820
+    assert prov.quota_exhausted
+    assert call_count == 1
+
+    # 2回目はサーキットブレーカーにより subprocess.run を叩かず即座に例外を返す
+    with pytest.raises(AgyQuotaExhaustedError):
+        prov.complete_json(
+            system="sys",
+            user="usr2",
+            schema={"type": "object", "required": ["listings"]},
+            model="agy",
+            max_tokens=1000,
+            temperature=0.0,
+        )
+    assert call_count == 1
+
+    # AgentStateStore の日次同期ステータス永続化とクォータ再開後の件数加算を検証
+    store = AgentStateStore(tmp_path / "logs" / "ai_agent.db")
+    store.upsert_data_sync_run(
+        day_key="2026-12-01",
+        status="quota_waiting",
+        crawled_pages=120,
+        extracted_pages=15,
+        extracted_items=40,
+        remaining_pending=10,
+        next_retry_epoch=1700000000.0,
+        attempts=1,
+        error_message="429 quota",
+    )
+    first = store.get_data_sync_run("2026-12-01")
+    assert first is not None
+    assert first["status"] == "quota_waiting"
+    assert first["extracted_pages"] == 15
+
+    store.upsert_data_sync_run(
+        day_key="2026-12-01",
+        status="succeeded",
+        crawled_pages=0,
+        extracted_pages=10,
+        extracted_items=25,
+        remaining_pending=0,
+        commit_sha="abcd123",
+        deploy_note="GitHub Actions deploy-only 起動済み",
+        attempts=2,
+    )
+    resumed = store.get_data_sync_run("2026-12-01")
+    assert resumed is not None
+    assert resumed["status"] == "succeeded"
+    assert resumed["crawled_pages"] == 120
+    assert resumed["extracted_pages"] == 25
+    assert resumed["extracted_items"] == 65
+    assert resumed["commit_sha"] == "abcd123"

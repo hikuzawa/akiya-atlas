@@ -180,7 +180,12 @@ def _run_prefecture(  # noqa: PLR0913
         echo(f"{name}: 巡回 {len(ids)} source {entry.get('crawl_stats', {})}")
     if "extract" in wanted and (force or not entry.get("extract")):
         if ids:
-            rep = commands.cmd_extract(rt, ids, workers=workers)
+            from akiya_atlas.agy_provider import make_agy_provider
+            from akiya_atlas.ai_analyst import resolve_agy_binary
+
+            agy_prov = make_agy_provider(ws)[0] if resolve_agy_binary(ws.root) else None
+            ext_workers = 1 if agy_prov is not None else workers
+            rep = commands.cmd_extract(rt, ids, provider=agy_prov, workers=ext_workers)
             entry["extract_stats"] = {
                 **rep.stages.get("extract", {}),
                 "llm_calls": rep.llm.calls,
@@ -192,7 +197,14 @@ def _run_prefecture(  # noqa: PLR0913
         echo(f"{name}: 抽出 {entry.get('extract_stats', {})}")
     if "heal" in wanted and (force or not entry.get("heal")):
         if ids:
-            rep = commands.cmd_heal(rt, ids)
+            from akiya_atlas.agy_pipeline import run_heal_with_provider
+            from akiya_atlas.agy_provider import make_agy_provider
+            from akiya_atlas.ai_analyst import resolve_agy_binary
+
+            if resolve_agy_binary(ws.root):
+                rep = run_heal_with_provider(rt, make_agy_provider(ws)[0], source_ids=ids)
+            else:
+                rep = commands.cmd_heal(rt, ids)
             entry["heal_stats"] = rep.stages.get("heal", {})
             for note in rep.notes:
                 echo(f"  - {note}")

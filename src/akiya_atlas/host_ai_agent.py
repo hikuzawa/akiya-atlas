@@ -1,11 +1,12 @@
-"""24時間常駐 AI アクセス解析レポート配信 & Gmail 返信自動改修エージェント。
+"""24時間常駐 AI 自動巡回・抽出（API不要）& アクセス解析レポート配信 & 返信自動改修エージェント。
 
-Raspberry Pi 5 等の常駐ホスト上で 60 秒周期で動作し、以下の 2 つを担う:
-1. 定時アクセス解析 HTML メール配信（日次 09:15 / 週次月曜 09:20 / 月次1日 09:25 JST）
-2. レポート返信（「案1を実装して」等）または `[空き家アトラス指示]` メールを Gmail IMAP で検知し、
-   Antigravity (`agy`) CLI で自動実装 → 品質ゲート（ruff / pytest / build / ad-check /
-   publish-check / scan-secrets --staged）→ GitHub main へ push & `pipeline.yml (mode=deploy-only)`
-   で Cloudflare Pages 本番反映（検査失敗時は自動ロールバック）→ 結果メール返信。
+Raspberry Pi 5 等の常駐ホスト上で 60 秒周期で動作し、外部有料 LLM API を一切使わず
+Antigravity (`agy`) CLI のみで以下の 3 つを 24 時間自動実行する:
+1. 日次データ自動更新（既定 03:30 JST: 自治体巡回 → `agy` 抽出 → 自己修復 → 公開前検査 → 本番反映、
+   クォータ到達時は回復時刻に自動で続きから再開）
+2. 定時 GA4 アクセス解析 HTML メール配信（日次 09:15 / 週次月曜 09:20 / 月次1日 09:25 JST）
+3. レポート返信（「案1を実装して」等）または `[空き家アトラス指示]` メールを Gmail IMAP で検知し、
+   `agy` CLI で自動実装 → 品質ゲート → GitHub push & Cloudflare Pages 本番反映 → 結果メール返信。
 
 履歴は git 管理外の `logs/ai_agent.db`（SQLite）に永続化する。
 """
@@ -44,6 +45,7 @@ from akiya_atlas.report_email import render_analytics_report_email
 
 POLL_INTERVAL_SECONDS = 60
 MAX_QUOTA_RETRY_ATTEMPTS = 4
+MAX_DAILY_SYNC_QUOTA_ATTEMPTS = 8
 
 # 自動改修で絶対に変更・コミットさせないパスパターン
 _FORBIDDEN_CHANGE_RE = re.compile(
@@ -119,6 +121,21 @@ class AgentStateStore:
                     error_message TEXT,
                     created_at TEXT NOT NULL,
                     finished_at TEXT
+                );
+
+                CREATE TABLE IF NOT EXISTS daily_data_sync_runs (
+                    day_key TEXT PRIMARY KEY,
+                    status TEXT NOT NULL,
+                    crawled_pages INTEGER NOT NULL DEFAULT 0,
+                    extracted_pages INTEGER NOT NULL DEFAULT 0,
+                    extracted_items INTEGER NOT NULL DEFAULT 0,
+                    remaining_pending INTEGER NOT NULL DEFAULT 0,
+                    commit_sha TEXT,
+                    deploy_note TEXT,
+                    next_retry_epoch REAL,
+                    attempts INTEGER NOT NULL DEFAULT 0,
+                    error_message TEXT,
+                    updated_at TEXT NOT NULL
                 );
                 """
             )
@@ -220,6 +237,72 @@ class AgentStateStore:
                     (error_message or "")[:2000] or None,
                     now_iso,
                     finished_iso,
+                ),
+            )
+
+    def get_data_sync_run(self, day_key: str) -> dict[str, object] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM daily_data_sync_runs WHERE day_key = ?",
+                (day_key,),
+            ).fetchone()
+            return dict(row) if row is not None else None
+
+    def upsert_data_sync_run(
+        self,
+        *,
+        day_key: str,
+        status: str,
+        crawled_pages: int = 0,
+        extracted_pages: int = 0,
+        extracted_items: int = 0,
+        remaining_pending: int = 0,
+        commit_sha: str = "",
+        deploy_note: str = "",
+        next_retry_epoch: float | None = None,
+        attempts: int = 1,
+        error_message: str | None = None,
+    ) -> None:
+        now_iso = datetime.now(UTC).replace(microsecond=0).isoformat()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO daily_data_sync_runs (
+                    day_key, status, crawled_pages, extracted_pages, extracted_items,
+                    remaining_pending, commit_sha, deploy_note, next_retry_epoch,
+                    attempts, error_message, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(day_key) DO UPDATE SET
+                    status = excluded.status,
+                    crawled_pages = CASE
+                        WHEN excluded.crawled_pages > 0 THEN excluded.crawled_pages
+                        ELSE daily_data_sync_runs.crawled_pages
+                    END,
+                    extracted_pages = daily_data_sync_runs.extracted_pages
+                        + excluded.extracted_pages,
+                    extracted_items = daily_data_sync_runs.extracted_items
+                        + excluded.extracted_items,
+                    remaining_pending = excluded.remaining_pending,
+                    commit_sha = excluded.commit_sha,
+                    deploy_note = excluded.deploy_note,
+                    next_retry_epoch = excluded.next_retry_epoch,
+                    attempts = excluded.attempts,
+                    error_message = excluded.error_message,
+                    updated_at = excluded.updated_at
+                """,
+                (
+                    day_key,
+                    status,
+                    crawled_pages,
+                    extracted_pages,
+                    extracted_items,
+                    remaining_pending,
+                    commit_sha[:64],
+                    deploy_note[:500],
+                    next_retry_epoch,
+                    attempts,
+                    (error_message or "")[:1500] or None,
+                    now_iso,
                 ),
             )
 
@@ -619,6 +702,169 @@ def send_scheduled_or_manual_report(
             error_message=err_msg,
         )
         return False, err_msg
+
+
+def resolve_daily_sync_schedule(root: Path) -> tuple[bool, int, int]:
+    """`(enabled, hour_jst, minute_jst)` を返す（既定: 有効・毎日 03:30 JST）。"""
+    enabled = get_setting(root, "DAILY_SYNC_ENABLED", "true").lower() not in (
+        "false",
+        "0",
+        "no",
+        "off",
+    )
+    try:
+        hour = int(get_setting(root, "DAILY_SYNC_HOUR_JST", "3"))
+    except ValueError:
+        hour = 3
+    try:
+        minute = int(get_setting(root, "DAILY_SYNC_MINUTE_JST", "30"))
+    except ValueError:
+        minute = 30
+    hour = min(23, max(0, hour))
+    minute = min(59, max(0, minute))
+    return enabled, hour, minute
+
+
+def run_scheduled_data_sync_tick(ws: Workspace, store: AgentStateStore) -> None:
+    """日次の自治体巡回・`agy` 抽出・検査・本番反映（およびクォータ回復後の自動再開）を回す。"""
+    enabled, target_h, target_m = resolve_daily_sync_schedule(ws.root)
+    if not enabled:
+        return
+    if not resolve_agy_binary(ws.root):
+        return
+
+    now_jst = datetime.now(UTC).astimezone(JST)
+    day_key = now_jst.date().isoformat()
+    existing = store.get_data_sync_run(day_key)
+
+    skip_crawl = False
+    attempts = 1
+    if existing is None:
+        due = now_jst.hour > target_h or (
+            now_jst.hour == target_h and now_jst.minute >= target_m
+        )
+        if not due:
+            return
+    else:
+        st = str(existing.get("status") or "")
+        prev_attempts = int(existing.get("attempts") or 0)
+        next_ep = float(existing.get("next_retry_epoch") or 0.0)
+        if st in ("succeeded", "guard_blocked"):
+            return
+        if st == "quota_waiting":
+            if prev_attempts >= MAX_DAILY_SYNC_QUOTA_ATTEMPTS or time.time() < next_ep:
+                return
+            skip_crawl = True
+            attempts = prev_attempts + 1
+        elif st == "failed":
+            if prev_attempts >= 2 or (next_ep > 0 and time.time() < next_ep):
+                return
+            skip_crawl = prev_attempts >= 1
+            attempts = prev_attempts + 1
+        else:
+            return
+
+    from sitemill import commands as sm_commands
+
+    from akiya_atlas.agy_pipeline import run_agy_daily_pipeline
+
+    mode_str = "resume (skip-crawl)" if skip_crawl else "full"
+    print(
+        f"[ai-agent] Starting daily agy data sync ({day_key}, {mode_str}, attempt={attempts})...",
+        flush=True,
+    )
+    rt = sm_commands.Runtime.open(ws.root)
+    res = run_agy_daily_pipeline(rt, skip_crawl=skip_crawl, push=True, deploy=True)
+
+    if res.status == "quota_paused":
+        delay = res.quota_reset_seconds or 3600
+        next_epoch = time.time() + delay
+        resume_ja = datetime.fromtimestamp(next_epoch, tz=JST).strftime("%H:%M JST")
+        store.upsert_data_sync_run(
+            day_key=day_key,
+            status="quota_waiting",
+            crawled_pages=res.crawled_pages,
+            extracted_pages=res.extracted_pages,
+            extracted_items=res.extracted_items,
+            remaining_pending=res.remaining_pending,
+            next_retry_epoch=next_epoch,
+            attempts=attempts,
+            error_message=res.error,
+        )
+        print(
+            f"[ai-agent] Daily agy-sync paused for quota; auto-resuming around {resume_ja} "
+            f"(extracted_pages={res.extracted_pages}, remaining={res.remaining_pending})",
+            flush=True,
+        )
+        return
+
+    if res.status == "succeeded":
+        store.upsert_data_sync_run(
+            day_key=day_key,
+            status="succeeded",
+            crawled_pages=res.crawled_pages,
+            extracted_pages=res.extracted_pages,
+            extracted_items=res.extracted_items,
+            remaining_pending=res.remaining_pending,
+            commit_sha=res.commit_sha,
+            deploy_note=res.deploy_note,
+            attempts=attempts,
+        )
+        print(
+            f"[ai-agent] Daily agy-sync succeeded ({day_key}): "
+            f"crawled={res.crawled_pages} extracted={res.extracted_pages} "
+            f"items={res.extracted_items} sha={res.commit_sha or '(no-diff)'} "
+            f"deploy={res.deploy_note}",
+            flush=True,
+        )
+        return
+
+    if res.status == "guard_blocked":
+        store.upsert_data_sync_run(
+            day_key=day_key,
+            status="guard_blocked",
+            crawled_pages=res.crawled_pages,
+            extracted_pages=res.extracted_pages,
+            extracted_items=res.extracted_items,
+            remaining_pending=res.remaining_pending,
+            attempts=attempts,
+            error_message=res.error,
+        )
+        print(f"[ai-agent] Daily agy-sync blocked by publish-guard: {res.error}", flush=True)
+        cfg = MailerSettings.load(ws.root)
+        if cfg.configured:
+            try:
+                send_html_email(
+                    ws.root,
+                    subject=f"[空き家アトラス] [要確認] 公開前の歯止め作動 ({day_key})",
+                    html=_build_status_email_html(
+                        badge_text="配置保留",
+                        badge_color="#d97706",
+                        title="日次巡回で判定割合の急変を検知したため本番上書きを保留しました",
+                        instruction=f"日次自動更新 ({day_key})",
+                        summary_title="publish-guard 検知内容",
+                        summary_body=res.error,
+                        site_url=ws.site.base_url,
+                    ),
+                    text=f"公開前の歯止めにより配置を保留しました:\n{res.error}",
+                )
+            except Exception:  # noqa: BLE001
+                pass
+        return
+
+    # failed: 30分後に1回だけ自動再試行できるよう next_retry_epoch を入れる
+    store.upsert_data_sync_run(
+        day_key=day_key,
+        status="failed",
+        crawled_pages=res.crawled_pages,
+        extracted_pages=res.extracted_pages,
+        extracted_items=res.extracted_items,
+        remaining_pending=res.remaining_pending,
+        next_retry_epoch=time.time() + 1800,
+        attempts=attempts,
+        error_message=res.error,
+    )
+    print(f"[ai-agent] Daily agy-sync failed ({day_key}): {res.error}", flush=True)
 
 
 def run_scheduled_report_tick(
@@ -1244,12 +1490,18 @@ def print_agent_diagnostics(ws: Workspace) -> None:
     cfg = MailerSettings.load(ws.root)
     agy_bin = resolve_agy_binary(ws.root)
     gh_bin = shutil.which("gh")
+    sync_on, sync_h, sync_m = resolve_daily_sync_schedule(ws.root)
     ga4_mid = get_setting(ws.root, "GA4_MEASUREMENT_ID")
     ga4_pid = get_setting(ws.root, "GA4_PROPERTY_ID")
     has_sa = bool(resolve_service_account_raw_key(ws))
     prop_label = ga4_pid or ("Admin API自動解決" if ga4_mid else "(未設定)")
     sa_label = "設定済み" if has_sa else "未設定 (GA4_SERVICE_ACCOUNT_KEY)"
     mail_status = cfg.smtp_user if cfg.configured else "未設定 (SMTP_USER / SMTP_PASS)"
+    sync_label = (
+        f"有効 (毎日 {sync_h:02d}:{sync_m:02d} JST / API不要・agy抽出)"
+        if sync_on
+        else "無効 (DAILY_SYNC_ENABLED=false)"
+    )
 
     print("====================================================")
     print("空き家アトラス Host AI Agent - 環境診断")
@@ -1257,6 +1509,7 @@ def print_agent_diagnostics(ws: Workspace) -> None:
     print(f"リポジトリ       : {ws.root}")
     print(f"agy CLI パス     : {agy_bin or '(未検出)'}")
     print(f"gh CLI パス      : {gh_bin or '(未検出 - pushのみ実行)'}")
+    print(f"日次データ更新   : {sync_label}")
     print(f"GA4 測定ID       : {ga4_mid or '(未設定)'}")
     print(f"GA4 プロパティID : {prop_label}")
     print(f"GA4 API 認証鍵   : {sa_label}")
@@ -1270,8 +1523,10 @@ def run_agent_loop(ws: Workspace, *, poll_once: bool = False) -> None:
     store = AgentStateStore(ws.root / "logs" / "ai_agent.db")
     report_retry_counts: dict[str, int] = {}
     pending_quota_retries: dict[str, PendingQuotaRetry] = {}
+    sync_on, sync_h, sync_m = resolve_daily_sync_schedule(ws.root)
 
     def _cycle() -> None:
+        run_scheduled_data_sync_tick(ws, store)
         run_scheduled_report_tick(ws, store, report_retry_counts)
 
         # クォータ回復待ちの再試行消化
@@ -1298,9 +1553,10 @@ def run_agent_loop(ws: Workspace, *, poll_once: bool = False) -> None:
         _cycle()
         return
 
+    sync_desc = f"Sync {sync_h:02d}:{sync_m:02d}" if sync_on else "Sync off"
     print(
-        "[ai-agent] Started 24/7 Analytics Report & Gmail Reply Agent "
-        "(Daily 09:15 / Weekly Mon 09:20 / Monthly 1st 09:25 JST, 60s poll)...",
+        "[ai-agent] Started 24/7 Agy Data Sync & GA4 Report & Gmail Reply Agent "
+        f"({sync_desc} / Daily 09:15 / Weekly Mon 09:20 / Monthly 1st 09:25 JST, 60s poll)...",
         flush=True,
     )
     while True:

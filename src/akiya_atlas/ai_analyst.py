@@ -1,10 +1,8 @@
-"""レポートメール用の AI アナリスト解説 & 具体的改善提案（案1・案2・案3）生成（GA4 単独集計対応）。
+"""レポートメール用の AI アナリスト解説 & 具体的改善提案（案1・案2・案3）生成（API不要・agy専用）。
 
 優先順:
-1. Antigravity CLI (`agy`) ヘッドレス実行
-2. Anthropic API (`ANTHROPIC_API_KEY`)
-3. Gemini API (`GEMINI_API_KEY`)
-4. ルールベースフォールバック（API障害・未設定時でも必ず有効な分析と提案3件を返す）
+1. Antigravity CLI (`agy`) ヘッドレス実行（外部有料 API キー一切不要）
+2. ルールベースフォールバック（`agy` クォータ待機時でも必ず有効な分析と提案3件を返す）
 """
 
 from __future__ import annotations
@@ -17,7 +15,6 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-import httpx
 from sitemill.settings import Workspace
 
 from akiya_atlas.analytics_report import (
@@ -404,80 +401,12 @@ def _generate_via_agy(ws: Workspace, prompt: str) -> AiAnalystCommentary | None:
         return None
 
 
-def _generate_via_anthropic(ws: Workspace, prompt: str) -> AiAnalystCommentary | None:
-    api_key = ws.secrets.anthropic_api_key or get_setting(ws.root, "ANTHROPIC_API_KEY")
-    if not api_key:
-        return None
-    model = ws.site.llm.model or "claude-haiku-4-5"
-    json_instruction = (
-        "\n\n必ず以下のJSONスキーマに厳密に従うJSONオブジェクトのみを出力してください"
-        f"（コードブロック不要）:\n{AI_COMMENTARY_JSON_SCHEMA}"
-    )
-    try:
-        res = httpx.post(
-            "https://api.anthropic.com/v1/messages",
-            headers={
-                "x-api-key": api_key,
-                "anthropic-version": "2023-06-01",
-                "content-type": "application/json",
-            },
-            json={
-                "model": model,
-                "max_tokens": 1800,
-                "temperature": 0.2,
-                "messages": [{"role": "user", "content": prompt + json_instruction}],
-            },
-            timeout=40.0,
-        )
-        if res.status_code != 200:
-            return None
-        blocks = res.json().get("content") or []
-        text = "".join(str(b.get("text") or "") for b in blocks if isinstance(b, dict))
-        return _normalize_commentary(_try_extract_json(text), "anthropic-api")
-    except (httpx.HTTPError, ValueError):
-        return None
-
-
-def _generate_via_gemini(ws: Workspace, prompt: str) -> AiAnalystCommentary | None:
-    api_key = get_setting(ws.root, "GEMINI_API_KEY")
-    if not api_key:
-        return None
-    model = get_setting(ws.root, "GEMINI_MODEL", "gemini-2.5-flash")
-    endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    try:
-        res = httpx.post(
-            endpoint,
-            params={"key": api_key},
-            json={
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {
-                    "responseMimeType": "application/json",
-                    "temperature": 0.3,
-                },
-            },
-            timeout=35.0,
-        )
-        if res.status_code != 200:
-            return None
-        candidates = res.json().get("candidates") or []
-        if not candidates:
-            return None
-        parts = ((candidates[0].get("content") or {}).get("parts")) or []
-        text = str(parts[0].get("text") or "") if parts else ""
-        return _normalize_commentary(_try_extract_json(text), "gemini-api")
-    except (httpx.HTTPError, ValueError):
-        return None
-
-
 def generate_ai_report_commentary(
     ws: Workspace, data: AnalyticsReportData
 ) -> AiAnalystCommentary:
-    """AI アナリスト総評と改善提案①②③を生成する（多段フォールバック付き）。"""
+    """AI アナリスト総評と改善提案①②③を生成する（外部API不使用: agy CLI → ルールベース）。"""
     prompt = _build_analyst_prompt(ws, data)
-
-    for generator in (_generate_via_agy, _generate_via_anthropic, _generate_via_gemini):
-        result = generator(ws, prompt)
-        if result is not None:
-            return result
-
+    result = _generate_via_agy(ws, prompt)
+    if result is not None:
+        return result
     return build_rule_based_commentary(data)
