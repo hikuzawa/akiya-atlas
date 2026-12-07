@@ -471,6 +471,85 @@ def _register(app: typer.Typer) -> None:
         typer.echo("")
         typer.echo(text)
 
+    @app.command("kpi-json")
+    def kpi_json_cmd(
+        report_type: Annotated[
+            str, typer.Option("--type", help="daily / weekly / monthly")
+        ] = "daily",
+        current: Annotated[
+            bool, typer.Option("--current", help="前期確定分ではなく当期を集計")
+        ] = False,
+    ) -> None:
+        """統括 PM（portfolio-pm）向けに GA4 KPI と直近同期結果を JSON 出力する。"""
+        import json
+
+        from akiya_atlas.analytics_report import (
+            ReportRangeMode,
+            ReportType,
+            build_analytics_report_data,
+        )
+        from akiya_atlas.host_ai_agent import AgentStateStore
+
+        if report_type not in ("daily", "weekly", "monthly"):
+            typer.echo("--type は daily / weekly / monthly のいずれかを指定してください", err=True)
+            raise typer.Exit(code=2)
+
+        rt = commands.Runtime.open()
+        rtype: ReportType = report_type  # type: ignore[assignment]
+        mode: ReportRangeMode = "current" if current else "previous"
+        data = build_analytics_report_data(rt.ws, rtype, mode, with_ai=False)
+
+        db_path = rt.ws.root / "logs" / "ai_agent.db"
+        latest_sync: dict[str, object] | None = None
+        if db_path.is_file():
+            latest_sync = AgentStateStore(db_path).get_latest_data_sync_run()
+
+        payload = {
+            "projectId": "akiya-atlas",
+            "projectName": "空き家アトラス",
+            "siteUrl": data.site_url,
+            "reportType": data.report_type,
+            "periodKey": data.period_key,
+            "periodLabelJa": data.period_label_ja,
+            "previousLabelJa": data.previous_label_ja,
+            "ga4Status": data.ga4_status,
+            "ga4Error": data.ga4_error,
+            "pageViews": data.kpi.page_views,
+            "prevPageViews": data.kpi.prev_page_views,
+            "pvDeltaPct": data.kpi.pv_delta_pct,
+            "uniqueVisitors": data.kpi.unique_visitors,
+            "sessions": data.kpi.sessions,
+            "officialLinkClicks": data.kpi.official_link_clicks,
+            "officialCtrPct": data.kpi.official_ctr_pct,
+            "ownersPv": data.kpi.owners_pv,
+            "ownersReachPct": data.kpi.owners_reach_pct,
+            "ownerCtaClicks": data.kpi.owner_cta_clicks,
+            "adClicks": data.kpi.ad_clicks,
+            "ownersAdCtrPct": data.kpi.owners_ad_ctr_pct,
+            "mobilePct": data.devices.mobile_pct,
+            "topPages": [
+                {
+                    "path": p.path,
+                    "kindLabel": p.kind_label,
+                    "pageViews": p.page_views,
+                    "activeUsers": p.active_users,
+                    "sharePct": p.share_pct,
+                }
+                for p in data.top_pages[:10]
+            ],
+            "referrers": [
+                {
+                    "source": r.source,
+                    "labelJa": r.label_ja,
+                    "count": r.count,
+                    "sharePct": r.share_pct,
+                }
+                for r in data.referrers[:6]
+            ],
+            "latestSync": latest_sync,
+        }
+        typer.echo(json.dumps(payload, ensure_ascii=False))
+
     @app.command("agy-sync")
     def agy_sync_cmd(
         source: Annotated[

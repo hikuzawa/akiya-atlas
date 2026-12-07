@@ -249,6 +249,13 @@ class AgentStateStore:
             ).fetchone()
             return dict(row) if row is not None else None
 
+    def get_latest_data_sync_run(self) -> dict[str, object] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM daily_data_sync_runs ORDER BY day_key DESC LIMIT 1"
+            ).fetchone()
+            return dict(row) if row is not None else None
+
     def upsert_data_sync_run(
         self,
         *,
@@ -872,6 +879,10 @@ def run_scheduled_report_tick(
     ws: Workspace, store: AgentStateStore, retry_counts: dict[str, int]
 ) -> None:
     """JST 定時スケジュール（09:15 / 月曜 09:20 / 1日 09:25）を判定して未送信分を送る。"""
+    if (ws.root / "logs" / "managed_by_portfolio_pm.json").is_file() or get_setting(
+        ws.root, "INDIVIDUAL_REPORT_EMAIL_ENABLED", "true"
+    ).lower() in ("false", "0", "no", "off"):
+        return
     cfg = MailerSettings.load(ws.root)
     if not cfg.configured:
         return

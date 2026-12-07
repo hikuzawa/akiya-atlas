@@ -813,3 +813,30 @@ def test_persistent_agy_session_reuse_fallback_quota_and_rotation(
     assert "--conversation" not in invocations[5]
     saved5 = json.loads(session_file.read_text(encoding="utf-8"))
     assert saved5["conversationId"] == "conv-persist-3"
+
+
+def test_individual_report_tick_suppressed_when_managed_by_portfolio_pm(
+    sample_ws: Workspace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from akiya_atlas.host_ai_agent import run_scheduled_report_tick
+
+    monkeypatch.setenv("SMTP_USER", "bot@example.com")
+    monkeypatch.setenv("SMTP_PASS", "abcd efgh ijkl mnop")
+    monkeypatch.setenv("REPORT_TO_EMAIL", "owner@example.com")
+
+    called = False
+
+    def fail_if_called(*_args: object, **_kwargs: object) -> tuple[bool, str]:
+        nonlocal called
+        called = True
+        return True, "owner@example.com"
+
+    monkeypatch.setattr("akiya_atlas.host_ai_agent.send_scheduled_or_manual_report", fail_if_called)
+
+    marker = sample_ws.root / "logs" / "managed_by_portfolio_pm.json"
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.write_text('{"managedBy": "portfolio-pm"}\n', encoding="utf-8")
+
+    store = AgentStateStore(sample_ws.root / "logs" / "ai_agent.db")
+    run_scheduled_report_tick(sample_ws, store, {})
+    assert not called
