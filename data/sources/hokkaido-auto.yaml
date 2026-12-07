@@ -2017,27 +2017,22 @@ sources:
   operator: 妹背牛町
   operator_kind: municipality
   official_url: https://www.town.moseushi.hokkaido.jp/
-  policy: crawl
+  policy: link_only
   municipality:
     code: 014338
     name: 妹背牛町
     prefecture: 北海道
     prefecture_slug: hokkaido
     slug: 014338
-    bank_url: https://www.town.moseushi.hokkaido.jp/ijuu/teizyu/akiya/2026-0831-0952-38.html
-    bank_status: available
+    bank_url: https://www.town.moseushi.hokkaido.jp/
+    bank_status: none
     extract_pending: false
     map_query: 北海道妹背牛町
+    bank_note: 本サイトが確認した範囲では、この自治体の空き家バンクの物件ページを見つけられませんでした。移住・空き家の情報は公式サイトや県の窓口をご確認ください。
   operator_evidence:
     quote: 公式ドメイン www.town.moseushi.hokkaido.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.town.moseushi.hokkaido.jp/
-    checked_on: '2026-09-11'
-  pages:
-  - url: https://www.town.moseushi.hokkaido.jp/ijuu/teizyu/akiya/2026-0831-0952-38.html
-    kind: listing_index
-  allow_hosts:
-  - www.town.moseushi.hokkaido.jp
-  max_pages: 30
+    checked_on: '2026-12-08'
 - id: hokkaido-014346
   name: 秩父別町空き家バンク
   operator: 秩父別町

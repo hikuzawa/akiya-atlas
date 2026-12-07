@@ -947,3 +947,83 @@
 {"at": "2026-11-28T11:59:44+09:00", "result": "skip", "key": "kagoshima-465020", "label": "鹿児島県南種子町", "reason": "robots.txt で公式サイトを取得できない"}
 {"at": "2026-11-28T11:59:44+09:00", "result": "ok", "key": "kagoshima-465054", "label": "鹿児島県屋久島町"}
 {"at": "2026-11-28T11:59:44+09:00", "result": "ok", "key": "kagoshima-465232", "label": "鹿児島県大和村"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "skip", "key": "nagano-203076", "label": "長野県北相木村", "reason": "robots.txt で公式サイトを取得できない"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "skip", "key": "nagano-204048", "label": "長野県阿南町", "reason": "robots.txt で公式サイトを取得できない"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "skip", "key": "nagano-206024", "label": "長野県栄村", "reason": "robots.txt で公式サイトを取得できない"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "ok", "key": "aichi-232114", "label": "愛知県豊田市"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "unreachable", "key": "aichi-232122", "label": "愛知県安城市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "ok", "key": "aichi-232131", "label": "愛知県西尾市"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "unreachable", "key": "aichi-232149", "label": "愛知県蒲郡市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "unreachable", "key": "aichi-232157", "label": "愛知県犬山市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "unreachable", "key": "aichi-232165", "label": "愛知県常滑市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "unreachable", "key": "aichi-232173", "label": "愛知県江南市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "unreachable", "key": "aichi-232190", "label": "愛知県小牧市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "unreachable", "key": "aichi-232203", "label": "愛知県稲沢市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "ok", "key": "aichi-232211", "label": "愛知県新城市"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "unreachable", "key": "aichi-232220", "label": "愛知県東海市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "unreachable", "key": "aichi-232238", "label": "愛知県大府市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "unreachable", "key": "aichi-232246", "label": "愛知県知多市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "unreachable", "key": "aichi-232254", "label": "愛知県知立市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "unreachable", "key": "aichi-232262", "label": "愛知県尾張旭市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "unreachable", "key": "aichi-232271", "label": "愛知県高浜市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T03:52:06+09:00", "result": "unreachable", "key": "aichi-232289", "label": "愛知県岩倉市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-232297", "label": "愛知県豊明市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-232301", "label": "愛知県日進市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-232319", "label": "愛知県田原市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-232327", "label": "愛知県愛西市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "ok", "key": "aichi-232335", "label": "愛知県清須市"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "ok", "key": "aichi-232343", "label": "愛知県北名古屋市"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-232351", "label": "愛知県弥富市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-232360", "label": "愛知県みよし市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-232378", "label": "愛知県あま市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-232386", "label": "愛知県長久手市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-233021", "label": "愛知県東郷町", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-233421", "label": "愛知県豊山町", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-233617", "label": "愛知県大口町", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-233625", "label": "愛知県扶桑町", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-234249", "label": "愛知県大治町", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-234257", "label": "愛知県蟹江町", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-234273", "label": "愛知県飛島村", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-234419", "label": "愛知県阿久比町", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-234427", "label": "愛知県東浦町", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:30:14+09:00", "result": "unreachable", "key": "aichi-234460", "label": "愛知県美浜町", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "aichi-234478", "label": "愛知県武豊町"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "unreachable", "key": "aichi-235016", "label": "愛知県幸田町", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "unreachable", "key": "aichi-235610", "label": "愛知県設楽町", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "unreachable", "key": "aichi-235628", "label": "愛知県東栄町", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "aichi-235636", "label": "愛知県豊根村"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "akita-052019", "label": "秋田県秋田市"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "akita-052027", "label": "秋田県能代市"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "akita-052035", "label": "秋田県横手市"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "akita-052043", "label": "秋田県大館市"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "akita-052060", "label": "秋田県男鹿市"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "akita-052078", "label": "秋田県湯沢市"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "akita-052094", "label": "秋田県鹿角市"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "akita-052108", "label": "秋田県由利本荘市"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "akita-052116", "label": "秋田県潟上市"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "akita-052124", "label": "秋田県大仙市"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "akita-052132", "label": "秋田県北秋田市"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "akita-052141", "label": "秋田県にかほ市"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "akita-052159", "label": "秋田県仙北市"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "akita-053031", "label": "秋田県小坂町"}
+{"at": "2026-12-08T07:38:11+09:00", "result": "ok", "key": "akita-053279", "label": "秋田県上小阿仁村"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "akita-053465", "label": "秋田県藤里町"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "akita-053481", "label": "秋田県三種町"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "akita-053490", "label": "秋田県八峰町"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "akita-053619", "label": "秋田県五城目町"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "akita-053635", "label": "秋田県八郎潟町"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "akita-053660", "label": "秋田県井川町"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "fail", "key": "akita-053686", "label": "秋田県大潟村", "reason": "公式サイトのトップに市町村名が出ない", "failures": 1}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "akita-054348", "label": "秋田県美郷町"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "akita-054631", "label": "秋田県羽後町"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "akita-054640", "label": "秋田県東成瀬村"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "aomori-022012", "label": "青森県青森市"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "aomori-022021", "label": "青森県弘前市"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "aomori-022039", "label": "青森県八戸市"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "aomori-022047", "label": "青森県黒石市"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "aomori-022055", "label": "青森県五所川原市"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "aomori-022063", "label": "青森県十和田市"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "aomori-022071", "label": "青森県三沢市"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "aomori-022080", "label": "青森県むつ市"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "aomori-022098", "label": "青森県つがる市"}
+{"at": "2026-12-08T07:41:25+09:00", "result": "ok", "key": "aomori-022101", "label": "青森県平川市"}

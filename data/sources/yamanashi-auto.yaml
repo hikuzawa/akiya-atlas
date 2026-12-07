@@ -405,7 +405,7 @@ sources:
     slug: '193658'
     bank_url: https://www.town.minobu.lg.jp/akiya/ijyu/10369.html
     bank_status: available
-    extract_pending: false
+    extract_pending: true
     map_query: 山梨県身延町
   operator_evidence:
     quote: 公式ドメイン www.town.minobu.lg.jp（.lg.jp、地方公共団体専用ドメイン）

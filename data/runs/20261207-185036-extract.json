@@ -1,0 +1,148 @@
+{
+  "ci": false,
+  "command": "extract",
+  "errors": [],
+  "extraction_metrics": {
+    "fields": {
+      "address": {
+        "not_found": 0,
+        "notes": {},
+        "parsed": 64,
+        "quote_not_in_source": 0,
+        "total": 64,
+        "unparsed": 0
+      },
+      "amount_text": {
+        "not_found": 4,
+        "notes": {
+          "quote_joined": 1,
+          "quote_not_in_source": 3
+        },
+        "parsed": 16,
+        "quote_not_in_source": 3,
+        "total": 23,
+        "unparsed": 0
+      },
+      "built_year": {
+        "not_found": 1,
+        "notes": {
+          "unknown": 4
+        },
+        "parsed": 59,
+        "quote_not_in_source": 0,
+        "total": 64,
+        "unparsed": 4
+      },
+      "floor_area_m2": {
+        "not_found": 64,
+        "notes": {},
+        "parsed": 0,
+        "quote_not_in_source": 0,
+        "total": 64,
+        "unparsed": 0
+      },
+      "land_area_m2": {
+        "not_found": 64,
+        "notes": {},
+        "parsed": 0,
+        "quote_not_in_source": 0,
+        "total": 64,
+        "unparsed": 0
+      },
+      "layout": {
+        "not_found": 14,
+        "notes": {},
+        "parsed": 50,
+        "quote_not_in_source": 0,
+        "total": 64,
+        "unparsed": 0
+      },
+      "listing_no": {
+        "not_found": 0,
+        "notes": {},
+        "parsed": 64,
+        "quote_not_in_source": 0,
+        "total": 64,
+        "unparsed": 0
+      },
+      "period_end": {
+        "not_found": 3,
+        "notes": {
+          "no_date": 8,
+          "start_only": 3
+        },
+        "parsed": 9,
+        "quote_not_in_source": 0,
+        "total": 23,
+        "unparsed": 11
+      },
+      "price": {
+        "not_found": 2,
+        "notes": {},
+        "parsed": 62,
+        "quote_not_in_source": 0,
+        "total": 64,
+        "unparsed": 0
+      },
+      "rent_monthly": {
+        "not_found": 63,
+        "notes": {},
+        "parsed": 1,
+        "quote_not_in_source": 0,
+        "total": 64,
+        "unparsed": 0
+      },
+      "status_text": {
+        "not_found": 63,
+        "notes": {},
+        "parsed": 1,
+        "quote_not_in_source": 0,
+        "total": 64,
+        "unparsed": 0
+      },
+      "structure": {
+        "not_found": 64,
+        "notes": {},
+        "parsed": 0,
+        "quote_not_in_source": 0,
+        "total": 64,
+        "unparsed": 0
+      },
+      "year_text": {
+        "not_found": 7,
+        "notes": {},
+        "parsed": 16,
+        "quote_not_in_source": 0,
+        "total": 23,
+        "unparsed": 0
+      }
+    },
+    "flags": {},
+    "items": 87,
+    "pages": 20,
+    "summary_replaced": 0,
+    "truncated_pages": 0
+  },
+  "finished_at": "2026-12-07T18:51:29Z",
+  "llm": {
+    "cached_calls": 19,
+    "calls": 20,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "notes": [],
+  "service": "akiya-atlas",
+  "stages": {
+    "extract": {
+      "items": 87,
+      "pages": 20
+    },
+    "ingest": {
+      "created": 33,
+      "skipped": 0,
+      "unchanged": 38,
+      "updated": 16
+    }
+  },
+  "started_at": "2026-12-07T18:50:36Z"
+}

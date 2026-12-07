@@ -1,0 +1,119 @@
+{
+  "ci": false,
+  "command": "extract",
+  "errors": [
+    "https://www.town.minami.lg.jp/docs/6523620.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します"
+  ],
+  "extraction_metrics": {
+    "fields": {
+      "address": {
+        "not_found": 0,
+        "notes": {},
+        "parsed": 15,
+        "quote_not_in_source": 0,
+        "total": 15,
+        "unparsed": 0
+      },
+      "built_year": {
+        "not_found": 15,
+        "notes": {},
+        "parsed": 0,
+        "quote_not_in_source": 0,
+        "total": 15,
+        "unparsed": 0
+      },
+      "floor_area_m2": {
+        "not_found": 15,
+        "notes": {},
+        "parsed": 0,
+        "quote_not_in_source": 0,
+        "total": 15,
+        "unparsed": 0
+      },
+      "land_area_m2": {
+        "not_found": 15,
+        "notes": {},
+        "parsed": 0,
+        "quote_not_in_source": 0,
+        "total": 15,
+        "unparsed": 0
+      },
+      "layout": {
+        "not_found": 15,
+        "notes": {},
+        "parsed": 0,
+        "quote_not_in_source": 0,
+        "total": 15,
+        "unparsed": 0
+      },
+      "listing_no": {
+        "not_found": 0,
+        "notes": {},
+        "parsed": 15,
+        "quote_not_in_source": 0,
+        "total": 15,
+        "unparsed": 0
+      },
+      "price": {
+        "not_found": 2,
+        "notes": {},
+        "parsed": 13,
+        "quote_not_in_source": 0,
+        "total": 15,
+        "unparsed": 0
+      },
+      "rent_monthly": {
+        "not_found": 13,
+        "notes": {},
+        "parsed": 2,
+        "quote_not_in_source": 0,
+        "total": 15,
+        "unparsed": 0
+      },
+      "status_text": {
+        "not_found": 14,
+        "notes": {},
+        "parsed": 1,
+        "quote_not_in_source": 0,
+        "total": 15,
+        "unparsed": 0
+      },
+      "structure": {
+        "not_found": 15,
+        "notes": {},
+        "parsed": 0,
+        "quote_not_in_source": 0,
+        "total": 15,
+        "unparsed": 0
+      }
+    },
+    "flags": {},
+    "items": 15,
+    "pages": 1,
+    "summary_replaced": 0,
+    "truncated_pages": 0
+  },
+  "finished_at": "2026-12-07T22:29:44Z",
+  "llm": {
+    "cached_calls": 1,
+    "calls": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "notes": [],
+  "service": "akiya-atlas",
+  "stages": {
+    "extract": {
+      "items": 15,
+      "llm_errors": 1,
+      "pages": 1
+    },
+    "ingest": {
+      "created": 1,
+      "skipped": 0,
+      "unchanged": 0,
+      "updated": 14
+    }
+  },
+  "started_at": "2026-12-07T22:29:15Z"
+}

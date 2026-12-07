@@ -3,26 +3,24 @@
   "command": "build",
   "errors": [],
   "extraction_metrics": null,
-  "finished_at": "2026-12-07T00:59:22Z",
+  "finished_at": "2026-12-07T22:42:46Z",
   "llm": {
     "cached_calls": 0,
     "calls": 0,
     "input_tokens": 0,
     "output_tokens": 0
   },
-  "notes": [
-    "テンプレートが変わったので lastmod の指紋を作り直し、5118 ページの日付を据え置いた"
-  ],
+  "notes": [],
   "service": "akiya-atlas",
   "stages": {
     "build": {
-      "files": 7026,
-      "lastmod_added": 1837,
+      "files": 7857,
+      "lastmod_added": 0,
       "lastmod_changed": 0,
-      "lastmod_kept": 9,
-      "lastmod_relearned": 5118,
-      "pages": 6972
+      "lastmod_kept": 7742,
+      "lastmod_relearned": 0,
+      "pages": 7803
     }
   },
-  "started_at": "2026-12-07T00:57:55Z"
+  "started_at": "2026-12-07T22:41:25Z"
 }

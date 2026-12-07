@@ -301,7 +301,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.toyota.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.toyota.aichi.jp/
-    checked_on: '2026-09-11'
+    checked_on: '2026-12-08'
   pages:
   - url: https://www.city.toyota.aichi.jp/sumaikankyo/kankyo/hojokin/1058157.html
     kind: subsidy
@@ -349,46 +349,28 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.nishio.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.nishio.aichi.jp/
-    checked_on: '2026-09-11'
+    checked_on: '2026-12-08'
 - id: aichi-232149
   name: 蒲郡市空き家バンク
   operator: 蒲郡市
   operator_kind: municipality
   official_url: https://www.city.gamagori.lg.jp/
-  policy: crawl
+  policy: link_only
   municipality:
     code: '232149'
     name: 蒲郡市
     prefecture: 愛知県
     prefecture_slug: aichi
     slug: '232149'
-    bank_url: https://www.city.gamagori.lg.jp/site/kenchiku/akiyatourokubukken.html
-    bank_status: available
+    bank_url: https://www.city.gamagori.lg.jp/
+    bank_status: none
     extract_pending: false
     map_query: 愛知県蒲郡市
+    bank_note: 本サイトが確認した範囲では、この自治体の空き家バンクの物件ページを見つけられませんでした。移住・空き家の情報は公式サイトや県の窓口をご確認ください。
   operator_evidence:
-    quote: 公式ドメイン www.city.gamagori.lg.jp（.lg.jp、地方公共団体専用ドメイン）
-    url: https://www.city.gamagori.lg.jp/
-    checked_on: '2026-09-11'
-  pages:
-  - url: https://www.city.gamagori.lg.jp/site/kenchiku/akiyatourokubukken.html
-    kind: listing_index
-  - url: https://www.city.gamagori.lg.jp/site/kenchiku/3sedai-jutakushien.html
-    kind: subsidy
-  - url: https://www.city.gamagori.lg.jp/site/kenchiku/akiyarenovationhozyo.html
-    kind: subsidy
-  - url: https://www.city.gamagori.lg.jp/site/kenchiku/akiyahozyo.html
-    kind: subsidy
-  - url: https://www.city.gamagori.lg.jp/unit/kenchiku/jyokyaku.html
-    kind: subsidy
-  allow_hosts:
-  - www.city.gamagori.lg.jp
-  max_pages: 30
-  external_links:
-  - label: LIFULL HOMES 空き家バンク
-    url: https://www.homes.co.jp/akiyabank/aichi/gamagori/
-  - label: アットホーム 空き家バンク
-    url: https://gamagori-c23214.akiya-athome.jp/
+    quote: 愛知県 県内の市町村（リンク集）に掲載された公式サイト（www.city.gamagori.lg.jp）。サイトを取得できなかったためリンクのみ（HTTP 403）
+    url: https://www.pref.aichi.jp/site/userguide/link-citytown.html
+    checked_on: '2026-12-08'
 - id: aichi-232157
   name: 犬山市空き家バンク
   operator: 犬山市
@@ -531,7 +513,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.shinshiro.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.shinshiro.lg.jp/
-    checked_on: '2026-09-11'
+    checked_on: '2026-12-08'
   pages:
   - url: https://www.city.shinshiro.lg.jp/kurashi/jyutaku-tochi/akiya/kaisyu-jigyo.html
     kind: subsidy
@@ -861,7 +843,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.kiyosu.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.kiyosu.aichi.jp/
-    checked_on: '2026-09-11'
+    checked_on: '2026-12-08'
 - id: aichi-232343
   name: 北名古屋市空き家バンク
   operator: 北名古屋市
@@ -882,7 +864,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.kitanagoya.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.kitanagoya.lg.jp/
-    checked_on: '2026-09-11'
+    checked_on: '2026-12-08'
   pages:
   - url: https://www.city.kitanagoya.lg.jp/kurashi/kankyo/1001976/1001977.html
     kind: subsidy
@@ -1202,31 +1184,22 @@ sources:
   operator: 南知多町
   operator_kind: municipality
   official_url: https://www.town.minamichita.lg.jp/
-  policy: crawl
+  policy: link_only
   municipality:
     code: '234451'
     name: 南知多町
     prefecture: 愛知県
     prefecture_slug: aichi
     slug: '234451'
-    bank_url: https://www.town.minamichita.lg.jp/akiya/index.html
-    bank_status: available
+    bank_url: https://www.town.minamichita.lg.jp/
+    bank_status: none
     extract_pending: false
     map_query: 愛知県南知多町
+    bank_note: 本サイトが確認した範囲では、この自治体の空き家バンクの物件ページを見つけられませんでした。移住・空き家の情報は公式サイトや県の窓口をご確認ください。
   operator_evidence:
-    quote: 公式ドメイン www.town.minamichita.lg.jp（.lg.jp、地方公共団体専用ドメイン）
-    url: https://www.town.minamichita.lg.jp/
-    checked_on: '2026-09-11'
-  pages:
-  - url: https://www.town.minamichita.lg.jp/akiya/index.html
-    kind: listing_index
-  - url: https://www.town.minamichita.lg.jp/kurashi/sumai/1000901.html
-    kind: subsidy
-  - url: https://www.town.minamichita.lg.jp/kurashi/sumai/1004335.html
-    kind: subsidy
-  allow_hosts:
-  - www.town.minamichita.lg.jp
-  max_pages: 30
+    quote: 愛知県 県内の市町村（リンク集）に掲載された公式サイト（www.town.minamichita.lg.jp）。サイトを取得できなかったためリンクのみ（HTTP 403）
+    url: https://www.pref.aichi.jp/site/userguide/link-citytown.html
+    checked_on: '2026-12-08'
 - id: aichi-234460
   name: 美浜町空き家バンク
   operator: 美浜町
@@ -1268,7 +1241,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.town.taketoyo.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.town.taketoyo.lg.jp/
-    checked_on: '2026-09-11'
+    checked_on: '2026-12-08'
   pages:
   - url: https://www.town.taketoyo.lg.jp/kurashi/1001507/1001589/1002990.html
     kind: subsidy
@@ -1378,4 +1351,4 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.vill.toyone.aichi.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.vill.toyone.aichi.jp/
-    checked_on: '2026-09-11'
+    checked_on: '2026-12-08'

@@ -1,0 +1,28 @@
+{
+  "ci": false,
+  "command": "build",
+  "errors": [],
+  "extraction_metrics": null,
+  "finished_at": "2026-12-07T18:53:29Z",
+  "llm": {
+    "cached_calls": 0,
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "notes": [
+    "テンプレートが変わったので lastmod の指紋を作り直し、5117 ページの日付を据え置いた"
+  ],
+  "service": "akiya-atlas",
+  "stages": {
+    "build": {
+      "files": 7046,
+      "lastmod_added": 1858,
+      "lastmod_changed": 0,
+      "lastmod_kept": 9,
+      "lastmod_relearned": 5117,
+      "pages": 6992
+    }
+  },
+  "started_at": "2026-12-07T18:52:06Z"
+}

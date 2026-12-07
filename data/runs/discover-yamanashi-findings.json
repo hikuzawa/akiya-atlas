@@ -455,14 +455,19 @@
         "https://www.town.minobu.lg.jp/akiya/",
         "https://www.town.minobu.lg.jp/akiya/ijyu/10838.html"
       ],
+      "bank_status": "available",
       "bank_url": "https://www.town.minobu.lg.jp/akiya/ijyu/10369.html",
       "code": "193658",
       "confidence": 0.9045,
       "cross_linked": false,
+      "detail_pattern": null,
       "evidence_checked_on": "2026-09-11",
       "evidence_quote": "公式ドメイン www.town.minobu.lg.jp（.lg.jp、地方公共団体専用ドメイン）",
       "evidence_url": "https://www.town.minobu.lg.jp/",
       "external_links": [],
+      "extract_gap": true,
+      "held_reason": "本文を取り出せないページ（物件行 3）。抽出側の問題として保留",
+      "held_since": "2026-12-08",
       "listing_rows": 3,
       "listing_score": 0.37,
       "name": "身延町",
@@ -475,7 +480,8 @@
       "prefecture": "山梨県",
       "prefecture_slug": "yamanashi",
       "proposed_action": "承認",
-      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ"
+      "reason": "自治体ドメイン/相互リンクで運営主体を確認、静的な物件ページ",
+      "subsidy_urls": []
     },
     {
       "alternatives": [],

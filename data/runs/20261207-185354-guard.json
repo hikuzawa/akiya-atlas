@@ -1,0 +1,32 @@
+{
+  "ci": false,
+  "command": "guard",
+  "errors": [
+    "crawled_without_live: 前回公開した 1.1%（3/264）から 4.9%（13/264）へ +3.8pt。上限は +3pt — 物件一覧を巡回しているのに掲載中が 0 件の自治体の割合。平常は 1.1〜1.9%（264 のうち 3〜5）で、1 晩に動くのは 1 自治体（0.4pt）まで。1 晩で 8 自治体（3pt）以上が 0 件になるのは、同じ作りの一覧の読み取りや巡回がまとめて壊れたとき。10% は平常の約 5 倍"
+  ],
+  "extraction_metrics": null,
+  "finished_at": "2026-12-07T18:54:03Z",
+  "llm": {
+    "cached_calls": 0,
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "notes": [],
+  "service": "akiya-atlas",
+  "stages": {
+    "guard": {
+      "breaches": 1,
+      "crawled_without_live_bp": 492,
+      "crawled_without_live_count": 13,
+      "crawled_without_live_total": 264,
+      "listings_not_live_bp": 823,
+      "listings_not_live_count": 443,
+      "listings_not_live_total": 5382,
+      "operator_undetermined_bp": 0,
+      "operator_undetermined_count": 0,
+      "operator_undetermined_total": 1742
+    }
+  },
+  "started_at": "2026-12-07T18:53:54Z"
+}

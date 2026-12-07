@@ -1,16 +1,16 @@
 {
-  "accepted_at": "2026-12-01T08:54:32+00:00",
+  "accepted_at": "2026-12-07T22:43:13+00:00",
   "how": "passed",
   "metrics": {
     "crawled_without_live": {
-      "count": 3,
-      "total": 264,
-      "share": 0.011364
+      "count": 6,
+      "total": 258,
+      "share": 0.023256
     },
     "listings_not_live": {
-      "count": 309,
-      "total": 5361,
-      "share": 0.057639
+      "count": 964,
+      "total": 6735,
+      "share": 0.143133
     },
     "operator_undetermined": {
       "count": 0,
