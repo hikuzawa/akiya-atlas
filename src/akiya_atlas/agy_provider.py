@@ -31,6 +31,34 @@ from akiya_atlas.env_config import get_setting
 INLINE_PROMPT_MAX_CHARS = 6_000
 DEFAULT_PRINT_TIMEOUT = "180s"
 DEFAULT_SUBPROCESS_TIMEOUT = 210
+DEFAULT_EXTRACT_MODEL = "gemini-4-hydrogen-low"
+
+_ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]|\r[^\n]*\r|\r")
+_WEEKLY_QUOTA_RE = re.compile(r"Gemini Models\s+Weekly Limit Remaining\s+(\d+)%", re.I)
+_5H_QUOTA_RE = re.compile(r"Gemini Models\s+Five Hour Limit Remaining\s+(\d+)%", re.I)
+_MODEL_EFFORT_SUFFIX_RE = re.compile(r"(?:-(?:low|medium|high|xhigh|max)$|orchestrator)", re.I)
+
+
+def get_agy_gemini_quota_remaining(agy_bin: str) -> tuple[int | None, int | None]:
+    """`agy usage` から `(週次残枠%, 5時間残枠%)` を取得する（失敗時は `(None, None)`）。"""
+    if not agy_bin:
+        return None, None
+    try:
+        proc = subprocess.run(
+            [agy_bin, "usage"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=20,
+            check=False,
+        )
+        clean = _ANSI_RE.sub("", f"{proc.stdout}\n{proc.stderr}")
+        wm = _WEEKLY_QUOTA_RE.search(clean)
+        fm = _5H_QUOTA_RE.search(clean)
+        return (int(wm.group(1)) if wm else None, int(fm.group(1)) if fm else None)
+    except (OSError, subprocess.SubprocessError):
+        return None, None
 
 
 class AgyQuotaExhaustedError(LLMError):
@@ -221,7 +249,7 @@ class AgyLLMProvider:
             args.extend(["--project", self.agy_project])
         if self.agy_model:
             args.extend(["--model", self.agy_model])
-        if self.effort:
+        if self.effort and not _MODEL_EFFORT_SUFFIX_RE.search(self.agy_model):
             args.extend(["--effort", self.effort])
 
         proc = subprocess.run(
@@ -356,7 +384,7 @@ def make_agy_provider(ws: Workspace) -> tuple[LLMProvider, AgyLLMProvider]:
             "ホスト上に Antigravity CLI (`agy`) が見つかりません。"
             "Antigravity CLI をインストールするか `.env` の `AGY_BIN` を設定してください。"
         )
-    agy_model = get_setting(ws.root, "AGY_EXTRACT_MODEL")
+    agy_model = get_setting(ws.root, "AGY_EXTRACT_MODEL", DEFAULT_EXTRACT_MODEL)
     agy_effort = get_setting(ws.root, "AGY_EXTRACT_EFFORT", "low")
     work_dir = ws.root / "logs" / "agy_tmp"
     raw_provider = AgyLLMProvider(

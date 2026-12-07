@@ -369,6 +369,7 @@ def _generate_via_agy(ws: Workspace, prompt: str) -> AiAnalystCommentary | None:
     if not agy_bin:
         return None
     try:
+        report_model = get_setting(ws.root, "AGY_REPORT_MODEL", "gemini-4-hydrogen-low")
         proc = run_persistent_agy_turn(
             ws.root,
             agy_bin,
@@ -381,6 +382,7 @@ def _generate_via_agy(ws: Workspace, prompt: str) -> AiAnalystCommentary | None:
                 "--disable-slash-commands",
             ],
             timeout_seconds=105,
+            model=report_model,
         )
         if proc.returncode != 0:
             return None

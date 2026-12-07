@@ -738,7 +738,8 @@ def run_scheduled_data_sync_tick(ws: Workspace, store: AgentStateStore) -> None:
     enabled, target_h, target_m = resolve_daily_sync_schedule(ws.root)
     if not enabled:
         return
-    if not resolve_agy_binary(ws.root):
+    agy_bin = resolve_agy_binary(ws.root)
+    if not agy_bin:
         return
 
     now_jst = datetime.now(UTC).astimezone(JST)
@@ -757,6 +758,7 @@ def run_scheduled_data_sync_tick(ws: Workspace, store: AgentStateStore) -> None:
         st = str(existing.get("status") or "")
         prev_attempts = int(existing.get("attempts") or 0)
         next_ep = float(existing.get("next_retry_epoch") or 0.0)
+        prev_err = str(existing.get("error_message") or "")
         if st in ("succeeded", "guard_blocked"):
             return
         if st == "quota_waiting":
@@ -765,6 +767,9 @@ def run_scheduled_data_sync_tick(ws: Workspace, store: AgentStateStore) -> None:
             skip_crawl = True
             attempts = prev_attempts + 1
         elif st == "failed":
+            # 個人情報誤検出や検査失敗など決定論的なビルド停止では同日の無駄な再抽出をしない
+            if "個人情報らしき文字列" in prev_err or "検査失敗" in prev_err:
+                return
             if prev_attempts >= 2 or (next_ep > 0 and time.time() < next_ep):
                 return
             skip_crawl = prev_attempts >= 1
@@ -775,6 +780,35 @@ def run_scheduled_data_sync_tick(ws: Workspace, store: AgentStateStore) -> None:
     from sitemill import commands as sm_commands
 
     from akiya_atlas.agy_pipeline import run_agy_daily_pipeline
+    from akiya_atlas.agy_provider import get_agy_gemini_quota_remaining
+
+    weekly_pct, h5_pct = get_agy_gemini_quota_remaining(agy_bin)
+    try:
+        min_w = int(get_setting(ws.root, "AGY_QUOTA_RESERVE_WEEKLY_PCT", "20"))
+    except ValueError:
+        min_w = 20
+    try:
+        min_5h = int(get_setting(ws.root, "AGY_QUOTA_RESERVE_5H_PCT", "25"))
+    except ValueError:
+        min_5h = 25
+
+    if (weekly_pct is not None and weekly_pct < min_w) or (h5_pct is not None and h5_pct < min_5h):
+        wait_sec = 7200
+        store.upsert_data_sync_run(
+            day_key=day_key,
+            status="quota_waiting",
+            next_retry_epoch=time.time() + wait_sec,
+            attempts=attempts,
+            error_message=(
+                f"クォータ保護ライン発動により待機 (週次残 {weekly_pct}% / 5時間残 {h5_pct}%)"
+            ),
+        )
+        print(
+            f"[ai-agent] Daily agy-sync deferred by quota reserve guard "
+            f"(weekly={weekly_pct}%, 5h={h5_pct}%)",
+            flush=True,
+        )
+        return
 
     mode_str = "resume (skip-crawl)" if skip_crawl else "full"
     print(
@@ -1179,6 +1213,7 @@ def execute_email_command(
         pre_runs = {p.name for p in runs_dir.glob("*.json")} if runs_dir.is_dir() else set()
 
         prompt = _build_auto_implement_prompt(cmd)
+        builder_model = get_setting(root, "AGY_BUILDER_MODEL", "gemini-pro-orchestrator")
         agy_proc = run_persistent_agy_turn(
             root,
             agy_bin,
@@ -1190,6 +1225,7 @@ def execute_email_command(
                 "--disable-slash-commands",
             ],
             timeout_seconds=960,
+            model=builder_model,
         )
         if agy_proc.returncode != 0:
             raise RuntimeError(f"{agy_proc.stderr}\n{agy_proc.stdout}")

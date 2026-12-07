@@ -13,8 +13,9 @@ from typing import Any
 from akiya_atlas.env_config import get_setting
 
 DEFAULT_AGY_PROJECT = "akiya-atlas"
-DEFAULT_MAX_SESSION_TURNS = 50
-DEFAULT_MAX_INPUT_TOKENS = 180_000
+DEFAULT_MAX_SESSION_TURNS = 8
+DEFAULT_MAX_INPUT_TOKENS = 45_000
+COMPACT_THRESHOLD_TOKENS = 28_000
 
 _QUOTA_ERR_RE = re.compile(
     r"RESOURCE_EXHAUSTED|Individual quota reached|quota exceeded|\"error_code\":\s*429",
@@ -117,6 +118,26 @@ def _resolve_max_turns(root: Path) -> int:
         return DEFAULT_MAX_SESSION_TURNS
 
 
+def compact_conversation(agy_bin: str, conv_id: str) -> bool:
+    """肥大化した常設会話のコンテキストを圧縮する。"""
+    cid = conv_id.strip()
+    if not cid:
+        return False
+    try:
+        proc = subprocess.run(
+            [agy_bin, "conversations", "compact", "-y", "--delete-backups", cid],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+            check=False,
+        )
+        return proc.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def run_persistent_agy_turn(
     root: Path,
     agy_bin: str,
@@ -124,8 +145,8 @@ def run_persistent_agy_turn(
     prompt: str,
     extra_args: list[str],
     timeout_seconds: int,
-    cwd: Path | None = None,
     max_input_tokens: int = DEFAULT_MAX_INPUT_TOKENS,
+    model: str = "",
 ) -> subprocess.CompletedProcess[str]:
     """プロジェクト固有の常設会話を継続利用して `agy -p` を実行し、セッション状態を更新する。"""
     project_id = resolve_agy_project(root)
@@ -148,12 +169,15 @@ def run_persistent_agy_turn(
 
     def _build_args(conv_id: str) -> list[str]:
         args = [agy_bin, "-p", prompt, "--project", project_id]
+        eff_model = model.strip()
+        if eff_model:
+            args.extend(["--model", eff_model])
         if conv_id:
             args.extend(["--conversation", conv_id])
         args.extend(["--output-format", "json", *extra_args])
         return args
 
-    run_cwd = str(cwd or root)
+    run_cwd = str(root)
     proc = subprocess.run(
         _build_args(saved_id),
         cwd=run_cwd,
@@ -182,15 +206,18 @@ def run_persistent_agy_turn(
         envelope = extract_agy_envelope(proc.stdout)
         conv_id = envelope.get("conversation_id") if isinstance(envelope, dict) else None
         if isinstance(conv_id, str) and conv_id.strip():
+            cid = conv_id.strip()
             turns = _safe_int(envelope.get("num_turns"), prev_turns + 1)
             usage = envelope.get("usage")
             in_tokens = _safe_int(usage.get("input_tokens") if isinstance(usage, dict) else 0, 0)
             rotate = turns >= max_turns or in_tokens >= max_input_tokens
+            if not rotate and in_tokens >= COMPACT_THRESHOLD_TOKENS:
+                compact_conversation(agy_bin, cid)
             _save_session_state(
                 session_path,
                 {
                     "projectId": project_id,
-                    "conversationId": "" if rotate else conv_id.strip(),
+                    "conversationId": "" if rotate else cid,
                     "turnCount": 0 if rotate else turns,
                     "lastInputTokens": 0 if rotate else in_tokens,
                     "updatedAt": datetime.now(UTC).replace(microsecond=0).isoformat(),

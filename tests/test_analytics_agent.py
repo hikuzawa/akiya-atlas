@@ -840,3 +840,38 @@ def test_individual_report_tick_suppressed_when_managed_by_portfolio_pm(
     store = AgentStateStore(sample_ws.root / "logs" / "ai_agent.db")
     run_scheduled_report_tick(sample_ws, store, {})
     assert not called
+
+
+def test_agy_default_extract_model_and_quota_parser(
+    sample_ws: Workspace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import subprocess
+
+    from akiya_atlas.agy_provider import (
+        DEFAULT_EXTRACT_MODEL,
+        get_agy_gemini_quota_remaining,
+        make_agy_provider,
+    )
+
+    monkeypatch.setenv("AGY_BIN", "agy")
+    monkeypatch.delenv("AGY_EXTRACT_MODEL", raising=False)
+    monkeypatch.setattr(Path, "is_file", lambda self: str(self) == "agy" or self.exists())
+    _, raw = make_agy_provider(sample_ws)
+    assert raw.agy_model == DEFAULT_EXTRACT_MODEL
+
+    def fake_usage(args: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(
+            args=args,
+            returncode=0,
+            stdout=(
+                "\rQuota:\n"
+                "Gemini Models          Weekly Limit Remaining     35%  2026-12-13\n"
+                "Gemini Models          Five Hour Limit Remaining  73%  2026-12-08\n"
+            ),
+            stderr="",
+        )
+
+    monkeypatch.setattr(subprocess, "run", fake_usage)
+    w, h5 = get_agy_gemini_quota_remaining("agy")
+    assert w == 35
+    assert h5 == 73

@@ -41,6 +41,7 @@ DATA_COMMIT_PATHS = (
     "data/review",
     "data/reference/takedowns.json",
 )
+DEFAULT_DAILY_EXTRACT_LIMIT = 20
 
 
 @dataclass
@@ -95,6 +96,7 @@ def run_heal_with_provider(
     *,
     source_ids: list[str] | None = None,
     extract_workers: int = 1,
+    extract_limit: int | None = None,
 ) -> RunReport:
     """`sitemill.commands.cmd_heal` 相当を任意の `LLMProvider`（`agy`）で実行する。"""
     report = new_report(rt.service.id, "heal")
@@ -118,7 +120,11 @@ def run_heal_with_provider(
     if recrawl:
         crawl = commands.cmd_crawl(rt, recrawl, force=True)
         extract = commands.cmd_extract(
-            rt, recrawl, provider=provider, workers=max(1, extract_workers)
+            rt,
+            recrawl,
+            limit=extract_limit,
+            provider=provider,
+            workers=max(1, extract_workers),
         )
         for key in ("fetched", "errors"):
             report.bump("recrawl", key, crawl.stages.get("crawl", {}).get(key, 0))
@@ -270,9 +276,12 @@ def run_agy_daily_pipeline(
         lim_raw = get_setting(root, "AGY_EXTRACT_LIMIT")
         if lim_raw:
             try:
-                extract_limit = max(1, int(lim_raw))
+                parsed_lim = int(lim_raw)
+                extract_limit = None if parsed_lim <= 0 else parsed_lim
             except ValueError:
-                extract_limit = None
+                extract_limit = DEFAULT_DAILY_EXTRACT_LIMIT
+        else:
+            extract_limit = DEFAULT_DAILY_EXTRACT_LIMIT
 
     try:
         if push:
@@ -319,27 +328,35 @@ def run_agy_daily_pipeline(
                 error=raw_agy.quota_error_message,
             )
 
-        heal_rep = run_heal_with_provider(
-            rt,
-            cached_provider,
-            source_ids=source_ids,
-            extract_workers=extract_workers,
-        )
-        heal_checked = int(heal_rep.stages.get("heal", {}).get("checked", 0))
+        # Heal（強制再巡回＋再抽出）は日曜（または明示 source 指定時）に週1回のみ実行
+        from akiya_atlas.analytics_clients import JST
 
-        if raw_agy.quota_exhausted:
-            rem_after_heal = len(CrawlState.load(rt.state_path).pending())
-            if rem_after_heal > 0:
-                return AgySyncResult(
-                    status="quota_paused",
-                    crawled_pages=crawled_pages,
-                    extracted_pages=extracted_pages,
-                    extracted_items=extracted_items,
-                    remaining_pending=rem_after_heal,
-                    heal_checked=heal_checked,
-                    quota_reset_seconds=raw_agy.quota_reset_seconds,
-                    error=raw_agy.quota_error_message,
-                )
+        is_sunday_jst = datetime.now(UTC).astimezone(JST).weekday() == 6
+        run_heal_now = bool(source_ids is not None or (not skip_crawl and is_sunday_jst))
+        heal_checked = 0
+        if run_heal_now:
+            heal_rep = run_heal_with_provider(
+                rt,
+                cached_provider,
+                source_ids=source_ids,
+                extract_workers=extract_workers,
+                extract_limit=extract_limit,
+            )
+            heal_checked = int(heal_rep.stages.get("heal", {}).get("checked", 0))
+
+            if raw_agy.quota_exhausted:
+                rem_after_heal = len(CrawlState.load(rt.state_path).pending())
+                if rem_after_heal > 0:
+                    return AgySyncResult(
+                        status="quota_paused",
+                        crawled_pages=crawled_pages,
+                        extracted_pages=extracted_pages,
+                        extracted_items=extracted_items,
+                        remaining_pending=rem_after_heal,
+                        heal_checked=heal_checked,
+                        quota_reset_seconds=raw_agy.quota_reset_seconds,
+                        error=raw_agy.quota_error_message,
+                    )
 
         if source_ids is None:
             try:
