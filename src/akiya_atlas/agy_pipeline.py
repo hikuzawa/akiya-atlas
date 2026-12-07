@@ -276,7 +276,7 @@ def run_agy_daily_pipeline(
         if lim_raw:
             try:
                 parsed_lim = int(lim_raw)
-                extract_limit = None if parsed_lim <= 0 else parsed_lim
+                extract_limit = None if parsed_lim < 0 else parsed_lim
             except ValueError:
                 extract_limit = DEFAULT_DAILY_EXTRACT_LIMIT
         else:
@@ -327,28 +327,31 @@ def run_agy_daily_pipeline(
                 error=raw_agy.quota_error_message,
             )
 
-        # Heal（HTTP探索・link_only整理は0トークン）は毎晩実行し、recrawl抽出も予算内で回す
-        heal_rep = run_heal_with_provider(
-            rt,
-            cached_provider,
-            source_ids=source_ids,
-            extract_workers=extract_workers,
-        )
-        heal_checked = int(heal_rep.stages.get("heal", {}).get("checked", 0))
+        # Heal（HTTP探索・link_only整理は0トークン）は通常毎晩実行するが、
+        # --skip-crawl --limit 0 のビルド・デプロイ仕上げ実行時はスキップする
+        heal_checked = 0
+        if not (skip_crawl and extract_limit == 0):
+            heal_rep = run_heal_with_provider(
+                rt,
+                cached_provider,
+                source_ids=source_ids,
+                extract_workers=extract_workers,
+            )
+            heal_checked = int(heal_rep.stages.get("heal", {}).get("checked", 0))
 
-        if raw_agy.quota_exhausted:
-            rem_after_heal = len(CrawlState.load(rt.state_path).pending())
-            if rem_after_heal > 0:
-                return AgySyncResult(
-                    status="quota_paused",
-                    crawled_pages=crawled_pages,
-                    extracted_pages=extracted_pages,
-                    extracted_items=extracted_items,
-                    remaining_pending=rem_after_heal,
-                    heal_checked=heal_checked,
-                    quota_reset_seconds=raw_agy.quota_reset_seconds,
-                    error=raw_agy.quota_error_message,
-                )
+            if raw_agy.quota_exhausted:
+                rem_after_heal = len(CrawlState.load(rt.state_path).pending())
+                if rem_after_heal > 0:
+                    return AgySyncResult(
+                        status="quota_paused",
+                        crawled_pages=crawled_pages,
+                        extracted_pages=extracted_pages,
+                        extracted_items=extracted_items,
+                        remaining_pending=rem_after_heal,
+                        heal_checked=heal_checked,
+                        quota_reset_seconds=raw_agy.quota_reset_seconds,
+                        error=raw_agy.quota_error_message,
+                    )
 
         if source_ids is None:
             try:

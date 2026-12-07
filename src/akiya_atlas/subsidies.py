@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -168,6 +169,20 @@ def _source_page(record: dict[str, Any]) -> str:
     return str(prov.get("source_url") or record.get("url") or "")
 
 
+_ROLE_CONDITION_COLON_RE = re.compile(
+    r"(所有者|売主|貸主|代表者|世帯主)\s*[:：]\s*"
+    r"(?=[^\s、。,.<>「」【】\r\n]{0,20}"
+    r"(?:実施|契約|申請|着手|着工|入居|取得|購入|改修|撤去|解体|片付|清掃|除草|登録|完了|以前|以内|以降|まで|前|後|時|日|月|年|者|世帯|住宅|物件|空き家))"
+)
+
+
+def sanitize_subsidy_label_colons(text: str | None) -> str | None:
+    """`所有者:片付け等の実施前` 等の条件表記が氏名ラベル誤検出になるのを防ぐ。"""
+    if not text:
+        return text
+    return _ROLE_CONDITION_COLON_RE.sub(r"\1／", text)
+
+
 def load_subsidies(ws: Workspace, source_id: str) -> list[Subsidy]:
     """取り込み済みの補助制度。読めない行は飛ばす（1 行の壊れでページを落とさない）。"""
     path = subsidies_path(ws, source_id)
@@ -177,8 +192,12 @@ def load_subsidies(ws: Workspace, source_id: str) -> list[Subsidy]:
     for row in RecordStore(path).all():
         if row.get("status") == "removed":
             continue
+        cleaned = dict(row)
+        for key in ("period_text", "amount_text", "summary"):
+            if isinstance(cleaned.get(key), str):
+                cleaned[key] = sanitize_subsidy_label_colons(cleaned[key])
         try:
-            out.append(Subsidy.model_validate(row))
+            out.append(Subsidy.model_validate(cleaned))
         except ValueError:
             log.warning("%s: 読めない補助制度の行を飛ばした", source_id)
     return out

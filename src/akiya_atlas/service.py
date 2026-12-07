@@ -59,6 +59,7 @@ LOT_LIKE = re.compile(r"(?<![\d.])\d{1,5}-\d{1,4}(?![\d.㎡m])")
 # **2 文字の「◯屋さん」は外さない**。土屋さん・古屋さんのような姓を見逃さないため。
 # 要約はこちらが書く文なので、店に敬称を付けない形にそろえる（引用は書き換えない）
 SHOP_HONORIFIC = re.compile(r"([一-龥]{2,3}屋)さん")
+SPEC_WORD_RE = re.compile(r"([一-龥]{1,3})仕様")
 
 
 def scrub_lot_numbers(content: dict[str, Any]) -> bool:
@@ -72,7 +73,10 @@ def scrub_lot_numbers(content: dict[str, Any]) -> bool:
         text = content.get(key)
         if not text:
             continue
-        scrubbed = SHOP_HONORIFIC.sub(r"\1", PHONE_RE.sub("", LOT_LIKE.sub("", str(text))))
+        scrubbed = SPEC_WORD_RE.sub(
+            r"\1の仕様",
+            SHOP_HONORIFIC.sub(r"\1", PHONE_RE.sub("", LOT_LIKE.sub("", str(text)))),
+        )
         if scrubbed != text:
             content[key] = re.sub(r"[ 　]{2,}", " ", scrubbed).strip() or None
             changed = True

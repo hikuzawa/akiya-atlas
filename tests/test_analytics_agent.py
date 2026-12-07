@@ -930,3 +930,27 @@ def test_agy_uncached_budget_allows_unlimited_cache_hits(
     )
     assert res_hit.cached
     assert sub_calls == 4
+
+
+def test_pii_false_positive_prevention_on_subsidy_and_spec_terms() -> None:
+    from sitemill.build.pii import PiiPolicy, scan_text
+
+    from akiya_atlas.service import scrub_lot_numbers
+    from akiya_atlas.subsidies import sanitize_subsidy_label_colons
+
+    # 条件表記の「所有者:片付け等...」は誤検出を防ぎ、実名はそのまま検知すること
+    cond = sanitize_subsidy_label_colons(
+        "所有者:片付け等の実施前。\n移住者:契約締結日から1年以内。"
+    )
+    assert cond is not None
+    assert scan_text(cond, policy=PiiPolicy()) == []
+
+    real_name = sanitize_subsidy_label_colons("所有者: 山田太郎")
+    assert real_name == "所有者: 山田太郎"
+    assert [f.kind for f in scan_text(real_name or "", policy=PiiPolicy())] == ["name"]
+
+    # 「雪国仕様」は「雪国の仕様」へ正規化されて氏名敬称「様」誤検出を防ぐこと
+    rec = {"title": "南会津町和泉田の雪国仕様売買空き家", "summary": "寒冷地仕様の住まいです"}
+    assert scrub_lot_numbers(rec)
+    assert rec["title"] == "南会津町和泉田の雪国の仕様売買空き家"
+    assert scan_text(f"{rec['title']} {rec['summary']}", policy=PiiPolicy()) == []
