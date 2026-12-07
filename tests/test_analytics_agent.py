@@ -875,3 +875,58 @@ def test_agy_default_extract_model_and_quota_parser(
     w, h5 = get_agy_gemini_quota_remaining("agy")
     assert w == 35
     assert h5 == 73
+
+
+def test_agy_uncached_budget_allows_unlimited_cache_hits(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import subprocess
+
+    from sitemill.extract.llm.cache import CachingProvider
+
+    from akiya_atlas.agy_provider import AgyDailyBudgetReachedError, AgyLLMProvider
+
+    sub_calls = 0
+
+    def fake_run(args: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        nonlocal sub_calls
+        sub_calls += 1
+        return subprocess.CompletedProcess(
+            args=args,
+            returncode=0,
+            stdout=json.dumps(
+                {
+                    "conversation_id": f"conv-b-{sub_calls}",
+                    "structured_output": {"listings": []},
+                }
+            ),
+            stderr="",
+        )
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    raw = AgyLLMProvider("agy", work_base_dir=tmp_path / "tmp", max_uncached_calls=2)
+    cached = CachingProvider(raw, tmp_path / "llm_cache")
+    schema = {"type": "object", "required": ["listings"]}
+
+    cached.complete_json(
+        system="s", user="u1", schema=schema, model="m", max_tokens=100, temperature=0.0
+    )
+    cached.complete_json(
+        system="s", user="u2", schema=schema, model="m", max_tokens=100, temperature=0.0
+    )
+    assert raw.uncached_calls == 2
+    assert raw.budget_exhausted
+
+    with pytest.raises(AgyDailyBudgetReachedError):
+        cached.complete_json(
+            system="s", user="u3", schema=schema, model="m", max_tokens=100, temperature=0.0
+        )
+    # u3 で subprocess.run (agy本体) が増えないこと（ここまで u1, u2 と各 clean で計4回）
+    assert sub_calls == 4
+
+    # 上限到達後でもキャッシュ済み入力 u1 は 0トークンで正常に返ること
+    res_hit = cached.complete_json(
+        system="s", user="u1", schema=schema, model="m", max_tokens=100, temperature=0.0
+    )
+    assert res_hit.cached
+    assert sub_calls == 4

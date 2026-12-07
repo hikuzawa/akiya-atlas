@@ -96,7 +96,6 @@ def run_heal_with_provider(
     *,
     source_ids: list[str] | None = None,
     extract_workers: int = 1,
-    extract_limit: int | None = None,
 ) -> RunReport:
     """`sitemill.commands.cmd_heal` 相当を任意の `LLMProvider`（`agy`）で実行する。"""
     report = new_report(rt.service.id, "heal")
@@ -122,7 +121,7 @@ def run_heal_with_provider(
         extract = commands.cmd_extract(
             rt,
             recrawl,
-            limit=extract_limit,
+            limit=None,
             provider=provider,
             workers=max(1, extract_workers),
         )
@@ -298,11 +297,11 @@ def run_agy_daily_pipeline(
             crawl_rep = commands.cmd_crawl(rt, source_ids, workers=crawl_workers)
             crawled_pages = int(crawl_rep.stages.get("crawl", {}).get("fetched", 0))
 
-        cached_provider, raw_agy = make_agy_provider(ws)
+        cached_provider, raw_agy = make_agy_provider(ws, max_uncached_calls=extract_limit)
         ext_rep = commands.cmd_extract(
             rt,
             source_ids,
-            limit=extract_limit,
+            limit=None,
             provider=cached_provider,
             workers=extract_workers,
         )
@@ -328,35 +327,28 @@ def run_agy_daily_pipeline(
                 error=raw_agy.quota_error_message,
             )
 
-        # Heal（強制再巡回＋再抽出）は日曜（または明示 source 指定時）に週1回のみ実行
-        from akiya_atlas.analytics_clients import JST
+        # Heal（HTTP探索・link_only整理は0トークン）は毎晩実行し、recrawl抽出も予算内で回す
+        heal_rep = run_heal_with_provider(
+            rt,
+            cached_provider,
+            source_ids=source_ids,
+            extract_workers=extract_workers,
+        )
+        heal_checked = int(heal_rep.stages.get("heal", {}).get("checked", 0))
 
-        is_sunday_jst = datetime.now(UTC).astimezone(JST).weekday() == 6
-        run_heal_now = bool(source_ids is not None or (not skip_crawl and is_sunday_jst))
-        heal_checked = 0
-        if run_heal_now:
-            heal_rep = run_heal_with_provider(
-                rt,
-                cached_provider,
-                source_ids=source_ids,
-                extract_workers=extract_workers,
-                extract_limit=extract_limit,
-            )
-            heal_checked = int(heal_rep.stages.get("heal", {}).get("checked", 0))
-
-            if raw_agy.quota_exhausted:
-                rem_after_heal = len(CrawlState.load(rt.state_path).pending())
-                if rem_after_heal > 0:
-                    return AgySyncResult(
-                        status="quota_paused",
-                        crawled_pages=crawled_pages,
-                        extracted_pages=extracted_pages,
-                        extracted_items=extracted_items,
-                        remaining_pending=rem_after_heal,
-                        heal_checked=heal_checked,
-                        quota_reset_seconds=raw_agy.quota_reset_seconds,
-                        error=raw_agy.quota_error_message,
-                    )
+        if raw_agy.quota_exhausted:
+            rem_after_heal = len(CrawlState.load(rt.state_path).pending())
+            if rem_after_heal > 0:
+                return AgySyncResult(
+                    status="quota_paused",
+                    crawled_pages=crawled_pages,
+                    extracted_pages=extracted_pages,
+                    extracted_items=extracted_items,
+                    remaining_pending=rem_after_heal,
+                    heal_checked=heal_checked,
+                    quota_reset_seconds=raw_agy.quota_reset_seconds,
+                    error=raw_agy.quota_error_message,
+                )
 
         if source_ids is None:
             try:

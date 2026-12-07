@@ -69,6 +69,10 @@ class AgyQuotaExhaustedError(LLMError):
         self.reset_delay_seconds = reset_delay_seconds
 
 
+class AgyDailyBudgetReachedError(LLMError):
+    """キャッシュミスによる 1 日の実 AI 呼び出し回数上限に達したことを表す例外。"""
+
+
 def parse_agy_quota_delay(raw_error: str) -> int | None:
     """`agy` のエラー文字列からクォータ回復までの待機秒数（+2分バッファ）を抽出する。"""
     if not re.search(
@@ -164,6 +168,7 @@ class AgyLLMProvider:
         effort: str = "",
         agy_project: str = "",
         timeout_seconds: int = DEFAULT_SUBPROCESS_TIMEOUT,
+        max_uncached_calls: int | None = None,
     ) -> None:
         self.agy_bin = agy_bin
         self.work_base_dir = work_base_dir
@@ -171,6 +176,8 @@ class AgyLLMProvider:
         self.effort = effort.strip()
         self.agy_project = agy_project.strip()
         self.timeout_seconds = timeout_seconds
+        self.max_uncached_calls = max_uncached_calls
+        self.uncached_calls = 0
         self._lock = threading.Lock()
         self.quota_reset_seconds: int | None = None
         self.quota_error_message: str = ""
@@ -178,6 +185,13 @@ class AgyLLMProvider:
     @property
     def quota_exhausted(self) -> bool:
         return self.quota_reset_seconds is not None
+
+    @property
+    def budget_exhausted(self) -> bool:
+        return (
+            self.max_uncached_calls is not None
+            and self.uncached_calls >= self.max_uncached_calls
+        )
 
     def _trip_quota_breaker(self, delay: int, message: str) -> None:
         with self._lock:
@@ -281,6 +295,17 @@ class AgyLLMProvider:
                 self.quota_reset_seconds,
             )
 
+        with self._lock:
+            if (
+                self.max_uncached_calls is not None
+                and self.uncached_calls >= self.max_uncached_calls
+            ):
+                raise AgyDailyBudgetReachedError(
+                    f"日次 agy 実呼び出し上限 ({self.max_uncached_calls}回) に"
+                    "到達したため次回巡回へ繰り越します"
+                )
+            self.uncached_calls += 1
+
         base_dir = self.work_base_dir
         if base_dir is not None:
             base_dir.mkdir(parents=True, exist_ok=True)
@@ -376,7 +401,9 @@ class AgyLLMProvider:
             )
 
 
-def make_agy_provider(ws: Workspace) -> tuple[LLMProvider, AgyLLMProvider]:
+def make_agy_provider(
+    ws: Workspace, *, max_uncached_calls: int | None = None
+) -> tuple[LLMProvider, AgyLLMProvider]:
     """`CachingProvider` で包んだ `LLMProvider` と、状態参照用の生 `AgyLLMProvider` を返す。"""
     agy_bin = resolve_agy_binary(ws.root)
     if not agy_bin:
@@ -393,6 +420,7 @@ def make_agy_provider(ws: Workspace) -> tuple[LLMProvider, AgyLLMProvider]:
         agy_model=agy_model,
         effort=agy_effort,
         agy_project=resolve_agy_project(ws.root),
+        max_uncached_calls=max_uncached_calls,
     )
     cached: LLMProvider = CachingProvider(raw_provider, ws.llm_cache_dir)
     return cached, raw_provider
