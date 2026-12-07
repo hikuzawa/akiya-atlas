@@ -17,6 +17,7 @@ from typing import Any
 
 from sitemill.settings import Workspace
 
+from akiya_atlas.agy_session import run_persistent_agy_turn
 from akiya_atlas.analytics_report import (
     AiAnalystCommentary,
     AiImprovementProposal,
@@ -368,25 +369,18 @@ def _generate_via_agy(ws: Workspace, prompt: str) -> AiAnalystCommentary | None:
     if not agy_bin:
         return None
     try:
-        proc = subprocess.run(
-            [
-                agy_bin,
-                "-p",
-                prompt,
-                "--output-format",
-                "json",
+        proc = run_persistent_agy_turn(
+            ws.root,
+            agy_bin,
+            prompt=prompt,
+            extra_args=[
                 "--json-schema",
                 AI_COMMENTARY_JSON_SCHEMA,
                 "--print-timeout",
                 "90s",
                 "--disable-slash-commands",
             ],
-            cwd=str(ws.root),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=105,
+            timeout_seconds=105,
         )
         if proc.returncode != 0:
             return None

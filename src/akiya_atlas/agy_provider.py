@@ -24,6 +24,7 @@ from sitemill.extract.llm.base import LLMError, LLMProvider, LLMResult
 from sitemill.extract.llm.cache import CachingProvider
 from sitemill.settings import Workspace
 
+from akiya_atlas.agy_session import cleanup_ephemeral_conversation, resolve_agy_project
 from akiya_atlas.ai_analyst import resolve_agy_binary
 from akiya_atlas.env_config import get_setting
 
@@ -133,12 +134,14 @@ class AgyLLMProvider:
         work_base_dir: Path | None = None,
         agy_model: str = "",
         effort: str = "",
+        agy_project: str = "",
         timeout_seconds: int = DEFAULT_SUBPROCESS_TIMEOUT,
     ) -> None:
         self.agy_bin = agy_bin
         self.work_base_dir = work_base_dir
         self.agy_model = agy_model.strip()
         self.effort = effort.strip()
+        self.agy_project = agy_project.strip()
         self.timeout_seconds = timeout_seconds
         self._lock = threading.Lock()
         self.quota_reset_seconds: int | None = None
@@ -214,12 +217,14 @@ class AgyLLMProvider:
         ]
         if schema_path is not None:
             args.extend(["--json-schema", str(schema_path)])
+        if self.agy_project:
+            args.extend(["--project", self.agy_project])
         if self.agy_model:
             args.extend(["--model", self.agy_model])
         if self.effort:
             args.extend(["--effort", self.effort])
 
-        return subprocess.run(
+        proc = subprocess.run(
             args,
             cwd=str(cwd),
             capture_output=True,
@@ -228,6 +233,8 @@ class AgyLLMProvider:
             errors="replace",
             timeout=self.timeout_seconds,
         )
+        cleanup_ephemeral_conversation(self.agy_bin, proc.stdout)
+        return proc
 
     def complete_json(
         self,
@@ -357,6 +364,7 @@ def make_agy_provider(ws: Workspace) -> tuple[LLMProvider, AgyLLMProvider]:
         work_base_dir=work_dir,
         agy_model=agy_model,
         effort=agy_effort,
+        agy_project=resolve_agy_project(ws.root),
     )
     cached: LLMProvider = CachingProvider(raw_provider, ws.llm_cache_dir)
     return cached, raw_provider

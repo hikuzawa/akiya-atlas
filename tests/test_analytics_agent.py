@@ -631,3 +631,185 @@ def test_agy_quota_circuit_breaker_and_daily_sync_store(
     assert resumed["extracted_pages"] == 25
     assert resumed["extracted_items"] == 65
     assert resumed["commit_sha"] == "abcd123"
+
+
+def test_agy_provider_passes_project_and_cleans_ephemeral_conversation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import subprocess
+
+    from akiya_atlas.agy_provider import AgyLLMProvider
+
+    calls: list[list[str]] = []
+
+    def fake_run(args: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        calls.append(list(args))
+        if len(calls) == 1:
+            return subprocess.CompletedProcess(
+                args=args,
+                returncode=0,
+                stdout=json.dumps(
+                    {
+                        "conversation_id": "conv-ephemeral-123",
+                        "structured_output": {"listings": []},
+                    }
+                ),
+                stderr="",
+            )
+        return subprocess.CompletedProcess(args=args, returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    prov = AgyLLMProvider("agy", work_base_dir=tmp_path / "tmp", agy_project="akiya-atlas")
+    res = prov.complete_json(
+        system="sys",
+        user="usr",
+        schema={"type": "object", "required": ["listings"]},
+        model="agy",
+        max_tokens=1000,
+        temperature=0.0,
+    )
+    assert res.data == {"listings": []}
+    assert len(calls) == 2
+    assert "--project" in calls[0]
+    assert calls[0][calls[0].index("--project") + 1] == "akiya-atlas"
+    assert calls[1] == ["agy", "conversations", "clean", "-y", "conv-ephemeral-123"]
+
+
+def test_persistent_agy_session_reuse_fallback_quota_and_rotation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import subprocess
+
+    from akiya_atlas.agy_session import run_persistent_agy_turn
+
+    session_file = tmp_path / "logs" / "agy_session.json"
+    monkeypatch.setenv("AGY_PROJECT", "akiya-atlas")
+    monkeypatch.setenv("AGY_MAX_SESSION_TURNS", "3")
+
+    invocations: list[list[str]] = []
+    responses: list[subprocess.CompletedProcess[str]] = [
+        # 1. 初回: 新規会話を作成し turnCount=1 を保存
+        subprocess.CompletedProcess(
+            args=[],
+            returncode=0,
+            stdout=json.dumps(
+                {
+                    "conversation_id": "conv-persist-1",
+                    "num_turns": 1,
+                    "usage": {"input_tokens": 1200},
+                    "response": "ok1",
+                }
+            ),
+            stderr="",
+        ),
+        # 2. 再利用: --conversation conv-persist-1 付きで実行 -> turnCount=2
+        subprocess.CompletedProcess(
+            args=[],
+            returncode=0,
+            stdout=json.dumps(
+                {
+                    "conversation_id": "conv-persist-1",
+                    "num_turns": 2,
+                    "usage": {"input_tokens": 2400},
+                    "response": "ok2",
+                }
+            ),
+            stderr="",
+        ),
+        # 3a. 429 クォータエラー時は --conversation なしでリトライしない
+        subprocess.CompletedProcess(
+            args=[],
+            returncode=1,
+            stdout="",
+            stderr='AGY_ERROR: {"error_code": 429, "short_error": "Individual quota reached"}',
+        ),
+        # 4a. 非クォータエラー（例: 壊れた/削除済み会話）はフォールバック再試行
+        subprocess.CompletedProcess(
+            args=[],
+            returncode=1,
+            stdout="",
+            stderr="conversation not found",
+        ),
+        # 4b. フォールバック成功 -> 新しい会話IDで復旧し、num_turns=3 で次回ローテーション予約
+        subprocess.CompletedProcess(
+            args=[],
+            returncode=0,
+            stdout=json.dumps(
+                {
+                    "conversation_id": "conv-persist-2",
+                    "num_turns": 3,
+                    "usage": {"input_tokens": 3000},
+                    "response": "ok4",
+                }
+            ),
+            stderr="",
+        ),
+        # 5. ローテーション後なので --conversation なしで新規作成
+        subprocess.CompletedProcess(
+            args=[],
+            returncode=0,
+            stdout=json.dumps(
+                {
+                    "conversation_id": "conv-persist-3",
+                    "num_turns": 1,
+                    "usage": {"input_tokens": 1000},
+                    "response": "ok5",
+                }
+            ),
+            stderr="",
+        ),
+    ]
+
+    def fake_run(args: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        invocations.append(list(args))
+        return responses.pop(0)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+
+    # 1回目
+    p1 = run_persistent_agy_turn(
+        tmp_path, "agy", prompt="p1", extra_args=["--disable-slash-commands"], timeout_seconds=30
+    )
+    assert p1.returncode == 0
+    assert "--conversation" not in invocations[0]
+    assert invocations[0][invocations[0].index("--project") + 1] == "akiya-atlas"
+    saved1 = json.loads(session_file.read_text(encoding="utf-8"))
+    assert saved1["conversationId"] == "conv-persist-1"
+    assert saved1["turnCount"] == 1
+
+    # 2回目（再利用）
+    p2 = run_persistent_agy_turn(
+        tmp_path, "agy", prompt="p2", extra_args=[], timeout_seconds=30
+    )
+    assert p2.returncode == 0
+    assert invocations[1][invocations[1].index("--conversation") + 1] == "conv-persist-1"
+    assert json.loads(session_file.read_text(encoding="utf-8"))["turnCount"] == 2
+
+    # 3回目（429クォータ時はフォールバックせず1回だけ実行）
+    p3 = run_persistent_agy_turn(
+        tmp_path, "agy", prompt="p3", extra_args=[], timeout_seconds=30
+    )
+    assert p3.returncode == 1
+    assert len(invocations) == 3
+    saved3 = json.loads(session_file.read_text(encoding="utf-8"))
+    assert saved3["conversationId"] == "conv-persist-1"
+
+    # 4回目（非クォータエラー -> --conversation なしで自動復旧し、上限到達でローテーション予約）
+    p4 = run_persistent_agy_turn(
+        tmp_path, "agy", prompt="p4", extra_args=[], timeout_seconds=30
+    )
+    assert p4.returncode == 0
+    assert "--conversation" in invocations[3]
+    assert "--conversation" not in invocations[4]
+    saved4 = json.loads(session_file.read_text(encoding="utf-8"))
+    assert saved4["conversationId"] == ""
+    assert saved4["turnCount"] == 0
+
+    # 5回目（ローテーション後は新規会話から再開）
+    p5 = run_persistent_agy_turn(
+        tmp_path, "agy", prompt="p5", extra_args=[], timeout_seconds=30
+    )
+    assert p5.returncode == 0
+    assert "--conversation" not in invocations[5]
+    saved5 = json.loads(session_file.read_text(encoding="utf-8"))
+    assert saved5["conversationId"] == "conv-persist-3"

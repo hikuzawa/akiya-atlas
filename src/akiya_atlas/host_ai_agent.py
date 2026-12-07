@@ -31,6 +31,7 @@ from pathlib import Path
 
 from sitemill.settings import Workspace
 
+from akiya_atlas.agy_session import run_persistent_agy_turn
 from akiya_atlas.ai_analyst import resolve_agy_binary
 from akiya_atlas.analytics_clients import JST
 from akiya_atlas.analytics_report import (
@@ -1167,24 +1168,17 @@ def execute_email_command(
         pre_runs = {p.name for p in runs_dir.glob("*.json")} if runs_dir.is_dir() else set()
 
         prompt = _build_auto_implement_prompt(cmd)
-        agy_proc = subprocess.run(
-            [
-                agy_bin,
-                "-p",
-                prompt,
-                "--output-format",
-                "json",
+        agy_proc = run_persistent_agy_turn(
+            root,
+            agy_bin,
+            prompt=prompt,
+            extra_args=[
                 "--dangerously-skip-permissions",
                 "--print-timeout",
                 "15m",
                 "--disable-slash-commands",
             ],
-            cwd=str(root),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=960,
+            timeout_seconds=960,
         )
         if agy_proc.returncode != 0:
             raise RuntimeError(f"{agy_proc.stderr}\n{agy_proc.stdout}")
