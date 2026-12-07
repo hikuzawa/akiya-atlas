@@ -8,12 +8,16 @@
   var list = document.querySelector("[data-search-results]");
   var moreWrap = document.querySelector("[data-search-more]");
   var moreBtn = moreWrap ? moreWrap.querySelector("button") : null;
+  var fold = document.getElementById("search-fold");
+  var quickButtons = Array.prototype.slice.call(document.querySelectorAll("[data-quick-filter]"));
+  var resetBtn = document.querySelector("[data-quick-reset]");
   if (!form || !status || !list) return;
 
   var meta = null; // {total, prefectures:[{slug,name,count,municipalities:[{code,name,count}]}]}
   var cache = {}; // slug -> 物件の行
   var rows = []; // いま絞り込みの対象にしている行
   var scope = ""; // "" なら最近確認した分、県スラッグならその県
+  var loaded = false;
   var hits = [];
   var shown = 0;
   var filters = {};
@@ -34,6 +38,55 @@
     form.querySelectorAll("[data-filter]").forEach(function (el) {
       var key = el.getAttribute("data-filter");
       filters[key] = el.type === "checkbox" ? el.checked : el.value;
+    });
+  }
+
+  function syncQuickButtons() {
+    readFilters();
+    var anyActive = Object.keys(filters).some(function (k) { return Boolean(filters[k]); });
+    quickButtons.forEach(function (btn) {
+      var key = btn.getAttribute("data-quick-filter");
+      var val = btn.getAttribute("data-quick-value") || "";
+      var el = form.querySelector('[data-filter="' + key + '"]');
+      var active = el ? (el.type === "checkbox" ? el.checked : el.value === val) : false;
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    if (resetBtn) resetBtn.hidden = !anyActive;
+  }
+
+  quickButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var key = btn.getAttribute("data-quick-filter");
+      var val = btn.getAttribute("data-quick-value") || "";
+      var el = form.querySelector('[data-filter="' + key + '"]');
+      if (!el) return;
+      if (el.type === "checkbox") {
+        el.checked = !el.checked;
+      } else {
+        el.value = el.value === val ? "" : val;
+      }
+      if (fold) fold.open = true;
+      syncQuickButtons();
+      if (loaded) render();
+    });
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      form.querySelectorAll("[data-filter]").forEach(function (el) {
+        if (el.type === "checkbox") {
+          el.checked = false;
+        } else {
+          el.value = "";
+        }
+      });
+      fillMunicipalities();
+      syncQuickButtons();
+      if (scope) {
+        useScope("").catch(showError);
+      } else if (loaded) {
+        render();
+      }
     });
   }
 
@@ -124,7 +177,7 @@
   }
 
   function render() {
-    readFilters();
+    syncQuickButtons();
     hits = rows.filter(matches);
     shown = 0;
     list.innerHTML = "";
@@ -144,6 +197,7 @@
     var file = slug ? "/search/" + slug + ".json" : "/search/recent.json";
     if (cache[file]) {
       rows = cache[file];
+      loaded = true;
       render();
       return Promise.resolve();
     }
@@ -151,6 +205,7 @@
     return load(file).then(function (data) {
       cache[file] = data;
       rows = data;
+      loaded = true;
       render();
     });
   }

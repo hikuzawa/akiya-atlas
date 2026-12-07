@@ -190,6 +190,34 @@ main { padding: 20px 0 56px; }
 .bar { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
 .bar > span { display: block; height: 100%; background: var(--navy); border-radius: 999px; }
 
+/* 掲載件数が多い市町村 TOP5（都道府県ページ） */
+.top-munis { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: 1fr; }
+.top-muni {
+  display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 12px 14px;
+  background: var(--surface); border: 2px solid var(--navy); border-radius: var(--radius);
+  color: var(--ink); text-decoration: none; box-shadow: var(--shadow);
+  transition: background-color .15s;
+}
+.top-muni:hover { background: var(--navy-50); }
+.top-muni .rank {
+  width: 30px; height: 30px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--navy); color: #fff; font-weight: 800; font-size: .92rem;
+  font-variant-numeric: tabular-nums;
+}
+.top-muni .info { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.top-muni .name { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: var(--ink); }
+.top-muni .detail { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: .86rem; color: var(--ink-2); line-height: 1.4; }
+.top-muni .detail .badge { font-size: .78rem; padding: 2px 8px; }
+.top-muni .count {
+  font-family: var(--font-display); font-size: 1.35rem; font-weight: 800;
+  color: var(--accent-ink); line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.top-muni .count small { font-size: .85rem; font-weight: 700; color: var(--ink-2); margin-left: 2px; }
+.top-muni > .icon { width: 20px; height: 20px; color: var(--navy); flex: none; }
+.top-munis-more { margin: 12px 0 0; }
+.top-munis-more a { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; min-height: 44px; }
+
 /* ---------- タイル図（都道府県ページの市町村マップ） ---------- */
 .tiles { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(4, 1fr); }
 .tile { display: flex; flex-direction: column; justify-content: space-between; min-height: 74px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; line-height: 1.3; }
@@ -248,6 +276,22 @@ main { padding: 20px 0 56px; }
 .subsidy-card .foot { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: .9rem; color: var(--ink-2); }
 
 /* ---------- 検索 ---------- */
+.quick-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.quick-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px;
+  font: inherit; font-size: .95rem; font-weight: 700; line-height: 1.3;
+  background: var(--surface); color: var(--navy); border: 2px solid var(--navy); border-radius: 999px;
+  cursor: pointer; transition: background-color .15s, color .15s;
+}
+.quick-chip:hover { background: var(--navy-50); }
+.quick-chip[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.quick-chip[aria-pressed="true"]:hover { background: var(--navy-900); border-color: var(--navy-900); }
+.quick-chip .icon { width: 1.05em; height: 1.05em; }
+.quick-chip-reset {
+  background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line);
+  font-weight: 700;
+}
+.quick-chip-reset:hover { background: var(--line); color: var(--ink); }
 .search-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; align-items: end; }
 .search-form label { display: flex; flex-direction: column; gap: 4px; font-size: 1rem; color: var(--ink-2); }
 .search-form select { padding: 10px 12px; font-size: 1.05rem; font-family: inherit; min-height: 48px; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-radius: 8px; width: 100%; }
@@ -432,9 +476,6 @@ pre { background: var(--surface-2); padding: 10px 14px; border-radius: 8px; over
 .breadcrumb.on-hero li + li::before { color: #D5DFEC; }
 /* 右列の見出し。本文の h2 より小さく、地図の上に置く */
 .side-h { font-size: 1.05rem; font-weight: 800; margin: 0 0 8px; }
-/* 所有者向けの面。中身は縦積み */
-.owner-cta > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.owner-cta .k, .owner-cta .t, .owner-cta .s { display: block; }
 
 /* 4 つの入口。スマホは下部固定、1024px 以上はヒーロー直下の固定サブナビ */
 .pagebar { background: var(--surface); border-top: 1px solid var(--line); }
@@ -512,17 +553,43 @@ pre { background: var(--surface-2); padding: 10px 14px; border-radius: 8px; over
 .window-card { border-radius: var(--radius-lg); background: var(--surface-2); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .window-card .k { font-size: .8rem; font-weight: 800; color: var(--navy); letter-spacing: .08em; }
 .window-card p { font-size: .95rem; margin: 0; }
-.owner-cta { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: var(--radius-lg); background: var(--accent); color: #fff; text-decoration: none; }
-.owner-cta .k { font-size: .8rem; font-weight: 800; letter-spacing: .06em; }
-.owner-cta .t { font-size: 1.15rem; font-weight: 800; line-height: 1.4; }
-.owner-cta .s { font-size: .88rem; }
-.owner-cta .icon { width: 22px; height: 22px; flex: none; }
-.owner-cta:hover { background: var(--accent-ink); }
+.owner-cta {
+  display: flex; flex-direction: column; gap: 12px; padding: 18px;
+  border-radius: var(--radius-lg); background: var(--accent-50); color: var(--ink);
+  border: 2px solid var(--accent); border-top-width: 6px;
+  box-shadow: var(--shadow); text-decoration: none;
+  transition: background-color .15s, box-shadow .15s;
+}
+.owner-cta-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.owner-cta .k {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+  padding: 3px 10px; border-radius: 999px; background: var(--accent); color: #fff;
+  font-size: .82rem; font-weight: 800; letter-spacing: .04em; line-height: 1.4;
+}
+.owner-cta .k .icon { width: 1em; height: 1em; flex: none; }
+.owner-cta .t { font-size: 1.15rem; font-weight: 800; line-height: 1.4; color: var(--ink); }
+.owner-cta .s { font-size: .92rem; line-height: 1.6; color: var(--ink-2); }
+.owner-cta-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 46px; padding: 10px 14px; border-radius: 8px;
+  background: var(--accent); color: #fff; font-size: .98rem; font-weight: 800; line-height: 1.3;
+  transition: background-color .15s;
+}
+.owner-cta-action .icon { width: 1.1em; height: 1.1em; flex: none; }
+.owner-cta:hover { background: var(--surface); box-shadow: 0 4px 16px rgba(168, 68, 26, .18); }
+.owner-cta:hover .owner-cta-action { background: var(--accent-ink); }
+.owner-cta-inline { margin-top: 16px; border-top-width: 2px; border-left-width: 6px; padding: 14px 16px; gap: 10px; }
+@media (min-width: 40rem) {
+  .owner-cta-inline { flex-direction: row; align-items: center; justify-content: space-between; }
+  .owner-cta-inline .owner-cta-action { width: auto; flex: none; padding: 10px 16px; white-space: nowrap; }
+}
+@media (min-width: 64rem) { .owner-cta-inline { display: none; } }
 
 /* ---------- 画面幅 ---------- */
 @media (min-width: 40rem) {
   .strip { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
   .cards { grid-template-columns: repeat(2, 1fr); }
+  .top-munis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tiles { grid-template-columns: repeat(6, 1fr); }
   .search-form { grid-template-columns: repeat(4, 1fr); }
   .search-form .check { grid-column: 1 / -1; }
@@ -542,6 +609,7 @@ pre { background: var(--surface-2); padding: 10px 14px; border-radius: 8px; over
   .hero h1 { font-size: 2.3rem; }
   .cards { grid-template-columns: repeat(3, 1fr); }
   .cards.two { grid-template-columns: repeat(2, 1fr); }
+  .top-munis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tiles { grid-template-columns: repeat(9, 1fr); }
   .tile { min-height: 82px; }
   .strip-value { font-size: 2.4rem; }

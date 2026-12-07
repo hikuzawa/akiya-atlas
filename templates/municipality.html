@@ -55,6 +55,15 @@
 <div class="section">{{ ui.status_card(muni) }}</div>
 {% endif %}
 
+<a class="owner-cta owner-cta-inline" href="{{ owners_url }}">
+  <span class="owner-cta-body">
+    <span class="k">{{ ui.icon("home") }}所有者の方へ</span>
+    <span class="t">{{ muni.name }}の空き家を売る・貸す・解体する</span>
+    <span class="s">{% if has_subsidy %}{{ muni.name }}の補助制度や{% endif %}空き家バンク登録・査定・解体の相談先</span>
+  </span>
+  <span class="owner-cta-action">相談先・手順を見る{{ ui.icon("arrow") }}</span>
+</a>
+
 {% if not muni.crawled and external %}
 <section class="section" aria-labelledby="ext-title">
   {{ ui.section_head("ext-title", "物件を探せるサイト", "自治体以外が運営。本サイトでは要約せずリンクのみ") }}
@@ -134,12 +143,12 @@
   </section>
 
   <a class="owner-cta" href="{{ owners_url }}">
-    <span>
-      <span class="k">所有者の方へ</span>
+    <span class="owner-cta-body">
+      <span class="k">{{ ui.icon("home") }}所有者の方へ</span>
       <span class="t">{{ muni.name }}に空き家をお持ちですか</span>
-      <span class="s">住む・貸す・売る・登録・解体・管理の 6 つの選択肢と、査定・解体の流れ</span>
+      <span class="s">住む・貸す・売る・登録・解体・管理の 6 つの選択肢と、{% if has_subsidy %}補助制度・{% endif %}査定・解体の流れ</span>
     </span>
-    {{ ui.icon("arrow") }}
+    <span class="owner-cta-action">相談先・手順を見る{{ ui.icon("arrow") }}</span>
   </a>
 </div>
 

@@ -54,7 +54,14 @@
 
 <section id="search" class="section" aria-labelledby="search-title">
   {{ ui.section_head("search-title", "条件で絞り込む", "都道府県・市町村・価格帯・種別・補助金") }}
-  {# 入口の邪魔をしないよう既定は畳む。使う人は開ける（追加の JS は無し） #}
+  <div class="quick-filters" role="group" aria-label="人気の条件でワンタップ絞り込み" data-quick-filters>
+    <button type="button" class="quick-chip" data-quick-filter="subsidy" data-quick-value="1" aria-pressed="false">{{ ui.icon("tag") }}補助金あり</button>
+    <button type="button" class="quick-chip" data-quick-filter="band" data-quick-value="100万円未満" aria-pressed="false">{{ ui.icon("yen") }}100万円未満</button>
+    <button type="button" class="quick-chip" data-quick-filter="band" data-quick-value="賃貸" aria-pressed="false">{{ ui.icon("home") }}賃貸</button>
+    <button type="button" class="quick-chip" data-quick-filter="detail" data-quick-value="1" aria-pressed="false">{{ ui.icon("check") }}詳細ページあり</button>
+    <button type="button" class="quick-chip quick-chip-reset" data-quick-reset hidden>条件をクリア</button>
+  </div>
+  {# 入口の邪魔をしないよう既定は畳む。チップを押すと自動で開き、手動でも開ける #}
   <details class="fold" id="search-fold">
     <summary>条件を指定して探す</summary>
     <div class="fold-body">

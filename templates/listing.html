@@ -138,12 +138,12 @@
   {# 物件ページは購入・入居を検討する人が読むページなので広告は置かない（ADR 0010）。
      広告リンクが無いので広告表記も出さない。所有者向けの導線は /owners/ に集約する #}
   <a class="owner-cta" href="{{ owners_url }}">
-    <span>
-      <span class="k">所有者の方へ</span>
-      <span class="t">この地域に空き家をお持ちですか</span>
-      <span class="s">査定・解体の流れと補助制度をまとめています</span>
+    <span class="owner-cta-body">
+      <span class="k">{{ ui.icon("home") }}所有者の方へ</span>
+      <span class="t">{{ muni.name }}に空き家をお持ちですか</span>
+      <span class="s">売る・貸す・解体する選択肢と、{{ muni.prefecture }}の補助制度・相談先をまとめています</span>
     </span>
-    {{ ui.icon("arrow") }}
+    <span class="owner-cta-action">相談先・手順を見る{{ ui.icon("arrow") }}</span>
   </a>
 </div>
 

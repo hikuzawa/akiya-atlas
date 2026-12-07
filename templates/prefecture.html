@@ -38,6 +38,38 @@
 
 <p class="sub">{{ municipalities|length }} 市町村のうち {{ open_munis|length }} 市町村が、自治体運営の空き家バンクで物件を公開しています（巡回中 {{ stats.crawled_municipalities }}）。件数は本サイトが確認できた物件数で、自治体ページの全件とは異なることがあります。補助制度の数は未調査の市町村を含みます。</p>
 
+{% set top_munis = open_munis[:5] %}
+{% if top_munis %}
+<section class="section" aria-labelledby="top-munis-title">
+  {% if open_munis|length >= 5 %}
+  {{ ui.section_head("top-munis-title", "掲載件数が多い市町村 TOP5", "今すぐ物件を見られる上位 5 市町村（公開中 " ~ open_munis|length ~ " 市町村から）") }}
+  {% else %}
+  {{ ui.section_head("top-munis-title", "掲載件数が多い市町村", "今すぐ物件を見られる " ~ top_munis|length ~ " 市町村（件数の多い順）") }}
+  {% endif %}
+  <ol class="top-munis">
+    {% for m in top_munis %}
+    <li>
+      <a class="top-muni" href="{{ m.url }}">
+        <span class="rank" aria-hidden="true">{{ loop.index }}</span>
+        <span class="info">
+          <span class="name">{{ m.name }}</span>
+          <span class="detail">
+            <span>売買 {{ m.sale|number }} ／ 賃貸 {{ m.rent|number }}</span>
+            {% if m.subsidy_migration or m.subsidy_renovation or m.subsidy_demolition %}<span class="badge badge-accent">補助金あり</span>{% endif %}
+          </span>
+        </span>
+        <span class="count">{{ m.count|number }}<small>件</small></span>
+        {{ ui.icon("arrow") }}
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if open_munis|length > 5 %}
+  <p class="top-munis-more"><a href="#open-title">物件を公開している全 {{ open_munis|length }} 市町村を見る{{ ui.icon("arrow") }}</a></p>
+  {% endif %}
+</section>
+{% endif %}
+
 <section class="section" aria-labelledby="map-title">
   {{ ui.section_head("map-title", "市町村別の掲載件数", "色が濃いほど多い。升目を押すと市町村ページへ") }}
   <div class="surface">

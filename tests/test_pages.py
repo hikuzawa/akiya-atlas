@@ -564,3 +564,103 @@ def test_check_times_are_kept_out_of_the_sitemap_fingerprint(ws: Workspace) -> N
         later = re.sub(r"20\d\d-\d\d-\d\d", "2030-01-01", later)
         assert later != html, rel
         assert fingerprint(later) == fingerprint(html), rel
+
+
+def test_top_page_has_quick_filter_chips(ws: Workspace) -> None:
+    """トップページの検索エリアにワンタップ絞り込みチップが配置されている。"""
+    commands.cmd_build(commands.Runtime(ws=ws, service=service))
+    top = (ws.dist_dir / "index.html").read_text(encoding="utf-8")
+    assert "data-quick-filters" in top
+    assert 'data-quick-filter="subsidy"' in top and "補助金あり" in top
+    assert 'data-quick-filter="band" data-quick-value="100万円未満"' in top
+    assert "100万円未満" in top
+    assert "data-quick-reset" in top
+    assert top.index("data-quick-filters") < top.index('id="search-fold"')
+    search_js = (ws.dist_dir / "static/search.js").read_text(encoding="utf-8")
+    assert "data-quick-filter" in search_js and "search-fold" in search_js
+
+
+def test_municipality_and_listing_have_visible_owner_cta_without_ads(ws: Workspace) -> None:
+    """市町村・物件ページに視認性を高めた所有者案内カードがあり、広告リンクは混ざらない。"""
+    commands.cmd_build(commands.Runtime(ws=ws, service=service))
+    muni = (ws.dist_dir / "nagano/202193-tomi/index.html").read_text(encoding="utf-8")
+    listing = (ws.dist_dir / "nagano/202193-tomi/322/index.html").read_text(encoding="utf-8")
+    for html in (muni, listing):
+        assert 'class="owner-cta' in html
+        assert 'href="/owners/nagano/"' in html
+        assert "東御市に空き家をお持ちですか" in html
+        assert "owner-cta-action" in html
+        assert "data-ad-notice" not in html
+        assert "/go/" not in html
+    assert "owner-cta-inline" in muni
+
+
+def test_prefecture_page_has_top5_municipality_quick_links(ws: Workspace) -> None:
+    """都道府県ページに『掲載件数が多い市町村 TOP5』のクイック導線がタイル図より前に出る。"""
+    # 6 市町村を用意して上位 5 件だけが出ることを確かめる
+    extra_sources = []
+    for i, (slug, name, count) in enumerate(
+        [
+            ("202011-nagano", "長野市", 6),
+            ("202029-matsumoto", "松本市", 5),
+            ("202037-ueda", "上田市", 4),
+            ("202045-okaya", "岡谷市", 3),
+            ("202053-iida", "飯田市", 2),
+            ("202061-suwa", "諏訪市", 1),
+        ],
+        start=1,
+    ):
+        code = slug.split("-", 1)[0]
+        sid = f"nagano-m{i}"
+        extra_sources.append(
+            f"""  - id: {sid}
+    name: {name}空き家バンク
+    operator: {name}
+    operator_kind: municipality
+    operator_evidence:
+      quote: "{name}役所"
+      url: https://example.invalid/{sid}/
+    policy: crawl
+    official_url: https://example.invalid/{sid}/
+    pages:
+      - url: https://example.invalid/{sid}/list/
+        kind: listing_index
+    municipality:
+      code: "{code}"
+      name: {name}
+      prefecture: 長野県
+      prefecture_slug: nagano
+      slug: {slug}
+      bank_url: https://example.invalid/{sid}/list/"""
+        )
+        rows = [
+            _listing(sid, code, str(n), deal_type="sale", price=_fv(1_000_000, "100万円"))
+            for n in range(1, count + 1)
+        ]
+        (ws.data_dir / "records" / f"{sid}.jsonl").write_text(
+            "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8"
+        )
+
+    (ws.sources_dir / "nagano.yaml").write_text(
+        "sources:\n" + "\n".join(extra_sources) + "\n", encoding="utf-8"
+    )
+    for stale_file in ("nagano-tomi.jsonl", "nagano-saku.jsonl"):
+        (ws.data_dir / "records" / stale_file).unlink()
+
+    commands.cmd_build(commands.Runtime(ws=ws, service=service))
+    pref = (ws.dist_dir / "nagano/index.html").read_text(encoding="utf-8")
+    assert "掲載件数が多い市町村 TOP5" in pref
+    assert pref.index('id="top-munis-title"') < pref.index('id="map-title"')
+
+    top_block = pref[pref.index('class="top-munis"') : pref.index('id="map-title"')]
+    links = re.findall(r'class="top-muni" href="([^"]+)"', top_block)
+    assert links == [
+        "/nagano/202011-nagano/",
+        "/nagano/202029-matsumoto/",
+        "/nagano/202037-ueda/",
+        "/nagano/202045-okaya/",
+        "/nagano/202053-iida/",
+    ]
+    assert "/nagano/202061-suwa/" not in top_block
+    assert 'href="#open-title"' in top_block
+
