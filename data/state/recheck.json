@@ -293,8 +293,8 @@
  },
  "akita-053686": {
   "failed_since": "2026-12-08",
-  "failures": 1,
-  "last_tried": "2026-12-08",
+  "failures": 2,
+  "last_tried": "2026-12-10",
   "reason": "公式サイトのトップに市町村名が出ない"
  },
  "akita-054348": {
@@ -335,6 +335,70 @@
  },
  "aomori-022101": {
   "checked_on": "2026-12-08"
+ },
+ "aomori-023019": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-023035": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-023043": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-023078": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-023213": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-023230": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-023434": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-023612": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-023621": {
+  "last_tried": "2026-12-10",
+  "waiting_reason": "robots.txt で公式サイトを取得できない",
+  "waiting_since": "2026-12-10"
+ },
+ "aomori-023671": {
+  "last_tried": "2026-12-10",
+  "waiting_reason": "robots.txt で公式サイトを取得できない",
+  "waiting_since": "2026-12-10"
+ },
+ "aomori-023817": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-023841": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-023876": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-024015": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-024023": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-024058": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-024066": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-024082": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-024112": {
+  "checked_on": "2026-12-10"
+ },
+ "aomori-024121": {
+  "checked_on": "2026-12-10"
  },
  "nagano-203076": {
   "last_tried": "2026-12-08",
