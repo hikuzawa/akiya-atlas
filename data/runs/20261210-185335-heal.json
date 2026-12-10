@@ -1,0 +1,28 @@
+{
+  "ci": false,
+  "command": "heal",
+  "errors": [],
+  "extraction_metrics": null,
+  "finished_at": "2026-12-10T18:55:06Z",
+  "llm": {
+    "cached_calls": 0,
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "notes": [
+    "徳島県美波町: 一覧に見えるのに 0 件（物件行 4）。抽出側の課題として保留",
+    "山梨県身延町: 差し替え候補は一覧ではなかったので採らない（物件行 8・物件番号 0・物件価格 1・補助金語 0・https://www.town.minobu.lg.jp/akiya/ijyu/11580.html）",
+    "山梨県身延町: 本文を取り出せないページ（物件行 3）。抽出側の問題として保留"
+  ],
+  "service": "akiya-atlas",
+  "stages": {
+    "heal": {
+      "checked": 2,
+      "downgraded": 0,
+      "requests": 25,
+      "swapped": 0
+    }
+  },
+  "started_at": "2026-12-10T18:53:35Z"
+}
