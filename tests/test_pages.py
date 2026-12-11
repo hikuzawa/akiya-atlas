@@ -664,3 +664,54 @@ def test_prefecture_page_has_top5_municipality_quick_links(ws: Workspace) -> Non
     assert "/nagano/202061-suwa/" not in top_block
     assert 'href="#open-title"' in top_block
 
+
+def test_mobile_first_view_prioritizes_official_links_and_listings(ws: Workspace) -> None:
+    """モバイルファーストビューで一次情報リンクと物件一覧が先頭側に配置され、信頼シグナルを保つ。"""
+    commands.cmd_build(commands.Runtime(ws=ws, service=service))
+
+    # 1. 市町村ページ: 冗長な eyebrow を削り、一次情報 CTA → 物件一覧 → 補助金 → 地図の順に並ぶ
+    muni = (ws.dist_dir / "nagano/202193-tomi/index.html").read_text(encoding="utf-8")
+    assert 'class="eyebrow"' not in muni
+    cta_at = muni.index('class="cta-block window-card"')
+    listing_at = muni.index('id="listing-title"')
+    subsidy_at = muni.index('id="subsidy-title"')
+    map_at = muni.index('id="map-title"')
+    inline_cta_at = muni.index("owner-cta-inline")
+    assert cta_at < listing_at < subsidy_at < map_at
+    assert listing_at < inline_cta_at
+    cta_block = muni[cta_at:listing_at]
+    assert 'href="https://akiya.city.tomi.nagano.jp/"' in cta_block
+    lcards_block = muni[muni.index('class="lcards"') : subsidy_at]
+    assert "1,000万円" in lcards_block
+    assert "1970年築" in lcards_block
+    assert "延床 98.5㎡" in lcards_block
+    assert "data-sitemill-volatile" in lcards_block
+    assert "補助金あり" not in lcards_block  # 市町村ページの物件カードでは重複バッジを出さない
+    assert "data-sitemill-trust" in muni and "空き家アトラス 運営" in muni
+    assert "data-ad-notice" not in muni and "/go/" not in muni
+
+    # 2. 物件ページ: ヒーローの数値タイル + 公式リンクが要約・基本情報より先に出る
+    listing = (ws.dist_dir / "nagano/202193-tomi/322/index.html").read_text(encoding="utf-8")
+    assert 'class="eyebrow"' not in listing
+    tiles_block = listing[listing.index('class="hero-tiles"') : listing.index('class="layout')]
+    assert "1,000万円" in tiles_block and "98.5㎡" in tiles_block and "1970年" in tiles_block
+    listing_cta_at = listing.index('class="cta-block window-card"')
+    summary_at = listing.index('id="summary-title"')
+    facts_at = listing.index('id="facts-title"')
+    assert listing_cta_at < summary_at < facts_at
+    assert 'href="https://akiya.city.tomi.nagano.jp/2026/08/1000no277.html"' in listing[
+        listing_cta_at:summary_at
+    ]
+    assert "data-sitemill-trust" in listing
+    assert "取得日時:" in listing and "空き家アトラス 運営" in listing
+    assert "data-ad-notice" not in listing and "/go/" not in listing
+
+    # 3. 都道府県ページ: 冗長な eyebrow を削り、簡潔な注記と TOP5 導線を保つ
+    pref = (ws.dist_dir / "nagano/index.html").read_text(encoding="utf-8")
+    assert 'class="eyebrow"' not in pref
+    assert 'class="meta page-note"' in pref
+    assert pref.index('id="top-munis-title"') < pref.index('id="map-title"')
+    assert "data-sitemill-trust" in pref
+    assert "data-ad-notice" not in pref and "/go/" not in pref
+
+

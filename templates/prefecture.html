@@ -10,9 +10,8 @@
 <div class="hero">
   <div class="container hero-inner">
     <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li>{{ prefecture.name }}</li></ol></nav>
-    <p class="eyebrow">{{ prefecture.name }} ・ {{ prefecture.slug|upper }}</p>
     <h1>{{ prefecture.name }}の空き家バンク</h1>
-    <p class="note">{% if fetched %}公式ページを毎日確認 ・ 最終取得 <span data-sitemill-volatile>{{ fetched }}</span> ・ {% endif %}当サイトは紹介・仲介を行いません</p>
+    <p class="note">{% if fetched %}最終取得 <span data-sitemill-volatile>{{ fetched }}</span> ・ {% endif %}巡回中 {{ stats.crawled_municipalities }} 市町村 ・ 紹介・仲介なし</p>
   </div>
 </div>
 {% endblock %}
@@ -36,15 +35,15 @@
   <div class="htile is-accent"><span class="k">補助制度あり</span><span class="v">{{ stats.subsidy_municipalities|number }}<span class="u">市町村</span></span></div>
 </div>
 
-<p class="sub">{{ municipalities|length }} 市町村のうち {{ open_munis|length }} 市町村が、自治体運営の空き家バンクで物件を公開しています（巡回中 {{ stats.crawled_municipalities }}）。件数は本サイトが確認できた物件数で、自治体ページの全件とは異なることがあります。補助制度の数は未調査の市町村を含みます。</p>
+<p class="meta page-note">掲載件数は本サイト確認分（自治体公式ページと異なる場合があります）。</p>
 
 {% set top_munis = open_munis[:5] %}
 {% if top_munis %}
 <section class="section" aria-labelledby="top-munis-title">
   {% if open_munis|length >= 5 %}
-  {{ ui.section_head("top-munis-title", "掲載件数が多い市町村 TOP5", "今すぐ物件を見られる上位 5 市町村（公開中 " ~ open_munis|length ~ " 市町村から）") }}
+  {{ ui.section_head("top-munis-title", "掲載件数が多い市町村 TOP5", "公開中 " ~ open_munis|length ~ " 市町村の上位 5 件") }}
   {% else %}
-  {{ ui.section_head("top-munis-title", "掲載件数が多い市町村", "今すぐ物件を見られる " ~ top_munis|length ~ " 市町村（件数の多い順）") }}
+  {{ ui.section_head("top-munis-title", "掲載件数が多い市町村", "公開中 " ~ top_munis|length ~ " 市町村（件数の多い順）") }}
   {% endif %}
   <ol class="top-munis">
     {% for m in top_munis %}

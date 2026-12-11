@@ -7,9 +7,8 @@
 <div class="hero">
   <div class="container hero-inner">
     <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li><a href="/{{ muni.prefecture_slug }}/">{{ muni.prefecture }}</a></li><li>{{ muni.name }}</li></ol></nav>
-    <p class="eyebrow">{{ muni.prefecture }} ・ {{ muni.prefecture_slug|upper }}</p>
     <h1>{{ muni.name }}の空き家バンク</h1>
-    <p class="note">{% if muni.crawled %}公式ページを毎日確認 ・ 最終確認 <span data-sitemill-volatile>{{ muni_row.last_fetched }}</span> ・ {% endif %}当サイトは紹介・仲介を行いません</p>
+    <p class="note">{% if muni.crawled %}最終確認 <span data-sitemill-volatile>{{ muni_row.last_fetched }}</span> ・ {% endif %}紹介・仲介は行いません</p>
   </div>
 </div>
 {% endblock %}
@@ -17,7 +16,7 @@
 {% block pagebar %}
 <nav class="pagebar" aria-label="このページの中">
   <ul>
-    <li><a href="#listing-title">{{ ui.icon("list") }}一覧</a></li>
+    {% if muni.crawled %}<li><a href="#listing-title">{{ ui.icon("list") }}一覧</a></li>{% endif %}
     <li><a href="#map-title">{{ ui.icon("map") }}地図</a></li>
     <li><a href="#subsidy-title">{{ ui.icon("tag") }}補助金</a></li>
     <li><a href="#window-title">{{ ui.icon("people") }}相談</a></li>
@@ -41,48 +40,21 @@
 </div>
 {% endif %}
 
-<div class="layout">
-<section class="map-block" aria-labelledby="map-title">
-  <h2 id="map-title" class="side-h">位置</h2>
-  {{ map|embed }}
+<div class="layout{% if muni.crawled %} has-cta{% endif %}">
+{% if muni.crawled %}
+<section class="cta-block window-card" aria-labelledby="window-title">
+  <p class="k" id="window-title">{{ muni.bank_label }}（公式）</p>
+  {{ ui.ext_link(muni.bank_url, muni.name ~ "の" ~ muni.bank_label ~ "（公式）") }}
+  <p class="meta">写真・詳細・申込みは公式ページで（紹介・仲介なし）</p>
+  <p class="meta">{{ ui.icon("building") }}運営: {{ muni.name }}（自治体・公式）</p>
 </section>
+{% endif %}
 
 <div class="main-col">
 
 {% if muni.crawled %}
-<p class="sub">{{ muni.prefecture }}{{ muni.name }}が運営する{{ muni.bank_label }}の掲載物件を要約しています。詳細・写真・申込みは公式ページで。</p>
-{% else %}
-<div class="section">{{ ui.status_card(muni) }}</div>
-{% endif %}
-
-<a class="owner-cta owner-cta-inline" href="{{ owners_url }}">
-  <span class="owner-cta-body">
-    <span class="k">{{ ui.icon("home") }}所有者の方へ</span>
-    <span class="t">{{ muni.name }}の空き家を売る・貸す・解体する</span>
-    <span class="s">{% if has_subsidy %}{{ muni.name }}の補助制度や{% endif %}空き家バンク登録・査定・解体の相談先</span>
-  </span>
-  <span class="owner-cta-action">相談先・手順を見る{{ ui.icon("arrow") }}</span>
-</a>
-
-{% if not muni.crawled and external %}
-<section class="section" aria-labelledby="ext-title">
-  {{ ui.section_head("ext-title", "物件を探せるサイト", "自治体以外が運営。本サイトでは要約せずリンクのみ") }}
-  <ul class="link-list surface">{% for e in external %}<li><a href="{{ e.url }}" rel="noopener nofollow" target="_blank">{{ e.label }}{{ ui.icon("ext") }}</a>{% if e.note %}<span class="meta">{{ e.note }}</span>{% endif %}</li>{% endfor %}</ul>
-</section>
-{% endif %}
-
-<section class="section" aria-labelledby="subsidy-title">
-  {{ ui.section_head("subsidy-title", "使える補助制度", "本サイトが確認したもの。最新は自治体ページで", accent=true) }}
-  {% if subsidies %}
-  {{ ui.subsidy_groups(subsidies) }}
-  {% else %}
-  <p class="surface">本サイトで確認できた補助制度はまだありません。最新情報は自治体ページをご確認ください。</p>
-  {% endif %}
-</section>
-
-{% if muni.crawled %}
 <section class="section" aria-labelledby="listing-title">
-  {{ ui.section_head("listing-title", "掲載中の物件", "要約と数値は自治体ページの原文から機械抽出") }}
+  {{ ui.section_head("listing-title", "掲載中の物件", "原文から機械抽出・推定値なし") }}
   {% if listings %}
   {% if no_listings_reason == "empty" %}
   <div class="notice warn" role="note"><p>現在、募集中の物件はありません。以下には過去の掲載（成約済など）を含みます。最新は {{ ui.ext_link(muni.bank_url, "公式ページ", "") }} でご確認ください。</p></div>
@@ -97,6 +69,35 @@
   {% endif %}
 </section>
 
+<section class="section" aria-labelledby="subsidy-title">
+  {{ ui.section_head("subsidy-title", "使える補助制度", "本サイトが確認したもの。最新は自治体ページで", accent=true) }}
+  {% if subsidies %}
+  {{ ui.subsidy_groups(subsidies) }}
+  {% else %}
+  <p class="surface">本サイトで確認できた補助制度はまだありません。最新情報は自治体ページをご確認ください。</p>
+  {% endif %}
+</section>
+{% else %}
+<div class="section">{{ ui.status_card(muni) }}</div>
+
+{% if external %}
+<section class="section" aria-labelledby="ext-title">
+  {{ ui.section_head("ext-title", "物件を探せるサイト", "自治体以外が運営。本サイトでは要約せずリンクのみ") }}
+  <ul class="link-list surface">{% for e in external %}<li><a href="{{ e.url }}" rel="noopener nofollow" target="_blank">{{ e.label }}{{ ui.icon("ext") }}</a>{% if e.note %}<span class="meta">{{ e.note }}</span>{% endif %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<section class="section" aria-labelledby="subsidy-title">
+  {{ ui.section_head("subsidy-title", "使える補助制度", "本サイトが確認したもの。最新は自治体ページで", accent=true) }}
+  {% if subsidies %}
+  {{ ui.subsidy_groups(subsidies) }}
+  {% else %}
+  <p class="surface">本サイトで確認できた補助制度はまだありません。最新情報は自治体ページをご確認ください。</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if muni.crawled %}
 {% if chart_price or chart_built %}
 <section class="section" aria-labelledby="dist-title">
   {{ ui.section_head("dist-title", "価格と築年の分布", "数値が記載されている物件だけを数えています") }}
@@ -130,19 +131,32 @@
 </section>
 {% endif %}
 
+<a class="owner-cta owner-cta-inline" href="{{ owners_url }}">
+  <span class="owner-cta-body">
+    <span class="k">{{ ui.icon("home") }}所有者の方へ</span>
+    <span class="t">{{ muni.name }}の空き家を売る・貸す・解体する</span>
+    <span class="s">{% if has_subsidy %}{{ muni.name }}の補助制度や{% endif %}空き家バンク登録・査定・解体の相談先</span>
+  </span>
+  <span class="owner-cta-action">相談先・手順を見る{{ ui.icon("arrow") }}</span>
+</a>
+
 </div>{# main-col #}
 
+<section class="map-block" aria-labelledby="map-title">
+  <h2 id="map-title" class="side-h">位置</h2>
+  {{ map|embed }}
+</section>
+
 <div class="side-rest">
+  {% if not muni.crawled %}
   <section class="window-card" aria-labelledby="window-title">
     <p class="k" id="window-title">{{ muni.bank_label }}の窓口</p>
     <p>内覧・申込みは{{ muni.name }}の担当窓口で。当サイトは紹介・仲介を行いません。</p>
-    {% if muni.crawled %}
-    {{ ui.ext_link(muni.bank_url, muni.name ~ "の" ~ muni.bank_label ~ "（公式）", "btn btn-ghost") }}
-    {% endif %}
     <p class="meta">{{ ui.icon("building") }}運営: {{ muni.name }}（自治体・公式）</p>
   </section>
+  {% endif %}
 
-  <a class="owner-cta" href="{{ owners_url }}">
+  <a class="owner-cta owner-cta-desktop" href="{{ owners_url }}">
     <span class="owner-cta-body">
       <span class="k">{{ ui.icon("home") }}所有者の方へ</span>
       <span class="t">{{ muni.name }}に空き家をお持ちですか</span>

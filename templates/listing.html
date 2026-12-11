@@ -14,11 +14,8 @@
 <div class="hero">
   <div class="container hero-inner">
     <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li><a href="/{{ muni.prefecture_slug }}/">{{ muni.prefecture }}</a></li><li><a href="/{{ muni.path }}">{{ muni.name }}</a></li><li>物件 {{ listing.listing_no }}</li></ol></nav>
-    <p class="eyebrow">{{ muni.name }} ・ {{ muni.bank_label }} ・ 物件番号 {{ listing.listing_no }} ／ {{ listing.deal_label }}</p>
     <h1>{{ listing.display_title }}</h1>
-    {% if addr and addr.ok %}
-    <p class="note">{{ ui.icon("pin") }}{{ addr.value }}（番地は掲載していません）</p>
-    {% endif %}
+    <p class="note">{{ listing.deal_label }}{% if addr and addr.ok %} ・ {{ ui.icon("pin") }}{{ addr.value }}（番地非公開）{% endif %}</p>
   </div>
 </div>
 {% endblock %}
@@ -63,9 +60,8 @@
 <div class="layout has-cta">
 {# 公式の物件ページが、このページで進める先。スマホでは本文より前に置く #}
 <div class="cta-block window-card">
-  <p class="k">この物件を見る</p>
-  <p>写真・詳細・申込みは自治体の物件ページで。当サイトは紹介・仲介を行いません。</p>
   {{ ui.ext_link(listing.primary_url, "自治体の物件ページ（公式）") }}
+  <p class="meta">写真・詳細・申込みは公式ページで（紹介・仲介は行いません）</p>
 </div>
 
 <div class="main-col">
@@ -80,13 +76,13 @@
   {{ ui.section_head("summary-title", "要約") }}
   <div class="surface">
     <p class="lead">{{ listing.summary }}</p>
-    <p class="meta">要約は自治体ページの記載をもとに自動生成したものです。本文の転載ではありません。</p>
+    <p class="meta">自治体ページからの自動要約（本文の転載ではありません）。</p>
   </div>
 </section>
 {% endif %}
 
 <section class="section" aria-labelledby="facts-title">
-  {{ ui.section_head("facts-title", "基本情報", "自治体ページの原文からの機械抽出。推定値は含みません") }}
+  {{ ui.section_head("facts-title", "基本情報", "原文からの機械抽出・推定値なし") }}
   <div class="surface">
     <dl class="facts">
       {% for f in facts if f.ok or f.quote %}

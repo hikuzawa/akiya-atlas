@@ -127,7 +127,8 @@
 {% if place %}{% set ns.m = ns.m + [place] %}{% endif %}
 {% if r.address and r.address not in r.title %}{% set ns.m = ns.m + [r.address] %}{% endif %}
 {% if r.built_year %}{% set ns.m = ns.m + [r.built_year ~ "年築"] %}{% endif %}
-{% if r.floor_area %}{% set ns.m = ns.m + ["延床 " ~ r.floor_area] %}{% endif %}
+{% if r.floor_area %}{% set ns.m = ns.m + ["延床 " ~ r.floor_area] %}
+{% elif r.land_area_m2 %}{% set ns.m = ns.m + ["土地 " ~ (r.land_area_m2|round|int) ~ "㎡"] %}{% endif %}
 {% if r.layout %}{% set ns.m = ns.m + [r.layout] %}{% endif %}
 {% if r.structure %}{% set ns.m = ns.m + [r.structure] %}{% endif %}
 <li class="lcard{% if stale %} is-stale{% endif %}">
@@ -139,14 +140,18 @@
     <span class="body">
       <span class="t">{{ r.title }}</span>
       {% if ns.m %}<span class="f">{% for x in ns.m %}{{ x }}{% if not loop.last %} ・ {% endif %}{% endfor %}</span>{% endif %}
-      <span class="badges">
-        {% if r.status == "closed" %}{{ badge("warn", "成約済・募集終了") }}
-        {% elif stale %}{{ badge("warn", "掲載終了の可能性", "warn") }}{% endif %}
-        {% if r.status_text %}{{ badge("warn", r.status_text) }}{% endif %}
-        {% if r.has_detail is defined and r.has_detail %}{{ badge("info", "詳細あり", "check") }}{% endif %}
-        {% if subsidy %}{{ badge("accent", "補助金あり") }}{% endif %}
+      <span class="lcard-foot">
+        {%- if r.status == "closed" or stale or r.status_text or (r.has_detail is defined and r.has_detail) or (place and subsidy) -%}
+        <span class="badges">
+          {% if r.status == "closed" %}{{ badge("warn", "成約済・募集終了") }}
+          {% elif stale %}{{ badge("warn", "掲載終了の可能性", "warn") }}{% endif %}
+          {% if r.status_text %}{{ badge("warn", r.status_text) }}{% endif %}
+          {% if r.has_detail is defined and r.has_detail %}{{ badge("info", "詳細あり", "check") }}{% endif %}
+          {% if place and subsidy %}{{ badge("accent", "補助金あり") }}{% endif %}
+        </span>
+        {%- endif -%}
+        <span class="lu" data-sitemill-volatile>確認 {{ r.updated }}</span>
       </span>
-      <span class="f"><span class="lu" data-sitemill-volatile>確認 {{ r.updated }}</span></span>
     </span>
   </a>
 </li>
