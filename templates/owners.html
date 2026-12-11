@@ -5,9 +5,8 @@
 <div class="hero">
   <div class="container hero-inner">
     <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li>所有者の方へ</li></ol></nav>
-    <p class="eyebrow">所有者の方へ ・ 全国</p>
     <h1>相続した空き家、どうする？</h1>
-    <p class="note">売る・貸す・解体するの一般的な流れと、自治体の補助制度をまとめています</p>
+    <p class="note">売る・貸す・解体するの相談先と、自治体の補助制度・手順</p>
   </div>
 </div>
 {% endblock %}
@@ -15,10 +14,10 @@
 {% block pagebar %}
 <nav class="pagebar" aria-label="このページの中">
   <ul>
-    <li><a href="#options-title">{{ ui.icon("list") }}選択肢</a></li>
-    <li><a href="#flow-sale-title">{{ ui.icon("doc") }}流れ</a></li>
     <li><a href="#offers-title">{{ ui.icon("people") }}相談先</a></li>
     <li><a href="#subsidy-title">{{ ui.icon("tag") }}補助制度</a></li>
+    <li><a href="#options-title">{{ ui.icon("list") }}選択肢</a></li>
+    <li><a href="#flow-sale-title">{{ ui.icon("doc") }}流れ</a></li>
   </ul>
 </nav>
 {% endblock %}
@@ -26,9 +25,45 @@
 {% block content %}
 {# 広告表記は本文の冒頭（ファーストビュー）に置く。ad_check.py が位置を検査する #}
 {{ ui.ad_notice(ad_offers) }}
-<div class="page-head">
-  <p class="lead">選択肢は「住む・使う」「貸す」「売る」「自治体の空き家バンクに登録」「解体して土地を活用」「当面は管理する」の 6 つ。どれを選ぶにも、まず自治体の空き家バンクと補助制度を確認すると選択肢が広がります。ここでは一般的な流れと各自治体の制度をまとめています。法律・税務・査定額の個別のご相談は、専門家や自治体の窓口へ。</p>
-</div>
+<p class="meta page-note">まず自治体の空き家バンクと補助制度を確認すると選択肢が広がります。法律・税務・査定の個別相談は専門家や自治体窓口へ。</p>
+
+<section class="section" aria-labelledby="offers-title">
+  {{ ui.section_head("offers-title", "相談先", "「広告」は提携先リンク・未提携は準備中") }}
+  {% set consult_ready = slots["owners-consult"]|selectattr("ready")|list %}
+  {% set consult_pending = slots["owners-consult"]|rejectattr("ready")|list %}
+  <ul class="offers">
+    {% for o in consult_ready + consult_pending %}
+    <li class="offer">
+      <h3>{{ o.label }}{{ ui.badge("plain", o.kind) }}</h3>
+      <p class="desc">{{ o.description }}</p>
+      {% if o.ready %}{{ ui.offer_slot([o], "owners-consult") }}
+      {% else %}<p>{{ ui.badge("mute", "準備中") }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section" aria-labelledby="subsidy-title">
+  {{ ui.section_head("subsidy-title", "自治体の補助制度", "制度の詳細・出典は県ごとのページで確認", accent=true) }}
+  {# 全国 2,939 件をここに並べると gzip 後でも 322KB になる（物件ページの 60 倍）。
+     件数と種別の内訳だけ出して、県ごとのページへ送る（ADR 0014） #}
+  {{ ui.stat_strip([
+    {"value": subsidy_total|number, "unit": "件", "label": "本サイトが確認した補助制度", "kind": "accent"},
+    {"value": subsidy_municipalities|number, "unit": "市町村", "label": "制度が見つかった市町村"}
+  ], "補助制度の数") }}
+  <p class="group-head">お住まいの県から探す<b>{{ prefectures|length }}</b></p>
+  <ul class="muni-chips">
+    {% for p in prefectures %}
+    <li><a href="/owners/{{ p.slug }}/">{{ p.name }}<span class="n">{{ p.subsidies|number }}</span></a></li>
+    {% endfor %}
+  </ul>
+  <p class="group-head">種別の内訳</p>
+  <ul class="kind-counts">
+    {% for k in subsidy_kinds %}
+    <li><span class="k">{{ k.kind if k.kind != "判定できず" else "種別を判定できず" }}</span><span class="n">{{ k.count|number }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
 
 <section class="section" aria-labelledby="options-title">
   {{ ui.section_head("options-title", "6 つの選択肢") }}
@@ -36,7 +71,7 @@
     <figure class="diagram">
       <div class="diagram-mobile">{% include "partials/flow_options_mobile.svg" %}</div>
       <div class="diagram-desktop">{% include "partials/flow_options_desktop.svg" %}</div>
-      <figcaption>自動生成の図解（SVG）。「向いている」は一般的な目安で、個別の状況で変わります。</figcaption>
+      <figcaption>自動生成の図解（SVG）。目安であり個別の状況で変わります。</figcaption>
     </figure>
     <details class="fold">
       <summary>文章で読む</summary>
@@ -51,57 +86,20 @@
         </ul>
       </div>
     </details>
-    {{ ui.offer_slot(slots["owners-cleanup"], "owners-cleanup", "空き家の片づけ・残置物の撤去と、遺品整理の相談先です。") }}
-    {{ ui.offer_slot(slots["owners-renovation"], "owners-renovation", "住む・貸すために直す場合の相談先です。") }}
+    {{ ui.offer_slot(slots["owners-cleanup"], "owners-cleanup", "片づけ・残置物撤去・遺品整理の相談先") }}
+    {{ ui.offer_slot(slots["owners-renovation"], "owners-renovation", "住む・貸すための改修の相談先") }}
   </div>
 </section>
 
 <section class="section" aria-labelledby="flow-sale-title">
-  {{ ui.section_head("flow-sale-title", "売却・賃貸までの流れ", "スマホでは横にスクロールできます。下の「手順を文章で見る」でも読めます") }}
+  {{ ui.section_head("flow-sale-title", "売却・賃貸までの流れ", "横スクロール・下の文章表示に対応") }}
   <div class="chart-card">{{ flow_sale|chart }}</div>
-  {{ ui.offer_slot(slots["owners-flow-sale"], "owners-flow-sale", "「査定・相談（複数社）」の段階で使えます。自治体の空き家バンクへの登録と併用できます。") }}
+  {{ ui.offer_slot(slots["owners-flow-sale"], "owners-flow-sale", "査定・相談（複数社）の段階で利用可。空き家バンク登録と併用できます。") }}
 </section>
 
 <section class="section" aria-labelledby="flow-demo-title">
   {{ ui.section_head("flow-demo-title", "解体までの流れ") }}
   <div class="chart-card">{{ flow_demolition|chart }}</div>
-  {{ ui.offer_slot(slots["owners-flow-demolition"], "owners-flow-demolition", "「見積を複数社で比較」の段階で使えます。補助金の申請は先に自治体の窓口で条件をご確認ください。") }}
-</section>
-
-<section class="section" aria-labelledby="offers-title">
-  {{ ui.section_head("offers-title", "相談先", "「広告」と付いたものはアフィリエイトリンクです。提携先が決まるまでは「準備中」と表示し、ダミーのリンクは置きません") }}
-  <ul class="offers">
-    {% for o in slots["owners-consult"] %}
-    <li class="offer">
-      <h3>{{ o.label }}{{ ui.badge("plain", o.kind) }}</h3>
-      <p class="desc">{{ o.description }}</p>
-      {% if o.ready %}{{ ui.offer_slot([o], "owners-consult") }}
-      {% else %}<p>{{ ui.badge("mute", "準備中") }}</p>{% endif %}
-    </li>
-    {% endfor %}
-  </ul>
-</section>
-
-<section class="section" aria-labelledby="subsidy-title">
-  {{ ui.section_head("subsidy-title", "自治体の補助制度", "本サイトが確認したもの。制度の中身は県ごとのページに", accent=true) }}
-  {# 全国 2,939 件をここに並べると gzip 後でも 322KB になる（物件ページの 60 倍）。
-     件数と種別の内訳だけ出して、県ごとのページへ送る（ADR 0014） #}
-  {{ ui.stat_strip([
-    {"value": subsidy_total|number, "unit": "件", "label": "本サイトが確認した補助制度", "kind": "accent"},
-    {"value": subsidy_municipalities|number, "unit": "市町村", "label": "制度が見つかった市町村"}
-  ], "補助制度の数") }}
-  <p class="group-head">種別の内訳</p>
-  <ul class="kind-counts">
-    {% for k in subsidy_kinds %}
-    <li><span class="k">{{ k.kind if k.kind != "判定できず" else "種別を判定できず" }}</span><span class="n">{{ k.count|number }}</span></li>
-    {% endfor %}
-  </ul>
-  <p class="group-head">お住まいの県から探す<b>{{ prefectures|length }}</b></p>
-  <p class="meta">制度の名称・金額・募集期間・出典は、県ごとのページに載せています。</p>
-  <ul class="muni-chips">
-    {% for p in prefectures %}
-    <li><a href="/owners/{{ p.slug }}/">{{ p.name }}<span class="n">{{ p.subsidies|number }}</span></a></li>
-    {% endfor %}
-  </ul>
+  {{ ui.offer_slot(slots["owners-flow-demolition"], "owners-flow-demolition", "見積比較の段階で利用可。補助金の条件は先に自治体窓口でご確認ください。") }}
 </section>
 {% endblock %}

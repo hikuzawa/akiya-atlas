@@ -7,9 +7,8 @@
 <div class="hero">
   <div class="container hero-inner">
     <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li><a href="/owners/">所有者の方へ</a></li><li>{{ prefecture.name }}</li></ol></nav>
-    <p class="eyebrow">所有者の方へ ・ {{ prefecture.slug|upper }}</p>
     <h1>{{ prefecture.name }}で空き家をお持ちの方へ</h1>
-    <p class="note">県内の補助制度と、空き家バンクの窓口をまとめています</p>
+    <p class="note">県内の補助制度と空き家バンク窓口</p>
   </div>
 </div>
 {% endblock %}
@@ -17,29 +16,27 @@
 {% block pagebar %}
 <nav class="pagebar" aria-label="このページの中">
   <ul>
+    {% if slots["owners-pref-consult"] %}<li><a href="#consult-title">{{ ui.icon("people") }}相談先</a></li>{% endif %}
     <li><a href="#subsidy-title">{{ ui.icon("tag") }}補助制度</a></li>
     <li><a href="#window-title">{{ ui.icon("building") }}窓口</a></li>
-    {% if slots["owners-pref-consult"] %}<li><a href="#consult-title">{{ ui.icon("people") }}相談先</a></li>{% endif %}
-    <li><a href="/owners/">{{ ui.icon("doc") }}流れ</a></li>
+    <li><a href="/owners/">{{ ui.icon("doc") }}全国案内</a></li>
   </ul>
 </nav>
 {% endblock %}
 
 {% block content %}
+<div class="hero-tiles" role="group" aria-label="{{ prefecture.name }}の数字">
+  <div class="htile is-text"><span class="k">窓口あり</span><span class="v">{{ stats.with_bank }} / {{ stats.municipalities }}</span></div>
+  <div class="htile"><span class="k">掲載物件</span><span class="v">{{ stats.listings|number }}<span class="u">件</span></span></div>
+  <div class="htile is-accent"><span class="k">補助制度あり</span><span class="v">{{ stats.subsidy_municipalities|number }}<span class="u">市町村</span></span></div>
+</div>
 {# 広告表記は本文の冒頭（ファーストビュー）。ad_check.py が位置を検査する #}
 {{ ui.ad_notice(ad_offers) }}
-<div class="page-head">
-  <p class="lead">売る・貸す・解体するの流れは <a href="/owners/">全国共通の案内</a> をご覧ください。法律・税務・査定額の個別のご相談は、専門家や自治体の窓口へ。</p>
-  {{ ui.stat_strip([
-    {"value": stats.with_bank ~ " / " ~ stats.municipalities, "label": "空き家バンクのある市町村"},
-    {"value": stats.listings|number, "unit": "件", "label": "本サイトが確認した掲載物件"},
-    {"value": stats.subsidy_municipalities|number, "unit": "市町村", "label": "補助制度あり"}
-  ], prefecture.name ~ "の数字") }}
-</div>
+<p class="meta page-note">売却・賃貸・解体の流れや全国の相談先は<a href="/owners/">全国共通の案内</a>へ。法律・税務・査定の個別相談は専門家や自治体窓口へ。</p>
 
 {% if slots["owners-pref-consult"] %}
 <section class="section" aria-labelledby="consult-title">
-  {{ ui.section_head("consult-title", "この地域の相談先", "「広告」と付いたものはアフィリエイトリンクです") }}
+  {{ ui.section_head("consult-title", "この地域の相談先", "対応地域・条件は申込前に各社ページでご確認ください") }}
   {# 全国版と同じく、ボタンだけでなく何をする事業者かを 1 段落で書く。地域限定の案件は
      対応できる範囲が県内でも一様でないので、その差を説明文に含める（ADR 0012） #}
   <ul class="offers">
@@ -51,12 +48,11 @@
     </li>
     {% endfor %}
   </ul>
-  <p class="meta">{{ prefecture.name }}を対象にしている事業者です。対応できる地域や条件は事業者ごとに違うので、申し込む前に各社のページでご確認ください。</p>
 </section>
 {% endif %}
 
 <section class="section" aria-labelledby="subsidy-title">
-  {{ ui.section_head("subsidy-title", prefecture.name ~ "の補助制度", "本サイトが確認したもの。出典と確認日付き", accent=true) }}
+  {{ ui.section_head("subsidy-title", prefecture.name ~ "の補助制度", "本サイト確認分・出典と確認日付き", accent=true) }}
   {% if subsidies %}
   {{ ui.subsidy_groups(subsidies, with_muni=true) }}
   {% else %}
