@@ -165,7 +165,12 @@ jobs:
           GOOGLE_MAPS_EMBED_KEY: ${{ secrets.GOOGLE_MAPS_EMBED_KEY }}
           CF_WEB_ANALYTICS_TOKEN: ${{ secrets.CF_WEB_ANALYTICS_TOKEN }}
           GA4_MEASUREMENT_ID: ${{ secrets.GA4_MEASUREMENT_ID }}
-        run: uv run sitemill build
+          ADSENSE_CLIENT_ID: ${{ secrets.ADSENSE_CLIENT_ID }}
+        run: |
+          uv run sitemill build
+          if [ -n "$ADSENSE_CLIENT_ID" ]; then
+            printf 'google.com, %s, DIRECT, f08c47fec0942fa0\n' "${ADSENSE_CLIENT_ID#ca-}" > dist/ads.txt
+          fi
 
       - name: 公開 URL の検査（canonical / sitemap / robots が site.toml の base_url を指す）
         working-directory: akiya-atlas
