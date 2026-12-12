@@ -13,7 +13,6 @@ from sitemill import commands
 from sitemill.models import FieldStatus, FieldValue
 from sitemill.settings import Workspace
 
-from akiya_atlas import affiliates
 from akiya_atlas.data import Dataset
 from akiya_atlas.pages import price_band
 from akiya_atlas.schema import Listing, record_id_for
@@ -104,6 +103,7 @@ def ws(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Workspace:
     monkeypatch.delenv("GOOGLE_MAPS_EMBED_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("GA4_MEASUREMENT_ID", raising=False)
+    monkeypatch.delenv("ADSENSE_CLIENT_ID", raising=False)
     shutil.copy(REPO / "site.toml", tmp_path / "site.toml")
     shutil.copytree(REPO / "templates", tmp_path / "templates")
     shutil.copytree(REPO / "static", tmp_path / "static")
@@ -200,8 +200,6 @@ def test_build_generates_all_pages_with_trust_and_no_photos(ws: Workspace) -> No
         "nagano/202193-tomi/8/index.html",
         "nagano/202177-saku/293/index.html",
         "owners/index.html",
-        "go/kaitai-110/owners-consult/index.html",
-        "go/kaitai-110/owners-flow-demolition/index.html",
         "about/index.html",
         "data/index.html",
         "data/nagano/index.html",
@@ -215,10 +213,8 @@ def test_build_generates_all_pages_with_trust_and_no_photos(ws: Workspace) -> No
     ]
     for rel in expected:
         assert (dist / rel).is_file(), rel
-    # 転送ページ 5 枚（公開中 3 案件）、長野県の所有者向けページ 1 枚、
-    # 県ごとの出典一覧 1 枚を含む（ADR 0010・0012・0014）。5 枚目は北海道限定の案件の分で、
-    # このデータには北海道が無いので掲載先のページは無いが、転送ページは案件ごとに作られる
-    assert report.stages["build"]["pages"] == 19
+    # 方針B: ASP転送ページは停止しているため 14 枚（ADR 0010・0012・0014）
+    assert report.stages["build"]["pages"] == 14
 
     # 補助制度のある県には所有者向けページを作り、市町村ページの導線をそちらに向ける（ADR 0012）
     pref_owners = (dist / "owners/nagano/index.html").read_text(encoding="utf-8")
@@ -244,9 +240,9 @@ def test_build_generates_all_pages_with_trust_and_no_photos(ws: Workspace) -> No
     assert "アットホーム 空き家バンク（東御市）" in muni and 'rel="noopener nofollow"' in muni
 
     owners = (dist / "owners/index.html").read_text(encoding="utf-8")
-    # 契約済みの解体は広告リンク、未契約の査定・買取は「準備中」（ダミーリンクを置かない）
-    assert "/go/kaitai-110/owners-consult/" in owners and "準備中" in owners
-    assert "data-ad-notice" in owners and "px.a8.net" not in owners
+    # 方針B: API非対応ASP停止中のため「準備中」（ダミーリンクを置かない）
+    assert "/go/" not in owners and "準備中" in owners
+    assert "data-ad-notice" not in owners and "px.a8.net" not in owners
 
     about = (dist / "about/index.html").read_text(encoding="utf-8")
     assert "プライバシーポリシー" in about and "docs.google.com/forms" in about
@@ -257,10 +253,8 @@ def test_build_generates_all_pages_with_trust_and_no_photos(ws: Workspace) -> No
     assert "ページを開いただけでは Google への通信は発生しません" in about
     assert 'data-generated="sitemill.charts"' in owners
 
-    # _redirects に出るのは公開中の案件の /go/ だけ。www / pages.dev → apex は Bulk Redirects で行う
-    redirects = (dist / "_redirects").read_text(encoding="utf-8").strip().splitlines()
-    assert redirects and all(r.startswith("/go/") and r.endswith(" 302") for r in redirects)
-    assert {r.split()[0] for r in redirects} == {o.path for o in affiliates.active_offers()}
+    # 方針B: ASP転送が無いため _redirects は空
+    assert (dist / "_redirects").read_text(encoding="utf-8").strip() == ""
     sitemap = (dist / "sitemap.xml").read_text(encoding="utf-8")
     assert f"{ws.site.base_url}/nagano/202193-tomi/322/" in sitemap  # 基準 URL は site.toml に従う
 

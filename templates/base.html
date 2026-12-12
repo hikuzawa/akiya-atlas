@@ -21,6 +21,9 @@ window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);
 document.addEventListener("click",function(ev){if(window.__aaAnalyticsOptout||typeof window.gtag!=="function")return;var a=ev.target&&ev.target.closest?ev.target.closest("a[href]"):null;if(!a)return;var h=a.getAttribute("href")||"";if(h.indexOf("/go/")===0){var s=h.replace(/^\/go\/|\/$/g,"").split("/");gtag("event","affiliate_click",{offer_id:s[0]||"",placement_id:s[1]||"",page_path:location.pathname,transport_type:"beacon"});}else if(a.classList&&a.classList.contains("owner-cta")){gtag("event","owner_cta_click",{target_path:h,page_path:location.pathname,transport_type:"beacon"});}else if(a.target==="_blank"&&/^https?:\/\//i.test(h)){try{var u=new URL(h);gtag("event","official_link_click",{link_url:h,link_domain:u.hostname,page_path:location.pathname,transport_type:"beacon"});}catch(e){}}});
 </script>
 {% endif %}
+{% if adsense_client_id %}
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client_id }}" crossorigin="anonymous"></script>
+{% endif %}
 {{ sm.head_meta(meta, site, base_url, analytics=analytics, site_verification=site_verification) }}
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 {# Web フォントは使わない（02 の撤退条件により計測の結果システムフォントに後退。docs/design/05 参照） #}

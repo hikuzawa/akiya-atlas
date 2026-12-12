@@ -13,6 +13,7 @@ from pathlib import Path
 
 _ENV_LINE = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$")
 _GA4_ID_RE = re.compile(r"^G-[A-Z0-9]{4,20}$", re.I)
+_ADSENSE_ID_RE = re.compile(r"^ca-pub-\d{10,24}$", re.I)
 
 
 def read_dotenv_dict(root: Path) -> dict[str, str]:
@@ -55,6 +56,19 @@ def resolve_ga4_measurement_id(root: Path) -> str | None:
     if not _GA4_ID_RE.match(normalized):
         raise ValueError(
             f"GA4_MEASUREMENT_ID の形式が不正です（期待: G-XXXXXXXXXX、指定値: {raw[:16]}）"
+        )
+    return normalized
+
+
+def resolve_adsense_client_id(root: Path) -> str | None:
+    """Google AdSense 向け Publisher ID（`ca-pub-...`）を返す。未設定なら None。"""
+    raw = get_setting(root, "ADSENSE_CLIENT_ID")
+    if not raw:
+        return None
+    normalized = raw.lower()
+    if not _ADSENSE_ID_RE.match(normalized):
+        raise ValueError(
+            f"ADSENSE_CLIENT_ID の形式が不正です（期待: ca-pub-数字、指定値: {raw[:20]}）"
         )
     return normalized
 

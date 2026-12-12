@@ -24,7 +24,7 @@ from sitemill.settings import Workspace
 
 from akiya_atlas import affiliates
 from akiya_atlas.data import Dataset
-from akiya_atlas.env_config import resolve_ga4_measurement_id
+from akiya_atlas.env_config import resolve_adsense_client_id, resolve_ga4_measurement_id
 from akiya_atlas.schema import FIELD_LABELS, Listing, Municipality, Subsidy
 
 PRICE_EDGES = [1_000_000, 3_000_000, 5_000_000, 10_000_000]
@@ -62,6 +62,7 @@ class Ctx:
     operator: OperatorInfo
     maps_key: str | None
     ga4_id: str | None = None
+    adsense_client_id: str | None = None
     hidden: tuple[str, ...] = ()  # 取り下げ依頼で非表示にするページのパス
 
     @property
@@ -73,6 +74,8 @@ class Ctx:
             "analytics_auto": ANALYTICS_AUTO_INSERT,
             "ga4_id": self.ga4_id,
             "has_ga4": bool(self.ga4_id),
+            "adsense_client_id": self.adsense_client_id,
+            "has_adsense": bool(self.adsense_client_id),
             "has_maps": bool(self.maps_key),  # 地図を埋め込むかどうか（Cookie の記載が変わる）
             "contact_label": getattr(op, "contact_label", None) or "お問い合わせフォーム",
         }
@@ -613,6 +616,7 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
         operator=operator_info(ws),
         maps_key=ws.secrets.google_maps_embed_key,
         ga4_id=resolve_ga4_measurement_id(ws.root),
+        adsense_client_id=resolve_adsense_client_id(ws.root),
         hidden=hidden,
     )
     pages: list[Page] = []

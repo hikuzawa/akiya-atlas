@@ -53,6 +53,7 @@ def ws(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Workspace:
     monkeypatch.delenv("GOOGLE_MAPS_EMBED_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("GA4_MEASUREMENT_ID", raising=False)
+    monkeypatch.delenv("ADSENSE_CLIENT_ID", raising=False)
     shutil.copy(REPO / "site.toml", tmp_path / "site.toml")
     shutil.copytree(REPO / "templates", tmp_path / "templates")
     shutil.copytree(REPO / "static", tmp_path / "static")
@@ -82,8 +83,7 @@ def ws(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Workspace:
 def test_owners_page_prioritizes_consult_and_subsidies_with_ad_disclosure(
     ws: Workspace, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """全国版 /owners/ で相談先と補助制度が先頭側に整理され、広告表記と /go/ 導線を保つ。"""
-    monkeypatch.setattr(affiliates, "OFFERS", tuple(o for o in affiliates.OFFERS if not o.regions))
+    """方針Bでは既定でASPリンクを出さず「準備中」とし、相談先・補助制度の整理を保つ。"""
     commands.cmd_build(commands.Runtime(ws=ws, service=service))
     dist = ws.dist_dir
     owners = (dist / "owners/index.html").read_text(encoding="utf-8")
@@ -91,10 +91,6 @@ def test_owners_page_prioritizes_consult_and_subsidies_with_ad_disclosure(
     assert 'class="eyebrow"' not in owners
     assert 'class="page-head"' not in owners
     assert 'class="meta page-note"' in owners
-
-    body = owners[owners.index("<main") :]
-    assert body.index("data-ad-notice") < ad_check.FIRST_VIEW_CHARS
-    assert body.index("data-ad-notice") < body.index("/go/")
 
     offers_at = owners.index('id="offers-title"')
     subsidy_at = owners.index('id="subsidy-title"')
@@ -105,14 +101,11 @@ def test_owners_page_prioritizes_consult_and_subsidies_with_ad_disclosure(
 
     offers_block = owners[offers_at:subsidy_at]
     offers_list = offers_block[offers_block.index('<ul class="offers">') :]
-    assert "/go/kaitai-110/owners-consult/" in offers_list
-    assert "/go/katazuke-center/owners-consult/" in offers_list
-    pending_at = offers_list.index("準備中")
-    assert offers_list.index("/go/kaitai-110/owners-consult/") < pending_at
-    assert offers_list.index("/go/katazuke-center/owners-consult/") < pending_at
+    assert "準備中" in offers_list
+    assert "/go/" not in offers_list
+    assert "data-ad-notice" not in owners
 
     assert "解体までの流れ" in owners
-    assert 'rel="sponsored noopener"' in owners
     assert 'data-generated="sitemill.charts"' in owners
     assert "/owners/nagano/" in owners
     assert "data-sitemill-trust" in owners and "空き家アトラス 運営" in owners
@@ -120,6 +113,23 @@ def test_owners_page_prioritizes_consult_and_subsidies_with_ad_disclosure(
 
     problems, _ = ad_check.check(dist)
     assert problems == []
+
+
+def test_adsense_client_id_injects_script_and_privacy_disclosure(
+    ws: Workspace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ADSENSE_CLIENT_ID を設定すると Auto Ads スクリプトとプライバシー表記が出力される。"""
+    monkeypatch.setenv("ADSENSE_CLIENT_ID", "ca-pub-1234567890123456")
+    commands.cmd_build(commands.Runtime(ws=ws, service=service))
+    dist = ws.dist_dir
+    home = (dist / "index.html").read_text(encoding="utf-8")
+    about = (dist / "about/index.html").read_text(encoding="utf-8")
+    expected_src = (
+        "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
+        "?client=ca-pub-1234567890123456"
+    )
+    assert expected_src in home
+    assert "Google AdSense" in about
 
 
 def test_owners_pref_page_compresses_header_and_preserves_ad_and_official_links(

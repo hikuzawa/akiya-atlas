@@ -186,8 +186,8 @@ OFFERS: tuple[Offer, ...] = (
         name="どんな構造の建物でもお任せください！【解体工事110番】",
         advertiser="シェアリングテクノロジー株式会社",
         program_id="s00000015223012",
-        # テキスト素材の計測 URL。バナー素材とは a8mat が別なので、テキスト導線にはこちらを使う
-        url="https://px.a8.net/svt/ejp?a8mat=4BC9F9+52S3HU+39GM+1ZG8B6",
+        # 2026-12-12 方針B: API非対応ASPは停止しGoogle AdSense API自動計測へ一本化
+        url=None,
         landing_prefix="https://aff.life-110.com/?st_site=kaitai_kouji&st_aff=a8",
         reward_condition="WEB または電話申込後、30 日以内に見積もり対応加盟店の手配完了",
         cookie_days=90,
@@ -217,7 +217,8 @@ OFFERS: tuple[Offer, ...] = (
         name="空き家片付けセンター｜空き家の相談・空き家買取・残置物撤去等の申込",
         advertiser="株式会社つなぐ",
         program_id="6468",
-        url="https://af.moshimo.com/af/c/click?a_id=5801836&p_id=6468&pc_id=18273&pl_id=82753",
+        # 2026-12-12 方針B: API非対応ASPは停止しGoogle AdSense API自動計測へ一本化
+        url=None,
         landing_prefix="https://akiyakatadzuke.com/",
         reward_condition=(
             "問い合わせ（申込）完了時。承認は本人確認のうえ成約・入金まで（承認期限 30 日）"
@@ -252,7 +253,8 @@ OFFERS: tuple[Offer, ...] = (
         # 屋号は Hoan Home。運営会社は公式サイトの会社概要で確認した（2026-09-16）
         advertiser="SMホールディングス株式会社",
         program_id="7704",
-        url="https://af.moshimo.com/af/c/click?a_id=5803570&p_id=7704&pc_id=22304&pl_id=96008",
+        # 2026-12-12 方針B: API非対応ASPは停止しGoogle AdSense API自動計測へ一本化
+        url=None,
         landing_prefix="https://hoanhome-sapporo.com/",
         reward_condition=(
             "問い合わせ（見積依頼）完了時に計測。承認は広告主が契約成立を確認してから"

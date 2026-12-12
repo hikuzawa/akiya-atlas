@@ -7,9 +7,19 @@
 
 from __future__ import annotations
 
+import pytest
 from tools.report_clicks import report
 
 from akiya_atlas import affiliates
+from akiya_atlas.affiliates import Offer
+
+
+@pytest.fixture(autouse=True)
+def _sample_active_offer(monkeypatch: pytest.MonkeyPatch) -> None:
+    """report_clicks の集計ロジック検証用に 1 案件だけ計測 URL を仮設定する。"""
+    base = next(o for o in affiliates.OFFERS if o.id == "kaitai-110")
+    sample = Offer(**{**vars(base), "url": "https://px.a8.net/svt/ejp?a8mat=TEST"})
+    monkeypatch.setattr(affiliates, "OFFERS", (sample,))
 
 
 def _path_of(index: int = 0) -> str:

@@ -68,6 +68,7 @@ def _pending_offers() -> tuple[Offer, ...]:
 def ws(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Workspace:
     monkeypatch.delenv("GOOGLE_MAPS_EMBED_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ADSENSE_CLIENT_ID", raising=False)
     shutil.copy(REPO / "site.toml", tmp_path / "site.toml")
     shutil.copytree(REPO / "templates", tmp_path / "templates")
     shutil.copytree(REPO / "static", tmp_path / "static")
@@ -102,7 +103,14 @@ def test_one_offer_per_kind_in_a_slot() -> None:
         pending = (Offer(**{**vars(base), "url": None}), Offer(**{**vars(other), "url": None}))
         mp.setattr(affiliates, "OFFERS", pending)
         assert affiliates.offers_for("owners-flow-demolition") == []  # 契約前は出ない
-        mp.setattr(affiliates, "OFFERS", (base, Offer(**{**vars(other), "url": TRACKING})))
+        mp.setattr(
+            affiliates,
+            "OFFERS",
+            (
+                Offer(**{**vars(base), "url": TRACKING}),
+                Offer(**{**vars(other), "url": TRACKING}),
+            ),
+        )
         chosen = affiliates.offers_for("owners-flow-demolition")
         assert [o.id for o in chosen] == ["kaitai-other"]  # rank 5 < 10
 
