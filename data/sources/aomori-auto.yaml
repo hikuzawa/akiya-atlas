@@ -1025,7 +1025,7 @@ sources:
     prefecture: 青森県
     prefecture_slug: aomori
     slug: '024503'
-    bank_url: https://www.vill.shingo.aomori.jp/news/post-31387/
+    bank_url: https://www.vill.shingo.aomori.jp/live/touroku/page-23698/
     bank_status: info
     extract_pending: false
     map_query: 青森県新郷村
@@ -1033,4 +1033,9 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.vill.shingo.aomori.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.vill.shingo.aomori.jp/
-    checked_on: '2026-09-11'
+    checked_on: '2026-12-13'
+  external_links:
+  - label: https://www.akiya-athome.jp/
+    url: https://shingo-v02450.akiya-athome.jp/
+  - label: https://www.homes.co.jp/akiyabank/
+    url: https://www.homes.co.jp/akiyabank/
