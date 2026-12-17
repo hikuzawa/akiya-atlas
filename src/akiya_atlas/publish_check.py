@@ -42,6 +42,7 @@ from akiya_atlas.service import crawls_listings
 from akiya_atlas.takedown import TakedownList, in_scope
 
 OVERRIDES = Path("data/reference/municipal_overrides.json")
+NON_LISTING_SUBDIRS = frozenset({"simulation"})
 _NOINDEX = re.compile(r"""<meta\s+name=["']robots["']\s+content=["'][^"']*noindex""", re.I)
 _LOC = re.compile(r"<loc>([^<]+)</loc>")
 # トップのリード文。「巡回している市町村数」を公言している場所（ADR 0015）
@@ -159,7 +160,11 @@ def check_data(ws: Workspace, loaded: Loaded | None = None) -> list[str]:
 def _listing_pages(dist: Path, muni_path: str) -> list[Path]:
     """市町村の配下にある物件ページ（/<県>/<市町村>/<物件>/index.html）。"""
     base = dist / muni_path
-    return sorted(p for p in base.glob("*/index.html")) if base.is_dir() else []
+    if not base.is_dir():
+        return []
+    return sorted(
+        p for p in base.glob("*/index.html") if p.parent.name not in NON_LISTING_SUBDIRS
+    )
 
 
 def _indexable(page: Path) -> bool:
@@ -192,7 +197,10 @@ def check_dist(
             if _indexable(p)
         ]
         prefix = "/" + muni_path
-        found += [u for u in in_sitemap if u.startswith(prefix) and u != prefix]
+        non_listing = {f"{prefix}{sub}/" for sub in NON_LISTING_SUBDIRS}
+        found += [
+            u for u in in_sitemap if u.startswith(prefix) and u != prefix and u not in non_listing
+        ]
         return sorted(set(found))
 
     # 1. 物件ページを巡回していない情報源の物件

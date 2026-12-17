@@ -26,6 +26,7 @@ from akiya_atlas import affiliates
 from akiya_atlas.data import Dataset
 from akiya_atlas.env_config import resolve_adsense_client_id, resolve_ga4_measurement_id
 from akiya_atlas.schema import FIELD_LABELS, Listing, Municipality, Subsidy
+from akiya_atlas.simulation import build_simulation_pages, simulation_url_path
 
 PRICE_EDGES = [1_000_000, 3_000_000, 5_000_000, 10_000_000]
 PRICE_LABELS = ["100万円未満", "100〜300万円", "300〜500万円", "500〜1,000万円", "1,000万円以上"]
@@ -64,6 +65,7 @@ class Ctx:
     ga4_id: str | None = None
     adsense_client_id: str | None = None
     hidden: tuple[str, ...] = ()  # 取り下げ依頼で非表示にするページのパス
+    has_simulation_hub: bool = False
 
     @property
     def base_context(self) -> dict[str, Any]:
@@ -77,6 +79,7 @@ class Ctx:
             "adsense_client_id": self.adsense_client_id,
             "has_adsense": bool(self.adsense_client_id),
             "has_maps": bool(self.maps_key),  # 地図を埋め込むかどうか（Cookie の記載が変わる）
+            "has_simulation_hub": self.has_simulation_hub,
             "contact_label": getattr(op, "contact_label", None) or "お問い合わせフォーム",
         }
 
@@ -643,6 +646,8 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
         """その県の所有者向けページ。無ければ全国のページに送る。"""
         return f"/owners/{pref_slug}/" if pref_slug in owner_pages else "/owners/"
 
+    sim_pages, sim_muni_ids = build_simulation_pages(ctx, owners_url_fn=_owners_url)
+
     pref_rows = []
     for slug, name in ds.prefectures():
         munis = ds.municipalities_in(slug)
@@ -954,7 +959,7 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                 description=f"{name}で巡回している一次情報の出典、取得日時、巡回方針、ライセンス判定。",
                 context={
                     "prefecture": {"slug": slug, "name": name},
-                    "sources": [source_row(ctx, s) for s in srcs],
+                    "sources": [source_row(ctx, s, sim_muni_ids=sim_muni_ids) for s in srcs],
                 },
                 trust_signals=trust(
                     ctx,
@@ -1015,6 +1020,7 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
             noindex=True,
         )
     )
+    pages.extend(sim_pages)
     return pages
 
 
@@ -1051,7 +1057,9 @@ def subsidy_kind_counts(ctx: Ctx) -> list[dict[str, Any]]:
     return [{"kind": k, "count": v} for k, v in sorted(counts.items(), key=lambda kv: -kv[1])]
 
 
-def source_row(ctx: Ctx, src: Source) -> dict[str, Any]:
+def source_row(
+    ctx: Ctx, src: Source, *, sim_muni_ids: set[str] | None = None
+) -> dict[str, Any]:
     muni = ctx.ds.muni_by_source.get(src.id)
     ev = src.operator_evidence
     return {
@@ -1059,6 +1067,11 @@ def source_row(ctx: Ctx, src: Source) -> dict[str, Any]:
         "name": src.name,
         "municipality": muni.name if muni else "",
         "municipality_url": f"/{muni.path}" if muni else None,
+        "simulation_url": (
+            simulation_url_path(muni)
+            if muni and sim_muni_ids and muni.id in sim_muni_ids
+            else None
+        ),
         "operator": src.operator,
         "operator_kind": {
             "municipality": "自治体",

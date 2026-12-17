@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="breadcrumb" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li>費用試算・近隣比較</li></ol></nav>
+<div class="page-head narrow">
+  <h1>市町村別 空き家 実質負担額試算・近隣比較</h1>
+  <p class="sub">実在する物件価格または引用済み補助金上限額が収録されている {{ total_prefectures|number }} 都道府県・{{ total_municipalities|number }} 市町村の試算ページ一覧です（推測値なし）。</p>
+</div>
+
+{% for pref in prefectures %}
+<section class="section narrow" aria-labelledby="sim-pref-{{ pref.slug }}">
+  {{ ui.section_head("sim-pref-" ~ pref.slug, pref.name, pref["items"]|length ~ " 市町村") }}
+  <ul class="muni-chips listed">
+    {% for item in pref["items"] %}
+    <li><a href="{{ item.url }}">{{ item.name }}{% if item.active_count %}<span class="n">{{ item.active_count|number }}件</span>{% elif item.max_cap_text %}<span class="n">上限{{ item.max_cap_text }}</span>{% endif %}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endblock %}

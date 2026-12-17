@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block hero %}
+<div class="hero">
+  <div class="container hero-inner">
+    <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li><a href="/{{ muni.prefecture_slug }}/">{{ muni.prefecture }}</a></li><li><a href="/{{ muni.path }}">{{ muni.name }}</a></li><li>費用試算</li></ol></nav>
+    <h1>{{ muni.name }}の空き家 実質負担額試算・近隣比較</h1>
+    <p class="note">{% if updated_label %}一次データ確認 <span data-sitemill-volatile>{{ updated_label }}</span> ・ {% endif %}物件価格・補助上限は自治体公式の抽出値（推測値なし）</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<style>
+.sim-box{display:grid;gap:12px}
+.sim-result{background:var(--navy-50);border-left:5px solid var(--accent);border-radius:var(--radius);padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 14px}
+.sim-result .k{font-size:.9rem;font-weight:700;color:var(--ink-2)}
+.sim-result .v{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:800;color:var(--accent-ink);font-variant-numeric:tabular-nums;line-height:1.15}
+.sim-formula{width:100%;font-size:.88rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.sim-grid{display:grid;gap:10px}
+@media(min-width:48rem){.sim-grid{grid-template-columns:1fr 1fr}}
+.sim-field{display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+.sim-field label{font-weight:700;color:var(--ink)}
+.sim-field select,.sim-field input[type="number"]{padding:8px 10px;min-height:44px;font:inherit;font-size:.95rem;border:2px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
+.sim-field input[type="range"]{width:100%;min-height:36px;accent-color:var(--navy)}
+.sim-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.sim-chip{padding:4px 10px;min-height:36px;font:inherit;font-size:.84rem;font-weight:700;border:1px solid var(--navy);border-radius:999px;background:var(--surface);color:var(--navy);cursor:pointer}
+.sim-chip[aria-pressed="true"]{background:var(--navy);color:#fff}
+.sim-actions{display:flex;flex-wrap:wrap;gap:8px}
+.sim-actions .btn{flex:1 1 220px;min-height:44px;padding:9px 14px;font-size:.94rem}
+.sim-sub-note{font-size:.85rem;color:var(--ink-2);background:var(--accent-50);padding:8px 10px;border-radius:8px}
+.sim-cur{background:var(--navy-50);font-weight:700}
+</style>
+
+<section class="surface sim-box" aria-labelledby="sim-title">
+  <h2 id="sim-title" class="visually-hidden">実質自己負担額シミュレーション</h2>
+  <div class="sim-result" aria-live="polite">
+    <span class="k">実質自己負担額の目安（任意入力の試算）</span>
+    <span class="v" id="sim-net">{{ initial_net_yen|yen }}</span>
+    <span class="sim-formula" id="sim-formula">物件価格 {{ initial_price_yen|yen }} ＋ 任意改修費 0円 − 補助上限 {{ initial_cap_yen|yen }}</span>
+  </div>
+
+  <div class="sim-grid">
+    <div class="sim-field">
+      {% if priced_listings %}
+      <label for="sim-listing">1. 実在物件の価格（掲載 {{ active_count|number }} 件中・価格確定 {{ priced_listings|length|number }} 件）</label>
+      <select id="sim-listing">
+        {% for item in priced_listings %}
+        <option value="{{ item.price_yen }}" data-url="{{ item.url }}"{% if loop.first %} selected{% endif %}>No.{{ item.no }} / {{ item.price_text }}{% if item.built_year %} / {{ item.built_year }}年築{% endif %}{% if item.floor_area %} / {{ item.floor_area }}{% endif %}</option>
+        {% endfor %}
+        <option value="custom" data-url="">任意の価格を手入力する（万円）</option>
+      </select>
+      <div id="sim-custom-wrap" hidden>
+        <label for="sim-custom-price" class="meta">任意の物件価格（万円・ユーザー入力）</label>
+        <input id="sim-custom-price" type="number" min="0" max="10000" step="10" value="{{ (initial_price_yen // 10000) if initial_price_yen else 0 }}">
+      </div>
+      <div class="meta">選択物件: <a id="sim-listing-link" href="{{ initial_listing.url }}">{{ initial_listing.title }}（詳細へ）</a></div>
+      {% else %}
+      <label for="sim-custom-price">1. 仮の物件価格（任意入力・初期値 0万円）</label>
+      <input id="sim-custom-price" type="number" min="0" max="10000" step="10" value="0">
+      <div class="meta">本サイトの一次データに物件価格は未収録です。最新物件は <a href="{{ muni.bank_url }}" rel="noopener" target="_blank">{{ muni.name }}公式{{ ui.icon("ext") }}</a> でご確認ください。</div>
+      {% endif %}
+    </div>
+
+    <div class="sim-field">
+      <label for="sim-reno">2. 改修費（ユーザー任意入力・初期値 <span id="sim-reno-label">0円</span>）</label>
+      <input id="sim-reno" type="range" min="0" max="1000" step="10" value="0">
+      <div class="sim-chips" role="group" aria-label="改修費の任意入力プリセット">
+        <button type="button" class="sim-chip" data-reno-man="0" aria-pressed="true">0円</button>
+        <button type="button" class="sim-chip" data-reno-man="100" aria-pressed="false">+100万円</button>
+        <button type="button" class="sim-chip" data-reno-man="300" aria-pressed="false">+300万円</button>
+        <button type="button" class="sim-chip" data-reno-man="500" aria-pressed="false">+500万円</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-field">
+    {% if sim_subsidies %}
+    <label for="sim-subsidy">3. {{ muni.name }}の補助制度（引用上限額・公式ページから機械抽出）</label>
+    <select id="sim-subsidy">
+      {% for sub in sim_subsidies %}
+      <option value="{{ sub.cap_yen }}" data-quote="{{ sub.amount_text or '' }}" data-url="{{ sub.url }}" data-name="{{ sub.name }}"{% if initial_subsidy and sub.name == initial_subsidy.name %} selected{% endif %}>[{{ sub.scope }}・{{ sub.kind }}] {{ sub.name }}（上限 {{ sub.cap_text }}）{% if sub.closed %} ※募集終了{% endif %}</option>
+      {% endfor %}
+      <option value="0" data-quote="" data-url="" data-name="">補助金を使わない（0円）</option>
+    </select>
+    <div class="sim-sub-note" id="sim-sub-note">{% if initial_subsidy %}引用原文: 「{{ initial_subsidy.amount_text }}」 — <a id="sim-sub-link" href="{{ initial_subsidy.url }}" rel="noopener" target="_blank">公式要綱を確認{{ ui.icon("ext") }}</a>{% endif %}</div>
+    {% else %}
+    <span class="meta"><strong>3. {{ muni.name }}の補助上限額: 公式要確認／未収録</strong>（試算は補助 0円 で計算。対象要件・最新予算は自治体公式ページをご確認ください）</span>
+    {% endif %}
+  </div>
+
+  <div class="sim-actions">
+    {{ ui.ext_link(muni.bank_url, muni.name ~ "の" ~ muni.bank_label ~ "（公式）") }}
+    <a class="btn btn-secondary" href="/{{ muni.path }}">{{ muni.name }}の物件・詳細ページへ</a>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="compare-title">
+  {{ ui.section_head("compare-title", muni.prefecture ~ "の近隣市町村との一次データ比較", "抽出済みの実測値のみ表示") }}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>市町村</th>
+          <th class="num">掲載数</th>
+          <th>売買価格帯（一次データ）</th>
+          <th>補助制度・引用上限</th>
+          <th>比較・試算</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in peers %}
+        <tr{% if row.is_current %} class="sim-cur"{% endif %}>
+          <td><a href="{{ row.muni_url }}">{{ row.name }}</a>{% if row.is_current %} <span class="badge badge-info">現在</span>{% endif %}</td>
+          <td class="num">{% if row.crawled %}{{ row.active_count|number }}件{% else %}公式確認{% endif %}</td>
+          <td>{% if row.price_range %}{{ row.price_range }}{% if row.price_median %}（中央 {{ row.price_median }}）{% endif %}{% else %}未収録{% endif %}</td>
+          <td>{% if row.max_cap_text %}最大 {{ row.max_cap_text }}（{{ row.subsidy_count }}件）{% elif row.subsidy_count %}{{ row.subsidy_count }}件（上限要確認）{% else %}未収録{% endif %}</td>
+          <td>{% if row.is_current %}このページ{% elif row.sim_url %}<a href="{{ row.sim_url }}">試算を見る</a>{% else %}<a href="{{ row.muni_url }}">市町村ページ</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if subsidies %}
+<section class="section" aria-labelledby="subsidy-quotes-title">
+  {{ ui.section_head("subsidy-quotes-title", muni.name ~ "の補助制度（一次情報引用）", subsidies|length ~ " 件", accent=true) }}
+  <ul class="subsidy-cards">
+    {% for s in subsidies %}
+    <li class="subsidy-card">
+      <div class="badges">
+        <span class="badge badge-plain">{{ s.scope }}</span>
+        <span class="badge badge-accent">{{ s.kind }}</span>
+        {% if s.closed %}<span class="badge badge-mute">募集終了</span>{% elif s.stale %}<span class="badge badge-warn">情報が古い可能性</span>{% endif %}
+      </div>
+      <div class="name"><a href="{{ s.url }}" rel="noopener" target="_blank">{{ s.name }}{{ ui.icon("ext") }}</a></div>
+      <div class="desc">{% if s.amount_text %}金額引用: {{ s.amount_text }}{% else %}上限額は公式要確認{% endif %}</div>
+      <div class="foot">
+        {% if s.cap_text %}<span>試算上限: {{ s.cap_text }}</span>{% endif %}
+        {% if s.checked_on %}<span data-sitemill-volatile>確認日 {{ s.checked_on }}</span>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="section">
+  <p class="meta"><a href="/{{ muni.path }}">{{ muni.name }}の空き家バンクへ戻る</a> ／ <a href="/{{ muni.prefecture_slug }}/">{{ muni.prefecture }}の一覧</a> ／ <a href="/simulation/">全国の試算対応市町村</a> ／ <a href="{{ owners_url }}">所有者向けの案内</a></p>
+</section>
+
+<script>
+(function(){
+  function fmtYen(n){
+    if(n<=0)return "0円";
+    var man=Math.floor(n/10000),rem=n%10000;
+    if(man>=1&&rem===0)return man.toLocaleString("ja-JP")+"万円";
+    return n.toLocaleString("ja-JP")+"円";
+  }
+  var selListing=document.getElementById("sim-listing");
+  var customWrap=document.getElementById("sim-custom-wrap");
+  var customPrice=document.getElementById("sim-custom-price");
+  var listingLink=document.getElementById("sim-listing-link");
+  var renoRange=document.getElementById("sim-reno");
+  var renoLabel=document.getElementById("sim-reno-label");
+  var chips=document.querySelectorAll("[data-reno-man]");
+  var selSub=document.getElementById("sim-subsidy");
+  var subNote=document.getElementById("sim-sub-note");
+  var netEl=document.getElementById("sim-net");
+  var formulaEl=document.getElementById("sim-formula");
+
+  function currentPrice(){
+    if(selListing){
+      if(selListing.value==="custom"){
+        if(customWrap)customWrap.hidden=false;
+        if(listingLink)listingLink.parentElement.hidden=true;
+        return Math.max(0,parseInt(customPrice&&customPrice.value||"0",10)||0)*10000;
+      }
+      if(customWrap)customWrap.hidden=true;
+      var opt=selListing.options[selListing.selectedIndex];
+      if(listingLink&&opt&&opt.dataset.url){
+        listingLink.parentElement.hidden=false;
+        listingLink.href=opt.dataset.url;
+        listingLink.textContent=opt.text.split(" / ")[0]+"（物件詳細へ）";
+      }
+      return Math.max(0,parseInt(selListing.value||"0",10)||0);
+    }
+    return Math.max(0,parseInt(customPrice&&customPrice.value||"0",10)||0)*10000;
+  }
+
+  function update(){
+    var price=currentPrice();
+    var renoMan=Math.max(0,parseInt(renoRange&&renoRange.value||"0",10)||0);
+    var reno=renoMan*10000;
+    if(renoLabel)renoLabel.textContent=fmtYen(reno);
+    chips.forEach(function(btn){
+      btn.setAttribute("aria-pressed",String(parseInt(btn.dataset.renoMan,10)===renoMan));
+    });
+    var cap=0;
+    if(selSub){
+      var sopt=selSub.options[selSub.selectedIndex];
+      cap=Math.max(0,parseInt(selSub.value||"0",10)||0);
+      if(subNote){
+        if(sopt&&sopt.dataset.quote){
+          subNote.hidden=false;
+          subNote.textContent="引用原文: 「"+sopt.dataset.quote+"」 — ";
+          var a=document.createElement("a");
+          a.href=sopt.dataset.url||"#";
+          a.rel="noopener";a.target="_blank";
+          a.textContent="公式要綱を確認";
+          subNote.appendChild(a);
+        }else{
+          subNote.hidden=true;
+        }
+      }
+    }
+    var net=Math.max(0,price+reno-cap);
+    if(netEl)netEl.textContent=fmtYen(net);
+    if(formulaEl){
+      formulaEl.textContent="物件価格 "+fmtYen(price)+" ＋ 任意改修費 "+fmtYen(reno)+" − 補助上限 "+fmtYen(cap);
+    }
+  }
+
+  if(selListing)selListing.addEventListener("change",update);
+  if(customPrice)customPrice.addEventListener("input",update);
+  if(renoRange)renoRange.addEventListener("input",update);
+  if(selSub)selSub.addEventListener("change",update);
+  chips.forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(renoRange){renoRange.value=btn.dataset.renoMan||"0";}
+      update();
+    });
+  });
+  update();
+})();
+</script>
+{% endblock %}

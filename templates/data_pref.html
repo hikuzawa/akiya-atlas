@@ -12,7 +12,7 @@
   {{ ui.section_head("sources-title", prefecture.name ~ "の出典", sources|length ~ " 件") }}
   {% for s in sources %}
   <article class="surface source">
-    <h3>{{ s.name }}{% if s.municipality_url %}（<a href="{{ s.municipality_url }}">{{ s.municipality }}</a>）{% endif %}</h3>
+    <h3>{{ s.name }}{% if s.municipality_url %}（<a href="{{ s.municipality_url }}">{{ s.municipality }}</a>{% if s.simulation_url %}・<a href="{{ s.simulation_url }}">費用試算</a>{% endif %}）{% endif %}</h3>
     <dl class="facts">
       <div class="row"><dt>運営主体</dt><dd>{{ s.operator }}（{{ s.operator_kind }}）</dd></div>
       {% if s.evidence %}
