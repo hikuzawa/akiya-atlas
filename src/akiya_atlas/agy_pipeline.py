@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from sitemill import commands
+from sitemill.build.site import SiteBuilder
 from sitemill.diff.state import CrawlState
 from sitemill.extract.llm.base import LLMProvider
 from sitemill.metrics.reports import new_report, save_report
@@ -42,6 +43,9 @@ DATA_COMMIT_PATHS = (
     "data/reference/takedowns.json",
 )
 DEFAULT_DAILY_EXTRACT_LIMIT = 20
+TEMPLATE_ENV_DEFAULTS: dict[str, Any] = {
+    "has_simulation_hub": False,
+}
 
 
 @dataclass
@@ -146,6 +150,24 @@ def _check_public_urls(ws: Workspace) -> list[str]:
     spec.loader.exec_module(mod)
     problems, _ = mod.check(ws.root / "site.toml", ws.dist_dir, expect_base=ws.site.base_url)
     return list(problems)
+
+
+def build_site_for_sync(rt: commands.Runtime, *, track_lastmod: bool = True) -> RunReport:
+    """同期パイプライン用のビルドを実行し、Jinja2 グローバル既定値を安全に補完する。"""
+    report = new_report(rt.service.id, "build")
+    builder = SiteBuilder(rt.ws, rt.service, track_lastmod=track_lastmod)
+    for key, default_val in TEMPLATE_ENV_DEFAULTS.items():
+        builder.env.globals.setdefault(key, default_val)
+    result = builder.build()
+    report.bump("build", "pages", result.pages)
+    report.bump("build", "files", len(result.files))
+    report.bump("build", "lastmod_changed", result.lastmod_changed)
+    report.bump("build", "lastmod_added", result.lastmod_added)
+    report.bump("build", "lastmod_kept", result.lastmod_kept)
+    report.bump("build", "lastmod_relearned", result.lastmod_relearned)
+    report.notes.extend(result.warnings)
+    save_report(rt.ws.runs_dir, report)
+    return report
 
 
 def _deploy_dist(ws: Workspace, *, pushed: bool) -> str:
@@ -360,7 +382,7 @@ def run_agy_daily_pipeline(
                 print(f"[agy-sync] recheck warning: {recheck_exc}", flush=True)
 
         # ビルドと全公開前検査
-        build_rep = commands.cmd_build(rt)
+        build_rep = build_site_for_sync(rt)
         built_pages = int(build_rep.stages.get("build", {}).get("pages", 0))
 
         url_problems = _check_public_urls(ws)

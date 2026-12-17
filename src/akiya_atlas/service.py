@@ -46,6 +46,9 @@ FIELD_KEYS = (
     "status_text",
 )
 STALE_AFTER_DAYS = 30
+DEFAULT_TEMPLATE_CONTEXT: dict[str, Any] = {
+    "has_simulation_hub": False,
+}
 
 
 # 題名・要約に混じる地番らしき数字（「宮前3-15の一部」）。価格帯の「300-500万円」も巻き込むが、
@@ -607,7 +610,11 @@ class AkiyaAtlasService:
         return dups
 
     def pages(self, ws: Workspace, *, now: datetime) -> list[Page]:
-        return pages.build_pages(ws, Dataset.load(ws), now=now)
+        built = pages.build_pages(ws, Dataset.load(ws), now=now)
+        for page in built:
+            for key, default_val in DEFAULT_TEMPLATE_CONTEXT.items():
+                page.context.setdefault(key, default_val)
+        return built
 
     def search_index(self, ws: Workspace) -> Any:
         return pages.search_index(ws, Dataset.load(ws))
