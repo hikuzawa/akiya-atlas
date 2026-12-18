@@ -17,6 +17,17 @@
 <a class="{{ cls }}" href="{{ url }}" rel="noopener" target="_blank">{{ label }}{{ icon("ext") }}<span class="visually-hidden">（外部サイトが開きます）</span></a>
 {%- endmacro %}
 
+{# dict（mapping）でもモデルでも simulation_url を安全に取得する（StrictUndefined 対応） #}
+{% macro safe_sim_url(obj) -%}
+{%- if obj is defined and obj is not none -%}
+  {%- if obj is mapping -%}
+    {{- obj.get("simulation_url") or "" -}}
+  {%- elif obj.simulation_url is defined and obj.simulation_url -%}
+    {{- obj.simulation_url -}}
+  {%- endif -%}
+{%- endif -%}
+{%- endmacro %}
+
 {# 広告（アフィリエイトリンク）を含むページの明示。景品表示法のステマ規制と A8 の掲載規約で、
    広告であることを一般消費者が容易に判別できる位置に出す必要があるため、本文の冒頭かつ
    最初の広告リンクより前に置く。渡すのは「そのページに実際に出る案件」だけ（affiliates.page_offers）。
@@ -159,6 +170,7 @@
 
 {# 市町村カード（都道府県ページ）。m は pages.muni_row の行 #}
 {% macro muni_card(m) -%}
+{% set sim_url = safe_sim_url(m)|trim %}
 <li class="card muni-card">
   <div class="count">{{ m.count|number }}<small>件</small></div>
   <div class="card-title"><a href="{{ m.url }}">{{ m.name }}</a></div>
@@ -170,6 +182,7 @@
       {% if m.subsidy_migration %}{{ badge("ok", "移住補助") }}{% endif %}
       {% if m.subsidy_renovation %}{{ badge("ok", "改修補助") }}{% endif %}
       {% if m.subsidy_demolition %}{{ badge("ok", "解体補助") }}{% endif %}
+      {% if sim_url %}<a class="badge badge-info" href="{{ sim_url }}">費用試算</a>{% endif %}
     </div>
     <span data-sitemill-volatile>取得 {{ m.last_fetched }}</span>
   </div>
@@ -212,16 +225,26 @@
 {%- endmacro %}
 
 {# 巡回していない市町村の状態カード #}
-{% macro status_card(muni) -%}
+{% macro status_card(muni, owners_url=none, sim_url="", has_simulation_hub=false) -%}
+{% set bank_status = muni.get("bank_status", "none") if muni is mapping else (muni.bank_status if muni.bank_status is defined else "none") %}
+{% set bank_label = muni.get("bank_label", "空き家バンク") if muni is mapping else (muni.bank_label if muni.bank_label is defined else "空き家バンク") %}
+{% set bank_note = muni.get("bank_note", "") if muni is mapping else (muni.bank_note if muni.bank_note is defined and muni.bank_note else "") %}
+{% set resolved_sim = (sim_url or safe_sim_url(muni))|trim %}
 <div class="notice status-card" role="note">
   <p class="st-title">
-    {%- if muni.bank_status == "info" -%}空き家バンクは登録制で、物件は登録した人だけに案内しています
-    {%- elif muni.bank_status == "third_party_only" -%}物件は民間の不動産サイトで公開されています
-    {%- elif muni.bank_status == "spa_unsupported" -%}物件ページの形式に本サイトがまだ対応していません
+    {%- if bank_status == "info" -%}空き家バンクは登録制で、物件は登録した人だけに案内しています
+    {%- elif bank_status == "third_party_only" -%}物件は民間の不動産サイトで公開されています
+    {%- elif bank_status == "spa_unsupported" -%}物件ページの形式に本サイトがまだ対応していません
     {%- else -%}空き家バンクの物件ページを確認できませんでした{%- endif -%}
   </p>
-  {% if muni.bank_note %}<p>{{ muni.bank_note }}</p>{% endif %}
-  <p class="primary-link">{{ ext_link(muni.bank_url, muni.name ~ "の" ~ muni.bank_label ~ "（公式）を見る") }}</p>
+  {% if bank_note and ("PDF" in bank_note or "検索画面" in bank_note) %}<p>{{ bank_note }}</p>{% endif %}
+  <p class="primary-link">{{ ext_link(muni.bank_url, muni.name ~ "の" ~ bank_label ~ "（公式）を見る") }}</p>
+  <p class="meta">
+    <a href="/{{ muni.prefecture_slug }}/">{{ muni.prefecture }}の他市町村を比較</a>
+    {%- if owners_url %} ／ <a href="{{ owners_url }}">{{ muni.prefecture }}の補助制度一覧</a>{% endif -%}
+    {%- if resolved_sim %} ／ <a href="{{ resolved_sim }}">実質負担額を試算</a>
+    {%- elif has_simulation_hub %} ／ <a href="/simulation/#sim-pref-{{ muni.prefecture_slug }}">{{ muni.prefecture }}の費用試算・比較</a>{% endif -%}
+  </p>
 </div>
 {%- endmacro %}
 

@@ -4,6 +4,7 @@
 {% set zero_munis = crawled|selectattr("count", "eq", 0)|list %}
 {% set total = stats.listings %}
 {% set fetched = (open_munis|map(attribute="last_fetched")|list)[0] if open_munis else none %}
+{% set has_sim_hub = has_simulation_hub | default(false) %}
 {% block bodyclass %} class="has-pagebar"{% endblock %}
 
 {% block hero %}
@@ -35,7 +36,13 @@
   <div class="htile is-accent"><span class="k">補助制度あり</span><span class="v">{{ stats.subsidy_municipalities|number }}<span class="u">市町村</span></span></div>
 </div>
 
-<p class="meta page-note">掲載件数は本サイト確認分（自治体公式ページと異なる場合があります）。</p>
+<p class="meta page-note">
+  {%- if stats.price_min is defined and stats.price_min is not none -%}売買最安 {{ stats.price_min|yen }}{% if stats.price_median is defined and stats.price_median is not none and stats.price_median != stats.price_min %}・中央 {{ stats.price_median|yen }}{% endif %} ／ {% endif -%}
+  {%- if stats.free is defined and stats.free -%}無償 {{ stats.free|number }}件 ／ {% endif -%}
+  {%- if stats.subsidy_municipalities %}<a href="/owners/{{ prefecture.slug }}/">{{ prefecture.name }}の補助制度一覧</a>{% else %}<a href="/owners/">全国の補助制度</a>{% endif -%}
+  {%- if has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ prefecture.slug }}">費用試算・近隣比較</a>{% endif -%}
+  （本サイト確認分）
+</p>
 
 {% set top_munis = open_munis[:5] %}
 {% if top_munis %}
@@ -47,6 +54,7 @@
   {% endif %}
   <ol class="top-munis">
     {% for m in top_munis %}
+    {% set m_sim_url = ui.safe_sim_url(m)|trim %}
     <li>
       <a class="top-muni" href="{{ m.url }}">
         <span class="rank" aria-hidden="true">{{ loop.index }}</span>
@@ -55,6 +63,7 @@
           <span class="detail">
             <span>売買 {{ m.sale|number }} ／ 賃貸 {{ m.rent|number }}</span>
             {% if m.subsidy_migration or m.subsidy_renovation or m.subsidy_demolition %}<span class="badge badge-accent">補助金あり</span>{% endif %}
+            {% if m_sim_url %}<span class="badge badge-info">試算対応</span>{% endif %}
           </span>
         </span>
         <span class="count">{{ m.count|number }}<small>件</small></span>
@@ -108,7 +117,7 @@
 {% set third_munis = municipalities|selectattr("bank_status", "eq", "third_party_only")|list %}
 {% set spa_munis = municipalities|selectattr("bank_status", "eq", "spa_unsupported")|list %}
 <section class="section" aria-labelledby="others-title">
-  {{ ui.section_head("others-title", "その他の市町村", "本サイトで物件を要約していない市町村。公式ページへのリンクを載せています") }}
+  {{ ui.section_head("others-title", "その他の市町村", "公式リンクのみの市町村") }}
   {% if zero_munis %}
   <details class="fold">
     <summary>巡回中で、いま掲載物件が 0 件 <span class="count">（{{ zero_munis|length }}）</span></summary>
@@ -118,29 +127,25 @@
   {% if info_munis %}
   <details class="fold">
     <summary>登録制で物件を案内している <span class="count">（{{ info_munis|length }}）</span></summary>
-    <div class="fold-body"><p class="meta">空き家バンクに利用登録した人にだけ物件を案内する方式です。市町村ページから公式ページへ進めます。</p>
-    <ul class="link-list">{% for m in info_munis %}<li><a href="{{ m.url }}">{{ m.name }}</a></li>{% endfor %}</ul></div>
+    <div class="fold-body"><ul class="link-list">{% for m in info_munis %}<li><a href="{{ m.url }}">{{ m.name }}</a></li>{% endfor %}</ul></div>
   </details>
   {% endif %}
   {% if none_munis %}
   <details class="fold">
     <summary>物件ページを確認できていない <span class="count">（{{ none_munis|length }}）</span></summary>
-    <div class="fold-body"><p class="meta">公式サイトに空き家バンクの物件一覧を見つけられなかった市町村です。制度自体が無い場合と、案内が別の場所にある場合があります。</p>
-    <ul class="link-list">{% for m in none_munis %}<li><a href="{{ m.url }}">{{ m.name }}</a></li>{% endfor %}</ul></div>
+    <div class="fold-body"><ul class="link-list">{% for m in none_munis %}<li><a href="{{ m.url }}">{{ m.name }}</a></li>{% endfor %}</ul></div>
   </details>
   {% endif %}
   {% if third_munis %}
   <details class="fold">
     <summary>民間の不動産サイトで公開している <span class="count">（{{ third_munis|length }}）</span></summary>
-    <div class="fold-body"><p class="meta">自治体以外が運営するサイトなので本サイトでは要約せず、リンクだけを載せています。</p>
-    <ul class="link-list">{% for m in third_munis %}<li><a href="{{ m.url }}">{{ m.name }}</a></li>{% endfor %}</ul></div>
+    <div class="fold-body"><ul class="link-list">{% for m in third_munis %}<li><a href="{{ m.url }}">{{ m.name }}</a></li>{% endfor %}</ul></div>
   </details>
   {% endif %}
   {% if spa_munis %}
   <details class="fold">
     <summary>本サイトが未対応の形式 <span class="count">（{{ spa_munis|length }}）</span></summary>
-    <div class="fold-body"><p class="meta">物件ページが JavaScript だけで描画されるため、まだ要約できていません。</p>
-    <ul class="link-list">{% for m in spa_munis %}<li><a href="{{ m.url }}">{{ m.name }}</a></li>{% endfor %}</ul></div>
+    <div class="fold-body"><ul class="link-list">{% for m in spa_munis %}<li><a href="{{ m.url }}">{{ m.name }}</a></li>{% endfor %}</ul></div>
   </details>
   {% endif %}
   <details class="fold">
@@ -151,8 +156,9 @@
         <thead><tr><th scope="col">市町村</th><th scope="col">掲載</th><th scope="col">売買</th><th scope="col">賃貸</th><th scope="col">移住補助</th><th scope="col">改修補助</th><th scope="col">解体補助</th><th scope="col">最終取得</th></tr></thead>
         <tbody>
         {% for m in municipalities %}
+        {% set m_sim_url = ui.safe_sim_url(m)|trim %}
         <tr>
-          <th scope="row"><a href="{{ m.url }}">{{ m.name }}</a></th>
+          <th scope="row"><a href="{{ m.url }}">{{ m.name }}</a>{% if m_sim_url %} <a class="meta" href="{{ m_sim_url }}">試算</a>{% endif %}</th>
           <td class="num">{% if m.crawled %}{{ m.count|number }}{% else %}{{ ui.tile_status(m) }}{% endif %}</td>
           <td class="num">{{ m.sale|number }}</td>
           <td class="num">{{ m.rent|number }}</td>

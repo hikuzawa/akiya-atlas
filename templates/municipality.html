@@ -25,6 +25,10 @@
 {% endblock %}
 
 {% block content %}
+{% set sim_url = ui.safe_sim_url(muni)|trim %}
+{% if not sim_url and muni_row is defined %}{% set sim_url = ui.safe_sim_url(muni_row)|trim %}{% endif %}
+{% set has_sim_hub = has_simulation_hub | default(false) %}
+{% set bank_label = muni.get("bank_label", "空き家バンク") if muni is mapping else (muni.bank_label if muni.bank_label is defined else "空き家バンク") %}
 {% if muni.crawled %}
 {# 帯に重なる 3 つの数字。残りの数値は「価格と築年の分布」に図と並べて置く #}
 <div class="hero-tiles">
@@ -43,10 +47,17 @@
 <div class="layout{% if muni.crawled %} has-cta{% endif %}">
 {% if muni.crawled %}
 <section class="cta-block window-card" aria-labelledby="window-title">
-  <p class="k" id="window-title">{{ muni.bank_label }}（公式）</p>
-  {{ ui.ext_link(muni.bank_url, muni.name ~ "の" ~ muni.bank_label ~ "（公式）") }}
-  <p class="meta">写真・詳細・申込みは公式ページで（紹介・仲介なし）</p>
-  <p class="meta">{{ ui.icon("building") }}運営: {{ muni.name }}（自治体・公式）</p>
+  <p class="k" id="window-title">{{ bank_label }}（公式）</p>
+  {{ ui.ext_link(muni.bank_url, muni.name ~ "の" ~ bank_label ~ "（公式）") }}
+  <p class="meta">{{ ui.icon("building") }}運営: {{ muni.name }}（公式） ／ 詳細・申込みは公式ページへ</p>
+  <p class="meta">
+    {%- if stats.price_min is defined and stats.price_min is not none -%}売買最安 {{ stats.price_min|yen }}{% if stats.price_median is defined and stats.price_median is not none and stats.price_median != stats.price_min %}・中央 {{ stats.price_median|yen }}{% endif %} ／ {% endif -%}
+    {%- if stats.free is defined and stats.free -%}無償 {{ stats.free|number }}件 ／ {% endif -%}
+    {%- if has_subsidy -%}補助 {{ subsidies|length }}件 ／ {% endif -%}
+    <a href="/{{ muni.prefecture_slug }}/">{{ muni.prefecture }}の他市町村を比較</a>
+    {%- if sim_url %} ／ <a href="{{ sim_url }}">実質負担額を試算</a>
+    {%- elif has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ muni.prefecture_slug }}">費用試算・近隣比較</a>{% endif -%}
+  </p>
 </section>
 {% endif %}
 
@@ -54,7 +65,7 @@
 
 {% if muni.crawled %}
 <section class="section" aria-labelledby="listing-title">
-  {{ ui.section_head("listing-title", "掲載中の物件", "原文から機械抽出・推定値なし") }}
+  {{ ui.section_head("listing-title", "掲載中の物件", "原文抽出・推定値なし") }}
   {% if listings %}
   {% if no_listings_reason == "empty" %}
   <div class="notice warn" role="note"><p>現在、募集中の物件はありません。以下には過去の掲載（成約済など）を含みます。最新は {{ ui.ext_link(muni.bank_url, "公式ページ", "") }} でご確認ください。</p></div>
@@ -70,15 +81,15 @@
 </section>
 
 <section class="section" aria-labelledby="subsidy-title">
-  {{ ui.section_head("subsidy-title", "使える補助制度", "本サイトが確認したもの。最新は自治体ページで", accent=true) }}
+  {{ ui.section_head("subsidy-title", "使える補助制度", "確認分・最新は公式へ", accent=true) }}
   {% if subsidies %}
   {{ ui.subsidy_groups(subsidies) }}
   {% else %}
-  <p class="surface">本サイトで確認できた補助制度はまだありません。最新情報は自治体ページをご確認ください。</p>
+  <p class="surface">確認済みの補助制度はありません。<a href="{{ owners_url }}">{{ muni.prefecture }}の補助制度一覧を見る</a></p>
   {% endif %}
 </section>
 {% else %}
-<div class="section">{{ ui.status_card(muni) }}</div>
+<div class="section">{{ ui.status_card(muni, owners_url=owners_url, sim_url=sim_url, has_simulation_hub=has_sim_hub) }}</div>
 
 {% if external %}
 <section class="section" aria-labelledby="ext-title">
@@ -88,11 +99,11 @@
 {% endif %}
 
 <section class="section" aria-labelledby="subsidy-title">
-  {{ ui.section_head("subsidy-title", "使える補助制度", "本サイトが確認したもの。最新は自治体ページで", accent=true) }}
+  {{ ui.section_head("subsidy-title", "使える補助制度", "確認分・最新は公式へ", accent=true) }}
   {% if subsidies %}
   {{ ui.subsidy_groups(subsidies) }}
   {% else %}
-  <p class="surface">本サイトで確認できた補助制度はまだありません。最新情報は自治体ページをご確認ください。</p>
+  <p class="surface">確認済みの補助制度はありません。<a href="{{ owners_url }}">{{ muni.prefecture }}の補助制度一覧を見る</a></p>
   {% endif %}
 </section>
 {% endif %}
@@ -119,8 +130,6 @@
     {% if chart_built %}<div class="chart-card">{{ chart_built|chart }}</div>{% endif %}
   </div>
 </section>
-{% else %}
-<p class="meta">価格・築年の分布グラフは、数値が {{ min_points }} 件以上そろうと表示されます。</p>
 {% endif %}
 {% endif %}{# muni.crawled #}
 
@@ -150,9 +159,8 @@
 <div class="side-rest">
   {% if not muni.crawled %}
   <section class="window-card" aria-labelledby="window-title">
-    <p class="k" id="window-title">{{ muni.bank_label }}の窓口</p>
-    <p>内覧・申込みは{{ muni.name }}の担当窓口で。当サイトは紹介・仲介を行いません。</p>
-    <p class="meta">{{ ui.icon("building") }}運営: {{ muni.name }}（自治体・公式）</p>
+    <p class="k" id="window-title">{{ bank_label }}の窓口</p>
+    <p class="meta">{{ ui.icon("building") }}運営: {{ muni.name }}（公式） ／ 内覧・申込みは担当窓口へ</p>
   </section>
   {% endif %}
 

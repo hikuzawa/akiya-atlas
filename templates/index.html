@@ -40,13 +40,12 @@
   {% set open_prefs = prefectures|selectattr("count")|sort(attribute="count", reverse=true)|list %}
   {% set quiet_prefs = prefectures|rejectattr("count")|list %}
   <ul class="muni-chips listed">
-    {% for p in open_prefs %}<li><a href="{{ p.url }}">{{ p.name }}<span class="n">{{ p.count|number }}</span></a></li>{% endfor %}
+    {% for p in open_prefs %}{% set p_sim_url = ui.safe_sim_url(p)|trim %}<li><a href="{{ p.url }}">{{ p.name }}<span class="n">{{ p.count|number }}</span></a>{% if p_sim_url %}<a href="{{ p_sim_url }}">試算</a>{% endif %}</li>{% endfor %}
   </ul>
   {% if quiet_prefs %}
   <p class="group-head">現在は掲載物件のない県<b>{{ quiet_prefs|length }}</b></p>
-  <p class="meta">空き家バンクの窓口と補助制度はまとめています。</p>
   <ul class="muni-chips">
-    {% for p in quiet_prefs %}<li><a href="{{ p.url }}">{{ p.name }}</a></li>{% endfor %}
+    {% for p in quiet_prefs %}{% set p_sim_url = ui.safe_sim_url(p)|trim %}<li><a href="{{ p.url }}">{{ p.name }}</a>{% if p_sim_url %}<a href="{{ p_sim_url }}">試算</a>{% endif %}</li>{% endfor %}
   </ul>
   {% endif %}
 </section>
@@ -120,7 +119,7 @@
     <li>{{ ui.icon("building") }}<span>巡回しているのは、空き家バンクで物件を確認できた {{ stats.crawled_municipalities|number }} 市町村です。残る {{ (stats.municipalities - stats.crawled_municipalities)|number }} 市町村も<strong>窓口と補助制度はまとめています</strong>（登録制・物件ページが無いなどの理由で巡回していません）。</span></li>
     <li>{{ ui.icon("pin") }}<span>申込み・内覧は<strong>各自治体の窓口</strong>で受け付けています。本サイトからは申し込めません。</span></li>
   </ul>
-  <p class="meta">出典とライセンス判定は <a href="/data/">データについて</a>、運営者情報は <a href="/about/">このサイトについて</a> に。</p>
+  <p class="meta">出典とライセンス判定は <a href="/data/">データについて</a>、運営者情報は <a href="/about/">このサイトについて</a> に{% if has_simulation_hub | default(false) %}、実質負担額の比較は <a href="/simulation/">費用試算一覧</a>{% endif %}。</p>
 </section>
 <script src="/static/search.js" defer></script>
 {% endblock %}
