@@ -3,6 +3,8 @@
    物件ページを巡回しなくなった情報源のレコードは公開しない。ただし既に索引された URL を 404 に
    すると検索結果から来た人が行き止まりになるので、noindex で残して市町村と一次情報へ送る。
    物件の中身（価格・所在地など）は出さない。公開しないと決めたデータだから #}
+{% set muni_bank_url = muni.get("bank_url", "") if muni is mapping else (muni.bank_url if muni.bank_url is defined else "") %}
+{% set muni_bank_label = muni.get("bank_label", "空き家バンク") if muni is mapping else (muni.bank_label if muni.bank_label is defined else "空き家バンク") %}
 {% block content %}
 <nav class="breadcrumb" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li><a href="/{{ muni.prefecture_slug }}/">{{ muni.prefecture }}</a></li><li><a href="/{{ muni.path }}">{{ muni.name }}</a></li><li>物件 {{ listing_no }}</li></ol></nav>
 <div class="page-head narrow">
@@ -12,7 +14,7 @@
 <section class="section narrow" aria-labelledby="next-title">
   {{ ui.section_head("next-title", "最新の情報は") }}
   <ul class="how surface">
-    {% if muni.bank_url %}<li>{{ ui.icon("ext") }}<span><a href="{{ muni.bank_url }}" rel="noopener">{{ muni.name }}の{{ muni.bank_label }}</a>（自治体の公式ページ）で確認できます。</span></li>{% endif %}
+    {% if muni_bank_url %}<li>{{ ui.icon("ext") }}<span><a href="{{ muni_bank_url }}" rel="noopener">{{ muni.name }}の{{ muni_bank_label }}</a>（自治体の公式ページ）で確認できます。</span></li>{% endif %}
     <li>{{ ui.icon("pin") }}<span><a href="/{{ muni.path }}">{{ muni.name }}のページ</a>に、窓口と補助制度をまとめています。</span></li>
   </ul>
 </section>

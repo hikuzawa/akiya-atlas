@@ -8,6 +8,12 @@
 {% set built = by["築年"] if "築年" in by else none %}
 {% set layout = by["間取り"] if "間取り" in by else none %}
 {% set addr = by["所在地"] if "所在地" in by else none %}
+{% set muni_subsidies = muni.get("subsidies", []) if muni is mapping else (muni.subsidies if muni.subsidies is defined else []) %}
+{% set muni_contact = muni.get("contact") if muni is mapping else (muni.contact if muni.contact is defined else none) %}
+{% set muni_bank_label = muni.get("bank_label", "空き家バンク") if muni is mapping else (muni.bank_label if muni.bank_label is defined else "空き家バンク") %}
+{% set muni_official_url = muni.get("official_url", "") if muni is mapping else (muni.official_url if muni.official_url is defined else "") %}
+{% set listing_summary = listing.get("summary") if listing is mapping else (listing.summary if listing.summary is defined else none) %}
+{% set ext_model = extractor | default(none) %}
 {% block bodyclass %} class="has-pagebar"{% endblock %}
 
 {% block hero %}
@@ -67,15 +73,15 @@
 <div class="main-col">
 
 <div class="badges badges-top">
-  {% if muni.subsidies %}{{ ui.badge("accent", "補助制度あり（" ~ muni.name ~ "）", "tag") }}{% endif %}
+  {% if muni_subsidies %}{{ ui.badge("accent", "補助制度あり（" ~ muni.name ~ "）", "tag") }}{% endif %}
   {% if is_stale %}{{ ui.badge("warn", "掲載終了の可能性（最近の巡回で確認できていません）", "warn") }}{% endif %}
 </div>
 
-{% if listing.summary %}
+{% if listing_summary %}
 <section class="section" aria-labelledby="summary-title">
   {{ ui.section_head("summary-title", "要約") }}
   <div class="surface">
-    <p class="lead">{{ listing.summary }}</p>
+    <p class="lead">{{ listing_summary }}</p>
     <p class="meta">自治体ページからの自動要約（本文の転載ではありません）。</p>
   </div>
 </section>
@@ -102,8 +108,8 @@
 
 <section class="section" aria-labelledby="subsidy-title">
   {{ ui.section_head("subsidy-title", muni.name ~ "の補助制度", accent=true) }}
-  {% if muni.subsidies %}
-  {{ ui.subsidy_groups(muni.subsidies) }}
+  {% if muni_subsidies %}
+  {{ ui.subsidy_groups(muni_subsidies) }}
   {% else %}<p class="surface">本サイトで確認できた補助制度はまだありません。</p>{% endif %}
 </section>
 
@@ -123,12 +129,12 @@
     {# 電話番号は持っている市町村だけ出す。今は 0 件なので、実際には公式サイトへの導線だけが出る。
        PII 検査（描画後のページも対象）で許可されていない番号はビルドが止まるため、
        data/reference/municipal_phones.json に登録された番号に限る #}
-    {% if muni.contact %}<p class="tel">{{ muni.contact }}</p>{% endif %}
+    {% if muni_contact %}<p class="tel">{{ muni_contact }}</p>{% endif %}
     <dl>
-      <dt>担当</dt><dd>{{ muni.name }}（{{ muni.bank_label }}の運営）</dd>
+      <dt>担当</dt><dd>{{ muni.name }}（{{ muni_bank_label }}の運営）</dd>
       <dt>申込み</dt><dd>物件の内覧・申込みは自治体の窓口で受け付けています</dd>
     </dl>
-    {{ ui.ext_link(muni.official_url, muni.name ~ "の公式サイトで窓口を確認する", "btn btn-ghost") }}
+    {{ ui.ext_link(muni_official_url, muni.name ~ "の公式サイトで窓口を確認する", "btn btn-ghost") }}
   </section>
 
   {# 物件ページは購入・入居を検討する人が読むページなので広告は置かない（ADR 0010）。
@@ -145,5 +151,5 @@
 
 </div>{# layout #}
 
-<p class="meta provenance" data-sitemill-volatile>取得日時: {{ fetched_at }}{% if extractor %} ／ 抽出: {{ extractor }}（引用の検証と数値化はプログラムで実施）{% endif %}</p>
+<p class="meta provenance" data-sitemill-volatile>取得日時: {{ fetched_at }}{% if ext_model %} ／ 抽出: {{ ext_model }}（引用の検証と数値化はプログラムで実施）{% endif %}</p>
 {% endblock %}

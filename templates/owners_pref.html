@@ -1,14 +1,22 @@
 {% extends "base.html" %}
 {# 都道府県ごとの所有者向けページ（ADR 0012）。全国版（/owners/）の焼き直しにしない。
-   県内の補助制度・窓口・件数と、その県で使える相談先だけを置く #}
+   県内の補助制度・実在在庫の横断比較・窓口・件数と、その県で使える相談先だけを置く #}
+{% set pref_name = prefecture.get("name", "") if prefecture is mapping else (prefecture.name if prefecture.name is defined else "") %}
+{% set pref_slug = prefecture.get("slug", "") if prefecture is mapping else (prefecture.slug if prefecture.slug is defined else "") %}
+{% set has_sim_hub = has_simulation_hub | default(false) %}
+{% set pref_consult = slots.get("owners-pref-consult", []) if slots is mapping else [] %}
+{% set st_with_bank = stats.get("with_bank", 0) if stats is mapping else (stats.with_bank if stats.with_bank is defined else 0) %}
+{% set st_municipalities = stats.get("municipalities", 0) if stats is mapping else (stats.municipalities if stats.municipalities is defined else 0) %}
+{% set st_listings = stats.get("listings", 0) if stats is mapping else (stats.listings if stats.listings is defined else 0) %}
+{% set st_sub_munis = stats.get("subsidy_municipalities", 0) if stats is mapping else (stats.subsidy_municipalities if stats.subsidy_municipalities is defined else 0) %}
 {% block bodyclass %} class="has-pagebar"{% endblock %}
 
 {% block hero %}
 <div class="hero">
   <div class="container hero-inner">
-    <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li><a href="/owners/">所有者の方へ</a></li><li>{{ prefecture.name }}</li></ol></nav>
-    <h1>{{ prefecture.name }}で空き家をお持ちの方へ</h1>
-    <p class="note">県内の補助制度と空き家バンク窓口</p>
+    <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li><a href="/owners/">所有者の方へ</a></li><li>{{ pref_name }}</li></ol></nav>
+    <h1>{{ pref_name }}で空き家をお持ちの方へ</h1>
+    <p class="note">補助制度・実在在庫の横断比較と公式窓口</p>
   </div>
 </div>
 {% endblock %}
@@ -16,7 +24,8 @@
 {% block pagebar %}
 <nav class="pagebar" aria-label="このページの中">
   <ul>
-    {% if slots["owners-pref-consult"] %}<li><a href="#consult-title">{{ ui.icon("people") }}相談先</a></li>{% endif %}
+    {% if pref_consult %}<li><a href="#consult-title">{{ ui.icon("people") }}相談先</a></li>{% endif %}
+    <li><a href="#compare-title">{{ ui.icon("list") }}比較</a></li>
     <li><a href="#subsidy-title">{{ ui.icon("tag") }}補助制度</a></li>
     <li><a href="#window-title">{{ ui.icon("building") }}窓口</a></li>
     <li><a href="/owners/">{{ ui.icon("doc") }}全国案内</a></li>
@@ -25,22 +34,22 @@
 {% endblock %}
 
 {% block content %}
-<div class="hero-tiles" role="group" aria-label="{{ prefecture.name }}の数字">
-  <div class="htile is-text"><span class="k">窓口あり</span><span class="v">{{ stats.with_bank }} / {{ stats.municipalities }}</span></div>
-  <div class="htile"><span class="k">掲載物件</span><span class="v">{{ stats.listings|number }}<span class="u">件</span></span></div>
-  <div class="htile is-accent"><span class="k">補助制度あり</span><span class="v">{{ stats.subsidy_municipalities|number }}<span class="u">市町村</span></span></div>
+<div class="hero-tiles" role="group" aria-label="{{ pref_name }}の数字">
+  <div class="htile is-text"><span class="k">窓口あり</span><span class="v">{{ st_with_bank }} / {{ st_municipalities }}</span></div>
+  <div class="htile"><span class="k">掲載物件</span><span class="v">{{ st_listings|number }}<span class="u">件</span></span></div>
+  <div class="htile is-accent"><span class="k">補助制度あり</span><span class="v">{{ st_sub_munis|number }}<span class="u">市町村</span></span></div>
 </div>
 {# 広告表記は本文の冒頭（ファーストビュー）。ad_check.py が位置を検査する #}
 {{ ui.ad_notice(ad_offers) }}
-<p class="meta page-note">売却・賃貸・解体の流れや全国の相談先は<a href="/owners/">全国共通の案内</a>へ。法律・税務・査定の個別相談は専門家や自治体窓口へ。</p>
+<p class="meta page-note"><a href="/owners/">全国の補助制度・比較</a>{% if has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ pref_slug }}">実質負担試算</a>{% endif %} ／ 個別相談は各自治体窓口へ</p>
 
-{% if slots["owners-pref-consult"] %}
+{% if pref_consult %}
 <section class="section" aria-labelledby="consult-title">
   {{ ui.section_head("consult-title", "この地域の相談先", "対応地域・条件は申込前に各社ページでご確認ください") }}
   {# 全国版と同じく、ボタンだけでなく何をする事業者かを 1 段落で書く。地域限定の案件は
      対応できる範囲が県内でも一様でないので、その差を説明文に含める（ADR 0012） #}
   <ul class="offers">
-    {% for o in slots["owners-pref-consult"] %}
+    {% for o in pref_consult %}
     <li class="offer">
       <h3>{{ o.label }}{{ ui.badge("plain", o.kind) }}</h3>
       <p class="desc">{{ o.description }}</p>
@@ -51,8 +60,216 @@
 </section>
 {% endif %}
 
+{# 実在在庫数×最低価格×補助金引用の横断比較行を組み立てる（個別制度名は出さない） #}
+{% set sub_map = namespace(counts={}, quotes={}, names={}) %}
+{% for s in subsidies %}
+  {% set s_url = s.get("muni_url", "") if s is mapping else (s.muni_url if s.muni_url is defined else "") %}
+  {% set s_muni = s.get("muni", "") if s is mapping else (s.muni if s.muni is defined else "") %}
+  {% set s_amt = s.get("amount_text", "") if s is mapping else (s.amount_text if s.amount_text is defined and s.amount_text else "") %}
+  {% if s_url %}
+    {% set _ = sub_map.counts.update({s_url: (sub_map.counts.get(s_url, 0) + 1)}) %}
+    {% if s_muni and s_url not in sub_map.names %}
+      {% set _ = sub_map.names.update({s_url: s_muni}) %}
+    {% endif %}
+    {% if s_amt and s_url not in sub_map.quotes %}
+      {% set _ = sub_map.quotes.update({s_url: s_amt}) %}
+    {% endif %}
+  {% endif %}
+{% endfor %}
+{% set cmp = namespace(rows=[], seen=[]) %}
+{% for m in municipalities %}
+  {% set m_url = m.get("url", "") if m is mapping else (m.url if m.url is defined else "") %}
+  {% set m_name = m.get("name", "") if m is mapping else (m.name if m.name is defined else "") %}
+  {% set m_code = m.get("code", "") if m is mapping else (m.code if m.code is defined else "") %}
+  {% set m_crawled = m.get("crawled", false) if m is mapping else (m.crawled if m.crawled is defined else false) %}
+  {% set m_count = m.get("count", 0) if m is mapping else (m.count if m.count is defined else 0) %}
+  {% set m_sim = ui.safe_sim_url(m)|trim %}
+  {% set m_subs = sub_map.counts.get(m_url, 0) %}
+  {% if m_url %}{% set cmp.seen = cmp.seen + [m_url] %}{% endif %}
+  {% if m_count > 0 or m_subs > 0 %}
+    {% set cmp.rows = cmp.rows + [{
+      "url": m_url,
+      "name": m_name,
+      "code": m_code,
+      "crawled": m_crawled,
+      "count": m_count,
+      "sub_count": m_subs,
+      "amount_quote": sub_map.quotes.get(m_url, ""),
+      "sim_url": m_sim,
+      "sort_key": (-(m_count * 10000 + m_subs), m_code)
+    }] %}
+  {% endif %}
+{% endfor %}
+{% for s_url, s_cnt in sub_map.counts.items() %}
+  {% if s_url not in cmp.seen %}
+    {% set cmp.rows = cmp.rows + [{
+      "url": s_url,
+      "name": sub_map.names.get(s_url, s_url),
+      "code": "",
+      "crawled": false,
+      "count": 0,
+      "sub_count": s_cnt,
+      "amount_quote": sub_map.quotes.get(s_url, ""),
+      "sim_url": "",
+      "sort_key": (-s_cnt, s_url)
+    }] %}
+  {% endif %}
+{% endfor %}
+{% set compare_rows = cmp.rows|sort(attribute="sort_key") %}
+
+<section class="section" aria-labelledby="compare-title">
+  <style>
+  .sub-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+  .sub-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .sub-chip{padding:5px 12px;min-height:36px;font:inherit;font-size:.86rem;font-weight:700;border:1px solid var(--navy);border-radius:999px;background:var(--surface);color:var(--navy);cursor:pointer}
+  .sub-chip[aria-pressed="true"]{background:var(--navy);color:#fff}
+  .sub-sort{padding:5px 10px;min-height:36px;font:inherit;font-size:.86rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+  .sub-count{font-size:.86rem;color:var(--ink-2);margin-left:auto}
+  </style>
+  {{ ui.section_head("compare-title", pref_name ~ "の実在在庫×補助制度 比較", compare_rows|length ~ " 市町村（一次データのみ）") }}
+  {% if compare_rows %}
+  <div class="sub-toolbar">
+    <div class="sub-chips" role="group" aria-label="比較表の絞り込み">
+      <button type="button" class="sub-chip" data-sub-filter="in_stock" aria-pressed="false">在庫ありのみ</button>
+      <button type="button" class="sub-chip" data-sub-filter="has_subsidy" aria-pressed="false">補助金あり</button>
+      <button type="button" class="sub-chip" data-sub-filter="max_price" data-sub-value="3000000" aria-pressed="false">300万円以下</button>
+    </div>
+    <select class="sub-sort" data-sub-sort aria-label="並び替え">
+      <option value="count">在庫数順</option>
+      <option value="subsidies">補助件数順</option>
+      <option value="price">最低価格が安い順</option>
+    </select>
+    <span class="sub-count" data-sub-count>{{ compare_rows|length }}件表示</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table" data-sub-compare-table data-pref-slug="{{ pref_slug }}">
+      <thead>
+        <tr>
+          <th scope="col">市町村</th>
+          <th scope="col" class="num">実在在庫</th>
+          <th scope="col" class="num">最低価格</th>
+          <th scope="col">補助制度（引用）</th>
+          <th scope="col">詳細・試算</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in compare_rows %}
+        <tr data-code="{{ r.code }}" data-count="{{ r.count }}" data-subs="{{ r.sub_count }}" data-price-yen="">
+          <th scope="row"><a href="{{ r.url }}">{{ r.name }}</a></th>
+          <td class="num">{% if r.crawled %}{{ r.count|number }}件{% else %}—{% endif %}</td>
+          <td class="num"><span data-min-price>—</span></td>
+          <td>{% if r.sub_count %}{{ r.sub_count }}件{% if r.amount_quote %}（{{ r.amount_quote|truncate(32, True, "…") }}）{% endif %}{% else %}—{% endif %}</td>
+          <td><a href="{{ r.url }}">物件一覧{% if r.count %}（{{ r.count|number }}件）{% endif %}</a>{% if r.sim_url %} ／ <a href="{{ r.sim_url }}">費用試算</a>{% elif has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ pref_slug }}">試算</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <script>
+  (function () {
+    "use strict";
+    var table = document.querySelector("[data-sub-compare-table]");
+    if (!table) return;
+    var tbody = table.tBodies[0];
+    if (!tbody) return;
+    var rows = Array.prototype.slice.call(tbody.rows);
+    var chips = Array.prototype.slice.call(document.querySelectorAll("[data-sub-filter]"));
+    var sortSel = document.querySelector("[data-sub-sort]");
+    var countEl = document.querySelector("[data-sub-count]");
+    var prefSlug = table.getAttribute("data-pref-slug") || "";
+    var active = { in_stock: false, has_subsidy: false, max_price: null };
+
+    function fmtYen(n) {
+      if (!n || n <= 0) return "—";
+      var man = Math.floor(n / 10000);
+      if (man >= 1 && n % 10000 === 0) return man.toLocaleString("ja-JP") + "万円";
+      return n.toLocaleString("ja-JP") + "円";
+    }
+
+    function apply() {
+      var mode = sortSel ? sortSel.value : "count";
+      var sorted = rows.slice().sort(function (a, b) {
+        var ac = parseInt(a.getAttribute("data-count") || "0", 10);
+        var bc = parseInt(b.getAttribute("data-count") || "0", 10);
+        var as = parseInt(a.getAttribute("data-subs") || "0", 10);
+        var bs = parseInt(b.getAttribute("data-subs") || "0", 10);
+        var ap = parseInt(a.getAttribute("data-price-yen") || "", 10);
+        var bp = parseInt(b.getAttribute("data-price-yen") || "", 10);
+        if (mode === "subsidies") return (bs - as) || (bc - ac);
+        if (mode === "price") {
+          var aOk = !isNaN(ap) && ap > 0;
+          var bOk = !isNaN(bp) && bp > 0;
+          if (aOk && bOk) return (ap - bp) || (bc - ac);
+          if (aOk) return -1;
+          if (bOk) return 1;
+          return (bc - ac) || (bs - as);
+        }
+        return (bc - ac) || (bs - as);
+      });
+      var shown = 0;
+      sorted.forEach(function (tr) {
+        var c = parseInt(tr.getAttribute("data-count") || "0", 10);
+        var s = parseInt(tr.getAttribute("data-subs") || "0", 10);
+        var p = parseInt(tr.getAttribute("data-price-yen") || "", 10);
+        var ok = true;
+        if (active.in_stock && c <= 0) ok = false;
+        if (active.has_subsidy && s <= 0) ok = false;
+        if (active.max_price !== null && (isNaN(p) || p <= 0 || p > active.max_price)) ok = false;
+        tr.hidden = !ok;
+        if (ok) shown += 1;
+        tbody.appendChild(tr);
+      });
+      if (countEl) countEl.textContent = shown + "件表示";
+    }
+
+    chips.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-sub-filter");
+        if (key === "max_price") {
+          var val = parseInt(btn.getAttribute("data-sub-value") || "0", 10);
+          active.max_price = active.max_price === val ? null : val;
+          btn.setAttribute("aria-pressed", String(active.max_price === val));
+        } else if (key === "in_stock" || key === "has_subsidy") {
+          active[key] = !active[key];
+          btn.setAttribute("aria-pressed", String(active[key]));
+        }
+        apply();
+      });
+    });
+    if (sortSel) sortSel.addEventListener("change", apply);
+
+    if (prefSlug && window.fetch) {
+      fetch("/search/" + prefSlug + ".json", { cache: "no-cache" })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (items) {
+          if (!Array.isArray(items)) return;
+          var mins = {};
+          items.forEach(function (item) {
+            var code = item && item.muni_code;
+            var price = item && typeof item.price === "number" ? item.price : 0;
+            if (!code || price <= 0) return;
+            if (mins[code] === undefined || price < mins[code]) mins[code] = price;
+          });
+          rows.forEach(function (tr) {
+            var code = tr.getAttribute("data-code") || "";
+            if (!code || mins[code] === undefined) return;
+            tr.setAttribute("data-price-yen", String(mins[code]));
+            var cell = tr.querySelector("[data-min-price]");
+            if (cell) cell.textContent = fmtYen(mins[code]);
+          });
+          apply();
+        })
+        .catch(function () {});
+    }
+  })();
+  </script>
+  {% else %}
+  <p class="surface">この県で比較できる在庫・補助制度データはまだありません。</p>
+  {% endif %}
+</section>
+
 <section class="section" aria-labelledby="subsidy-title">
-  {{ ui.section_head("subsidy-title", prefecture.name ~ "の補助制度", "本サイト確認分・出典と確認日付き", accent=true) }}
+  {{ ui.section_head("subsidy-title", pref_name ~ "の補助制度", "本サイト確認分・出典と確認日付き", accent=true) }}
   {% if subsidies %}
   {{ ui.subsidy_groups(subsidies, with_muni=true) }}
   {% else %}

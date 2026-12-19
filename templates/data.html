@@ -9,10 +9,13 @@
 <section class="section narrow" aria-labelledby="sources-title">
   {{ ui.section_head("sources-title", "出典一覧", sources_total|number ~ " 件") }}
   {# 全件を 1 ページに置くと gzip 後で 132KB になるので、県ごとに分けて目次にした（ADR 0014） #}
-  <p class="meta">出典は都道府県ごとに分けています。運営主体の根拠、巡回方針、最終取得日時、ライセンス判定は各県のページに載せています。</p>
   <ul class="muni-chips">
     {% for p in prefectures %}
-    <li><a href="/data/{{ p.slug }}/">{{ p.name }}<span class="n">{{ p.sources|number }}</span></a></li>
+    {% set p_slug = p.get("slug", "") if p is mapping else (p.slug if p.slug is defined else "") %}
+    {% set p_name = p.get("name", "") if p is mapping else (p.name if p.name is defined else "") %}
+    {% set p_sources = p.get("sources", 0) if p is mapping else (p.sources if p.sources is defined else 0) %}
+    {% set p_sim_url = ui.safe_sim_url(p)|trim %}
+    <li><a href="/data/{{ p_slug }}/">{{ p_name }}<span class="n">{{ p_sources|number }}</span></a>{% if p_sim_url %}<a href="{{ p_sim_url }}">試算</a>{% endif %}</li>
     {% endfor %}
   </ul>
 </section>

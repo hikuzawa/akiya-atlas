@@ -1,4 +1,10 @@
 {% extends "base.html" %}
+{% set has_sim_hub = has_simulation_hub | default(false) %}
+{% set consult_offers = slots.get("owners-consult", []) if slots is mapping else [] %}
+{% set cleanup_offers = slots.get("owners-cleanup", []) if slots is mapping else [] %}
+{% set reno_offers = slots.get("owners-renovation", []) if slots is mapping else [] %}
+{% set flow_sale_offers = slots.get("owners-flow-sale", []) if slots is mapping else [] %}
+{% set flow_demo_offers = slots.get("owners-flow-demolition", []) if slots is mapping else [] %}
 {% block bodyclass %} class="has-pagebar"{% endblock %}
 
 {% block hero %}
@@ -6,7 +12,7 @@
   <div class="container hero-inner">
     <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li>所有者の方へ</li></ol></nav>
     <h1>相続した空き家、どうする？</h1>
-    <p class="note">売る・貸す・解体するの相談先と、自治体の補助制度・手順</p>
+    <p class="note">都道府県別の補助制度・実在在庫の横断比較と窓口</p>
   </div>
 </div>
 {% endblock %}
@@ -25,44 +31,232 @@
 {% block content %}
 {# 広告表記は本文の冒頭（ファーストビュー）に置く。ad_check.py が位置を検査する #}
 {{ ui.ad_notice(ad_offers) }}
-<p class="meta page-note">まず自治体の空き家バンクと補助制度を確認すると選択肢が広がります。法律・税務・査定の個別相談は専門家や自治体窓口へ。</p>
+<p class="meta page-note">全国 {{ subsidy_total|number }} 件の補助制度を都道府県別に比較。{% if has_sim_hub %}<a href="/simulation/">実質負担額試算</a>も利用可。{% endif %}個別相談は各自治体窓口へ。</p>
 
 <section class="section" aria-labelledby="offers-title">
   {{ ui.section_head("offers-title", "相談先", "「広告」は提携先リンク・未提携は準備中") }}
-  {% set consult_ready = slots["owners-consult"]|selectattr("ready")|list %}
-  {% set consult_pending = slots["owners-consult"]|rejectattr("ready")|list %}
+  {% set consult_ready = consult_offers|selectattr("ready")|list %}
+  {% set consult_pending = consult_offers|rejectattr("ready")|list %}
   <ul class="offers">
-    {% for o in consult_ready + consult_pending %}
+    {% for o in consult_ready %}
     <li class="offer">
       <h3>{{ o.label }}{{ ui.badge("plain", o.kind) }}</h3>
       <p class="desc">{{ o.description }}</p>
-      {% if o.ready %}{{ ui.offer_slot([o], "owners-consult") }}
-      {% else %}<p>{{ ui.badge("mute", "準備中") }}</p>{% endif %}
+      {{ ui.offer_slot([o], "owners-consult") }}
+    </li>
+    {% endfor %}
+    {% for o in consult_pending %}
+    <li class="offer">
+      <h3>{{ o.label }}{{ ui.badge("plain", o.kind) }}</h3>
+      <p>{{ ui.badge("mute", "準備中") }}</p>
     </li>
     {% endfor %}
   </ul>
 </section>
 
+{% set pref_slugs_ns = namespace(list=[]) %}
+{% set pref_subs_ns = namespace(map={}) %}
+{% for p in prefectures %}
+  {% set ps = p.get("slug", "") if p is mapping else (p.slug if p.slug is defined else "") %}
+  {% set pc = p.get("subsidies", 0) if p is mapping else (p.subsidies if p.subsidies is defined else 0) %}
+  {% if ps %}
+    {% set pref_slugs_ns.list = pref_slugs_ns.list + [ps] %}
+    {% set _ = pref_subs_ns.map.update({ps: pc}) %}
+  {% endif %}
+{% endfor %}
+{% set opportunity_defs = [
+  {"pref": "iwate", "pref_name": "岩手県", "code": "032158", "name": "奥州市", "url": "/iwate/032158/", "sim": "/iwate/032158/simulation/"},
+  {"pref": "tottori", "pref_name": "鳥取県", "code": "312037", "name": "倉吉市", "url": "/tottori/312037/", "sim": "/tottori/312037/simulation/"},
+  {"pref": "tottori", "pref_name": "鳥取県", "code": "313726", "name": "北栄町", "url": "/tottori/313726/", "sim": "/tottori/313726/simulation/"},
+  {"pref": "shimane", "pref_name": "島根県", "code": "324493", "name": "邑南町", "url": "/shimane/324493/", "sim": ""},
+  {"pref": "shimane", "pref_name": "島根県", "code": "325058", "name": "吉賀町", "url": "/shimane/325058/", "sim": "/shimane/325058/simulation/"},
+  {"pref": "nagano", "pref_name": "長野県", "code": "202193", "name": "東御市", "url": "/nagano/202193-tomi/", "sim": "/nagano/202193-tomi/simulation/"},
+  {"pref": "nagasaki", "pref_name": "長崎県", "code": "422096", "name": "対馬市", "url": "/nagasaki/422096/", "sim": "/nagasaki/422096/simulation/"},
+  {"pref": "kumamoto", "pref_name": "熊本県", "code": "434230", "name": "南小国町", "url": "/kumamoto/434230/", "sim": "/kumamoto/434230/simulation/"}
+] %}
+{% set opp_ns = namespace(items=[]) %}
+{% for item in opportunity_defs %}
+  {% if item.pref in pref_slugs_ns.list %}
+    {% set opp_ns.items = opp_ns.items + [item] %}
+  {% endif %}
+{% endfor %}
+
 <section class="section" aria-labelledby="subsidy-title">
+  <style>
+  .nat-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 10px}
+  .nat-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .nat-chip{padding:5px 12px;min-height:36px;font:inherit;font-size:.86rem;font-weight:700;border:1px solid var(--navy);border-radius:999px;background:var(--surface);color:var(--navy);cursor:pointer}
+  .nat-chip[aria-pressed="true"]{background:var(--navy);color:#fff}
+  .nat-sort{padding:5px 10px;min-height:36px;font:inherit;font-size:.86rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+  .nat-count{font-size:.86rem;color:var(--ink-2);margin-left:auto}
+  </style>
   {{ ui.section_head("subsidy-title", "自治体の補助制度", "制度の詳細・出典は県ごとのページで確認", accent=true) }}
   {# 全国 2,939 件をここに並べると gzip 後でも 322KB になる（物件ページの 60 倍）。
-     件数と種別の内訳だけ出して、県ごとのページへ送る（ADR 0014） #}
+     件数・県別比較テーブル・種別の内訳だけ出して、県ごとのページへ送る（ADR 0014） #}
   {{ ui.stat_strip([
     {"value": subsidy_total|number, "unit": "件", "label": "本サイトが確認した補助制度", "kind": "accent"},
     {"value": subsidy_municipalities|number, "unit": "市町村", "label": "制度が見つかった市町村"}
   ], "補助制度の数") }}
-  <p class="group-head">お住まいの県から探す<b>{{ prefectures|length }}</b></p>
-  <ul class="muni-chips">
-    {% for p in prefectures %}
-    <li><a href="/owners/{{ p.slug }}/">{{ p.name }}<span class="n">{{ p.subsidies|number }}</span></a></li>
+
+  {% if opp_ns.items %}
+  <p class="group-head">注目の自治体（物件・補助金）<b>{{ opp_ns.items|length }}</b></p>
+  <ul class="muni-chips listed" data-opportunity-links>
+    {% for item in opp_ns.items %}
+    <li>
+      <a href="{{ item.url }}" data-opp-code="{{ item.code }}" data-opp-pref="{{ item.pref }}">{{ item.pref_name }} {{ item.name }}<span class="n" data-opp-count>補助{{ pref_subs_ns.map.get(item.pref, 0)|number }}件(県)</span></a>
+      {% if has_sim_hub and item.sim %}<a href="{{ item.sim }}">試算</a>{% endif %}
+    </li>
     {% endfor %}
   </ul>
+  {% endif %}
+
+  <p class="group-head">都道府県別の補助制度×実在在庫<b>{{ prefectures|length }}</b></p>
+  <div class="nat-toolbar">
+    <div class="nat-chips" role="group" aria-label="都道府県の絞り込み">
+      <button type="button" class="nat-chip" data-nat-filter="all" aria-pressed="true">すべて</button>
+      <button type="button" class="nat-chip" data-nat-filter="sub50" aria-pressed="false">補助50件以上</button>
+      <button type="button" class="nat-chip" data-nat-filter="in_stock" aria-pressed="false">在庫ありのみ</button>
+    </div>
+    <select class="nat-sort" data-nat-sort aria-label="並び替え">
+      <option value="subsidies">補助制度が多い順</option>
+      <option value="stock">在庫が多い順</option>
+      <option value="slug">都道府県順</option>
+    </select>
+    <span class="nat-count" data-nat-count>{{ prefectures|length }}件表示</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table" data-nat-sub-table>
+      <thead>
+        <tr>
+          <th scope="col">都道府県</th>
+          <th scope="col" class="num">補助制度</th>
+          <th scope="col" class="num">実在在庫</th>
+          <th scope="col">物件・試算</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in prefectures %}
+        {% set p_slug = p.get("slug", "") if p is mapping else (p.slug if p.slug is defined else "") %}
+        {% set p_name = p.get("name", "") if p is mapping else (p.name if p.name is defined else "") %}
+        {% set p_subs = p.get("subsidies", 0) if p is mapping else (p.subsidies if p.subsidies is defined else 0) %}
+        {% set p_munis = p.get("municipalities", 0) if p is mapping else (p.municipalities if p.municipalities is defined else 0) %}
+        {% set p_sim_url = ui.safe_sim_url(p)|trim %}
+        <tr data-pref="{{ p_slug }}" data-subs="{{ p_subs }}" data-stock="">
+          <th scope="row"><a href="/owners/{{ p_slug }}/">{{ p_name }}</a></th>
+          <td class="num">{{ p_subs|number }}件{% if p_munis %}（{{ p_munis|number }}市町村）{% endif %}</td>
+          <td class="num"><span data-pref-count>—</span></td>
+          <td><a href="/{{ p_slug }}/">物件一覧</a>{% if p_sim_url %} ／ <a href="{{ p_sim_url }}">試算</a>{% elif has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ p_slug }}">試算</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
   <p class="group-head">種別の内訳</p>
   <ul class="kind-counts">
     {% for k in subsidy_kinds %}
-    <li><span class="k">{{ k.kind if k.kind != "判定できず" else "種別を判定できず" }}</span><span class="n">{{ k.count|number }}</span></li>
+    {% set k_kind = k.get("kind", "") if k is mapping else (k.kind if k.kind is defined else "") %}
+    {% set k_count = k.get("count", 0) if k is mapping else (k.count if k.count is defined else 0) %}
+    <li><span class="k">{{ k_kind if k_kind != "判定できず" else "種別を判定できず" }}</span><span class="n">{{ k_count|number }}</span></li>
     {% endfor %}
   </ul>
+
+  <script>
+  (function () {
+    "use strict";
+    var table = document.querySelector("[data-nat-sub-table]");
+    if (!table || !table.tBodies[0]) return;
+    var tbody = table.tBodies[0];
+    var rows = Array.prototype.slice.call(tbody.rows);
+    var chips = Array.prototype.slice.call(document.querySelectorAll("[data-nat-filter]"));
+    var sortSel = document.querySelector("[data-nat-sort]");
+    var countEl = document.querySelector("[data-nat-count]");
+    var modeFilter = "all";
+
+    function apply() {
+      var sortMode = sortSel ? sortSel.value : "subsidies";
+      var sorted = rows.slice().sort(function (a, b) {
+        var as = parseInt(a.getAttribute("data-subs") || "0", 10);
+        var bs = parseInt(b.getAttribute("data-subs") || "0", 10);
+        var ac = parseInt(a.getAttribute("data-stock") || "", 10);
+        var bc = parseInt(b.getAttribute("data-stock") || "", 10);
+        var ap = a.getAttribute("data-pref") || "";
+        var bp = b.getAttribute("data-pref") || "";
+        if (sortMode === "stock") {
+          var aOk = !isNaN(ac);
+          var bOk = !isNaN(bc);
+          if (aOk && bOk) return (bc - ac) || (bs - as);
+          if (aOk) return -1;
+          if (bOk) return 1;
+          return bs - as;
+        }
+        if (sortMode === "slug") return ap.localeCompare(bp);
+        return (bs - as) || ap.localeCompare(bp);
+      });
+      var shown = 0;
+      sorted.forEach(function (tr) {
+        var s = parseInt(tr.getAttribute("data-subs") || "0", 10);
+        var c = parseInt(tr.getAttribute("data-stock") || "", 10);
+        var ok = true;
+        if (modeFilter === "sub50" && s < 50) ok = false;
+        if (modeFilter === "in_stock" && (isNaN(c) || c <= 0)) ok = false;
+        tr.hidden = !ok;
+        if (ok) shown += 1;
+        tbody.appendChild(tr);
+      });
+      if (countEl) countEl.textContent = shown + "件表示";
+    }
+
+    chips.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        modeFilter = btn.getAttribute("data-nat-filter") || "all";
+        chips.forEach(function (c) {
+          c.setAttribute("aria-pressed", String(c === btn));
+        });
+        apply();
+      });
+    });
+    if (sortSel) sortSel.addEventListener("change", apply);
+    apply();
+
+    if (window.fetch) {
+      fetch("/search/index.json", { cache: "no-cache" })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.prefectures)) return;
+          var prefCounts = {};
+          var muniCounts = {};
+          data.prefectures.forEach(function (pref) {
+            if (!pref || !pref.slug) return;
+            prefCounts[pref.slug] = typeof pref.count === "number" ? pref.count : 0;
+            if (Array.isArray(pref.municipalities)) {
+              pref.municipalities.forEach(function (m) {
+                if (m && m.code && typeof m.count === "number") {
+                  muniCounts[m.code] = m.count;
+                }
+              });
+            }
+          });
+          rows.forEach(function (tr) {
+            var slug = tr.getAttribute("data-pref") || "";
+            if (prefCounts[slug] === undefined) return;
+            tr.setAttribute("data-stock", String(prefCounts[slug]));
+            var cell = tr.querySelector("[data-pref-count]");
+            if (cell) cell.textContent = prefCounts[slug].toLocaleString("ja-JP") + "件";
+          });
+          document.querySelectorAll("[data-opp-code]").forEach(function (a) {
+            var code = a.getAttribute("data-opp-code") || "";
+            var span = a.querySelector("[data-opp-count]");
+            if (span && muniCounts[code] !== undefined && muniCounts[code] > 0) {
+              span.textContent = muniCounts[code].toLocaleString("ja-JP") + "件";
+            }
+          });
+          apply();
+        })
+        .catch(function () {});
+    }
+  })();
+  </script>
 </section>
 
 <section class="section" aria-labelledby="options-title">
@@ -73,33 +267,20 @@
       <div class="diagram-desktop">{% include "partials/flow_options_desktop.svg" %}</div>
       <figcaption>自動生成の図解（SVG）。目安であり個別の状況で変わります。</figcaption>
     </figure>
-    <details class="fold">
-      <summary>文章で読む</summary>
-      <div class="fold-body">
-        <ul>
-          <li><strong>住む・使う</strong> — 通える距離に住んでいる人向け。最初の一歩は、傷みと権利関係（名義・相続登記）を現地で確認すること。</li>
-          <li><strong>貸す</strong> — 手放さずに収入にしたい人向け。自治体の空き家バンクに「賃貸」で登録すると、借り手を広く探せます。</li>
-          <li><strong>売る</strong> — 維持費や税の負担を止めたい人向け。査定は複数社で比べ、自治体の空き家バンクも併用します。</li>
-          <li><strong>自治体の空き家バンクに登録</strong> — 買い手・借り手を広く探したい、補助制度を使いたい人向け。市町村の担当窓口に相談します。</li>
-          <li><strong>解体して土地を活用</strong> — 老朽化や倒壊のおそれがある場合。解体補助の有無を先に確認します。</li>
-          <li><strong>当面は管理する</strong> — まだ決めかねている場合。通風・除草などの管理と、固定資産税の扱いを確認します。</li>
-        </ul>
-      </div>
-    </details>
-    {{ ui.offer_slot(slots["owners-cleanup"], "owners-cleanup", "片づけ・残置物撤去・遺品整理の相談先") }}
-    {{ ui.offer_slot(slots["owners-renovation"], "owners-renovation", "住む・貸すための改修の相談先") }}
+    {{ ui.offer_slot(cleanup_offers, "owners-cleanup", "片づけ・残置物撤去・遺品整理の相談先") }}
+    {{ ui.offer_slot(reno_offers, "owners-renovation", "住む・貸すための改修の相談先") }}
   </div>
 </section>
 
 <section class="section" aria-labelledby="flow-sale-title">
-  {{ ui.section_head("flow-sale-title", "売却・賃貸までの流れ", "横スクロール・下の文章表示に対応") }}
+  {{ ui.section_head("flow-sale-title", "売却・賃貸までの流れ") }}
   <div class="chart-card">{{ flow_sale|chart }}</div>
-  {{ ui.offer_slot(slots["owners-flow-sale"], "owners-flow-sale", "査定・相談（複数社）の段階で利用可。空き家バンク登録と併用できます。") }}
+  {{ ui.offer_slot(flow_sale_offers, "owners-flow-sale", "査定・相談（複数社）の段階で利用可。空き家バンク登録と併用できます。") }}
 </section>
 
 <section class="section" aria-labelledby="flow-demo-title">
   {{ ui.section_head("flow-demo-title", "解体までの流れ") }}
   <div class="chart-card">{{ flow_demolition|chart }}</div>
-  {{ ui.offer_slot(slots["owners-flow-demolition"], "owners-flow-demolition", "見積比較の段階で利用可。補助金の条件は先に自治体窓口でご確認ください。") }}
+  {{ ui.offer_slot(flow_demo_offers, "owners-flow-demolition", "見積比較の段階で利用可。補助金の条件は先に自治体窓口でご確認ください。") }}
 </section>
 {% endblock %}
