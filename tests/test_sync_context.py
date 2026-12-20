@@ -274,3 +274,69 @@ def test_build_site_for_sync_injects_globals_and_recovers_missing_context(
     assert captured_globals["has_simulation_hub"] is False
     assert report.stages["build"]["pages"] > 0
     assert (ws.dist_dir / "index.html").is_file()
+
+
+def test_data_pref_template_renders_legacy_dict_without_simulation_url(ws: Workspace) -> None:
+    """旧プロセス由来の dict（simulation_url 等欠落）でも data_pref.html が描画できる。"""
+    builder = SiteBuilder(ws, service, track_lastmod=False)
+    for key, default_val in agy_pipeline.TEMPLATE_ENV_DEFAULTS.items():
+        builder.env.globals.setdefault(key, default_val)
+    now = datetime(2026, 12, 20, 0, 0, tzinfo=UTC)
+    html = builder.env.get_template("data_pref.html").render(
+        meta=PageMeta(
+            title="鳥取県の出典一覧",
+            description="テスト",
+            path="data/tottori/index.html",
+        ),
+        site=ws.site,
+        base_url=ws.site.base_url,
+        analytics=None,
+        site_verification=None,
+        ga4_id=None,
+        adsense_client_id=None,
+        chart_css="",
+        trust=TrustSignals(updated_at=now, operator=pages.operator_info(ws), sources=[]),
+        build_time=now,
+        prefecture={"name": "鳥取県", "slug": "tottori"},
+        sources=[
+            {
+                "name": "倉吉市空き家バンク",
+                "municipality": "倉吉市",
+                "municipality_url": "/tottori/312037/",
+                "operator": "倉吉市",
+                "operator_kind": "municipality",
+                "policy": "crawl",
+                "last_fetched": "2026年12月20日",
+                "license": "ok",
+            }
+        ],
+    )
+    assert "倉吉市空き家バンク" in html
+    assert 'href="/tottori/312037/"' in html
+
+
+def test_run_agy_daily_pipeline_subprocess_executes_fresh_python(
+    ws: Workspace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """run_agy_daily_pipeline_subprocess が別プロセスでビルドまで正常完遂する。"""
+    rec_path = ws.root / "data" / "records" / "tottori-kurayoshi.jsonl"
+    now_iso = datetime.now(UTC).replace(microsecond=0).isoformat()
+    updated = []
+    for line in rec_path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            row = json.loads(line)
+            if row.get("status") != STATUS_RETIRED:
+                row["last_seen_at"] = now_iso
+            updated.append(json.dumps(row, ensure_ascii=False))
+    rec_path.write_text("\n".join(updated) + "\n", encoding="utf-8")
+
+    monkeypatch.setenv("AGY_EXTRACT_LIMIT", "0")
+    res = agy_pipeline.run_agy_daily_pipeline_subprocess(
+        ws.root,
+        skip_crawl=True,
+        push=False,
+        deploy=False,
+        skip_recheck=True,
+    )
+    assert res.status == "succeeded", res.error
+    assert res.built_pages > 0

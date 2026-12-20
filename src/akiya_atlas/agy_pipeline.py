@@ -13,10 +13,13 @@ Raspberry Pi 5 等の常駐ホスト上で外部の有料 LLM API（`ANTHROPIC_A
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import shutil
 import subprocess
-from dataclasses import dataclass
+import sys
+import tempfile
+from dataclasses import dataclass, fields
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -288,6 +291,7 @@ def run_agy_daily_pipeline(
     accept_guard: bool = False,
     push: bool = True,
     deploy: bool = True,
+    skip_recheck: bool = False,
 ) -> AgySyncResult:
     """Antigravity (`agy`) のみを使って巡回→抽出→修復→ビルド→検査→反映を実行する。"""
     ws = rt.ws
@@ -382,7 +386,7 @@ def run_agy_daily_pipeline(
                         error=raw_agy.quota_error_message,
                     )
 
-        if source_ids is None:
+        if source_ids is None and not skip_recheck:
             try:
                 commands.cmd_recheck(rt, workers=crawl_workers)
             except Exception as recheck_exc:  # noqa: BLE001
@@ -473,3 +477,80 @@ def run_agy_daily_pipeline(
         )
     except Exception as exc:  # noqa: BLE001
         return AgySyncResult(status="failed", error=str(exc)[:1000])
+
+
+_SUBPROCESS_SYNC_CODE = """
+import json, sys
+from dataclasses import asdict
+from pathlib import Path
+from sitemill import commands
+from akiya_atlas.agy_pipeline import run_agy_daily_pipeline
+
+root = Path(sys.argv[1])
+out_path = Path(sys.argv[2])
+skip_crawl = sys.argv[3] == "1"
+push = sys.argv[4] == "1"
+deploy = sys.argv[5] == "1"
+skip_recheck = sys.argv[6] == "1"
+rt = commands.Runtime.open(root)
+res = run_agy_daily_pipeline(
+    rt,
+    skip_crawl=skip_crawl,
+    push=push,
+    deploy=deploy,
+    skip_recheck=skip_recheck,
+)
+out_path.write_text(json.dumps(asdict(res), ensure_ascii=False), encoding="utf-8")
+"""
+
+
+def run_agy_daily_pipeline_subprocess(
+    root: Path,
+    *,
+    skip_crawl: bool = False,
+    push: bool = True,
+    deploy: bool = True,
+    skip_recheck: bool = False,
+    timeout: int = 7200,
+) -> AgySyncResult:
+    """別プロセスで `run_agy_daily_pipeline` を実行し、常に最新のコードとテンプレートを使う。"""
+    fd, tmp_name = tempfile.mkstemp(prefix="agy_sync_", suffix=".json")
+    os.close(fd)
+    out_path = Path(tmp_name)
+    try:
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                _SUBPROCESS_SYNC_CODE,
+                str(root),
+                str(out_path),
+                "1" if skip_crawl else "0",
+                "1" if push else "0",
+                "1" if deploy else "0",
+                "1" if skip_recheck else "0",
+            ],
+            cwd=str(root),
+            timeout=timeout,
+            check=False,
+        )
+        if out_path.is_file():
+            raw = out_path.read_text(encoding="utf-8").strip()
+            if raw:
+                payload = json.loads(raw)
+                valid_keys = {f.name for f in fields(AgySyncResult)}
+                filtered = {k: v for k, v in payload.items() if k in valid_keys}
+                return AgySyncResult(**filtered)
+        return AgySyncResult(
+            status="failed",
+            error=f"agy-sync subprocess exited with code {proc.returncode} without result payload",
+        )
+    except subprocess.TimeoutExpired:
+        return AgySyncResult(
+            status="failed",
+            error=f"agy-sync subprocess timed out after {timeout}s",
+        )
+    except Exception as exc:  # noqa: BLE001
+        return AgySyncResult(status="failed", error=str(exc)[:1000])
+    finally:
+        out_path.unlink(missing_ok=True)

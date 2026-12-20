@@ -777,9 +777,7 @@ def run_scheduled_data_sync_tick(ws: Workspace, store: AgentStateStore) -> None:
         else:
             return
 
-    from sitemill import commands as sm_commands
-
-    from akiya_atlas.agy_pipeline import run_agy_daily_pipeline
+    from akiya_atlas.agy_pipeline import run_agy_daily_pipeline_subprocess
     from akiya_atlas.agy_provider import get_agy_gemini_quota_remaining
 
     weekly_pct, h5_pct = get_agy_gemini_quota_remaining(agy_bin)
@@ -815,8 +813,9 @@ def run_scheduled_data_sync_tick(ws: Workspace, store: AgentStateStore) -> None:
         f"[ai-agent] Starting daily agy data sync ({day_key}, {mode_str}, attempt={attempts})...",
         flush=True,
     )
-    rt = sm_commands.Runtime.open(ws.root)
-    res = run_agy_daily_pipeline(rt, skip_crawl=skip_crawl, push=True, deploy=True)
+    res = run_agy_daily_pipeline_subprocess(
+        ws.root, skip_crawl=skip_crawl, push=True, deploy=True
+    )
 
     if res.status == "quota_paused":
         delay = res.quota_reset_seconds or 3600

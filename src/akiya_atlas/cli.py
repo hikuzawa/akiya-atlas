@@ -592,6 +592,25 @@ def _register(app: typer.Typer) -> None:
             f"items={res.extracted_items} remaining={res.remaining_pending} "
             f"pages={res.built_pages} sha={res.commit_sha or '-'} deploy={res.deploy_note}"
         )
+        if not source and push and res.status == "succeeded":
+            db_path = rt.ws.root / "logs" / "ai_agent.db"
+            if db_path.is_file():
+                from datetime import UTC, datetime
+
+                from akiya_atlas.host_ai_agent import JST, AgentStateStore
+
+                day_key = datetime.now(UTC).astimezone(JST).date().isoformat()
+                AgentStateStore(db_path).upsert_data_sync_run(
+                    day_key=day_key,
+                    status="succeeded",
+                    crawled_pages=res.crawled_pages,
+                    extracted_pages=res.extracted_pages,
+                    extracted_items=res.extracted_items,
+                    remaining_pending=res.remaining_pending,
+                    commit_sha=res.commit_sha,
+                    deploy_note=res.deploy_note,
+                    attempts=1,
+                )
         if res.error:
             typer.echo(f"詳細: {res.error}", err=res.status != "quota_paused")
         if res.status in ("failed", "guard_blocked"):

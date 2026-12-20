@@ -11,21 +11,28 @@
 <section class="section narrow" aria-labelledby="sources-title">
   {{ ui.section_head("sources-title", prefecture.name ~ "の出典", sources|length ~ " 件") }}
   {% for s in sources %}
+  {% set s_muni_url = (s.get("municipality_url") if s is mapping else (s.municipality_url if s.municipality_url is defined else "")) or "" %}
+  {% set s_muni = (s.get("municipality") if s is mapping else (s.municipality if s.municipality is defined else "")) or "" %}
+  {% set s_sim_url = (s.get("simulation_url") if s is mapping else (s.simulation_url if s.simulation_url is defined else "")) or "" %}
+  {% set s_evidence = (s.get("evidence") if s is mapping else (s.evidence if s.evidence is defined else none)) %}
+  {% set s_pages = (s.get("pages") if s is mapping else (s.pages if s.pages is defined else [])) or [] %}
+  {% set s_external = (s.get("external") if s is mapping else (s.external if s.external is defined else [])) or [] %}
   <article class="surface source">
-    <h3>{{ s.name }}{% if s.municipality_url %}（<a href="{{ s.municipality_url }}">{{ s.municipality }}</a>{% if s.simulation_url %}・<a href="{{ s.simulation_url }}">費用試算</a>{% endif %}）{% endif %}</h3>
+    <h3>{{ s.name }}{% if s_muni_url %}（<a href="{{ s_muni_url }}">{{ s_muni }}</a>{% if s_sim_url %}・<a href="{{ s_sim_url }}">費用試算</a>{% endif %}）{% endif %}</h3>
     <dl class="facts">
       <div class="row"><dt>運営主体</dt><dd>{{ s.operator }}（{{ s.operator_kind }}）</dd></div>
-      {% if s.evidence %}
-      <div class="row"><dt>根拠</dt><dd>「{{ s.evidence.quote }}」 — <a href="{{ s.evidence.url }}" rel="noopener" target="_blank">出典{{ ui.icon("ext") }}</a>{% if s.evidence.checked_on %}<span data-sitemill-volatile>（確認日 {{ s.evidence.checked_on }}）</span>{% endif %}</dd></div>
+      {% if s_evidence %}
+      {% set ev_checked = (s_evidence.get("checked_on") if s_evidence is mapping else (s_evidence.checked_on if s_evidence.checked_on is defined else "")) or "" %}
+      <div class="row"><dt>根拠</dt><dd>「{{ s_evidence.quote }}」 — <a href="{{ s_evidence.url }}" rel="noopener" target="_blank">出典{{ ui.icon("ext") }}</a>{% if ev_checked %}<span data-sitemill-volatile>（確認日 {{ ev_checked }}）</span>{% endif %}</dd></div>
       {% endif %}
       <div class="row"><dt>巡回方針</dt><dd>{{ s.policy }}</dd></div>
-      {% if s.pages %}
-      <div class="row"><dt>巡回ページ</dt><dd><ul>{% for p in s.pages %}<li><a href="{{ p.url }}" rel="noopener" target="_blank">{{ p.url }}</a> <span class="meta">{{ p.kind }}</span></li>{% endfor %}</ul></dd></div>
+      {% if s_pages %}
+      <div class="row"><dt>巡回ページ</dt><dd><ul>{% for p in s_pages %}<li><a href="{{ p.url }}" rel="noopener" target="_blank">{{ p.url }}</a> <span class="meta">{{ p.kind }}</span></li>{% endfor %}</ul></dd></div>
       {% endif %}
       <div class="row" data-sitemill-volatile><dt>最終取得</dt><dd>{{ s.last_fetched }}</dd></div>
       <div class="row"><dt>ライセンス判定</dt><dd>{{ s.license }}</dd></div>
-      {% if s.external %}
-      <div class="row"><dt>関連する民間サイト（リンクのみ）</dt><dd><ul>{% for e in s.external %}<li><a href="{{ e.url }}" rel="noopener nofollow" target="_blank">{{ e.label }}</a>{% if e.note %} — {{ e.note }}{% endif %}</li>{% endfor %}</ul></dd></div>
+      {% if s_external %}
+      <div class="row"><dt>関連する民間サイト（リンクのみ）</dt><dd><ul>{% for e in s_external %}{% set e_note = (e.get("note") if e is mapping else (e.note if e.note is defined else "")) or "" %}<li><a href="{{ e.url }}" rel="noopener nofollow" target="_blank">{{ e.label }}</a>{% if e_note %} — {{ e_note }}{% endif %}</li>{% endfor %}</ul></dd></div>
       {% endif %}
     </dl>
   </article>
