@@ -41,7 +41,7 @@
 </div>
 {# 広告表記は本文の冒頭（ファーストビュー）。ad_check.py が位置を検査する #}
 {{ ui.ad_notice(ad_offers) }}
-<p class="meta page-note"><a href="/owners/">全国の補助制度・比較</a>{% if has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ pref_slug }}">実質負担試算</a>{% endif %} ／ 個別相談は各自治体窓口へ</p>
+<p class="meta page-note"><a href="/owners/">全国の補助制度・比較</a>{% if has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ pref_slug }}">実質負担試算</a>{% endif %} ／ <a href="/land-tax/?pref={{ pref_slug }}">固定資産税・土地活用試算</a> ／ 個別相談は各自治体窓口へ</p>
 
 {% if pref_consult %}
 <section class="section" aria-labelledby="consult-title">

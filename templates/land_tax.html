@@ -1,0 +1,464 @@
+{% extends "base.html" %}
+{% set landuse_offers = slots.get("land-tax-landuse", []) if slots is mapping else [] %}
+{% set reno_offers = slots.get("land-tax-renovation", []) if slots is mapping else [] %}
+{% set dc = default_calc %}
+{% set taxes = dc["taxes"] %}
+{% set sc = dc["scenarios"] %}
+{% set inp = dc["inputs"] %}
+
+{% block hero %}
+<div class="hero">
+  <div class="container hero-inner">
+    <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li><a href="/owners/">所有者の方へ</a></li><li>固定資産税・土地活用10年試算</li></ol></nav>
+    <h1>空き家・土地の固定資産税＆土地活用 10年収支シミュレーター</h1>
+    <p class="note">住宅用地特例（1/6軽減）と特例解除・更地化の税額差、都道府県別の解体・改修補助（一次引用上限）を反映して試算</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+{# 広告表記は本文の冒頭（ファーストビュー）に置く。ad_check.py が位置を検査する #}
+{{ ui.ad_notice(ad_offers) }}
+<p class="meta page-note">地方税法の標準税率（固定資産税1.4%・都市計画税0.3%）と住宅用地特例（1/6・1/3）から算出。都道府県別の解体 {{ total_demo_subsidies|number }}件・改修 {{ total_reno_subsidies|number }}件の抽出上限額をワンタップで反映できます。</p>
+<style>
+.lt-box{display:grid;gap:14px}
+.lt-summary{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.lt-stat{background:var(--navy-50);border-left:4px solid var(--navy);border-radius:var(--radius);padding:10px 12px}
+.lt-stat.is-risk{border-left-color:#c2410c;background:#fff7ed}
+.lt-stat.is-gain{border-left-color:#15803d;background:#f0fdf4}
+.lt-stat .k{font-size:.82rem;font-weight:700;color:var(--ink-2)}
+.lt-stat .v{font-size:1.35rem;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
+.lt-stat .sub{font-size:.78rem;color:var(--ink-2);margin-top:2px}
+.lt-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.lt-field{display:flex;flex-direction:column;gap:4px;font-size:.88rem}
+.lt-field label{font-weight:700;color:var(--ink)}
+.lt-field select,.lt-field input[type="number"]{padding:8px 10px;min-height:42px;font:inherit;font-size:.94rem;border:2px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
+.lt-field .hint{font-size:.76rem;color:var(--ink-2)}
+.lt-check{display:flex;align-items:center;gap:8px;min-height:42px;font-weight:700;font-size:.9rem;padding-top:18px}
+.lt-check input{width:18px;height:18px;accent-color:var(--navy)}
+.lt-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.lt-chip{padding:6px 12px;min-height:38px;font:inherit;font-size:.84rem;font-weight:700;border:1px solid var(--navy);border-radius:999px;background:var(--surface);color:var(--navy);cursor:pointer}
+.lt-chip[aria-pressed="true"]{background:var(--navy);color:#fff}
+.lt-pref-bar{background:var(--accent-50);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;display:grid;gap:8px}
+.lt-pref-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lt-pref-row select{min-height:40px;padding:6px 10px;font:inherit;border:2px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.lt-sub-apply{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.84rem}
+.lt-num-pos{color:#15803d;font-weight:800}
+.lt-num-neg{color:#b91c1c;font-weight:800}
+.lt-consult{display:grid;gap:10px;margin-top:4px}
+@media(min-width:48rem){.lt-consult{grid-template-columns:1fr 1fr}}
+.lt-consult-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.lt-consult-card h3{margin:0;font-size:1rem}
+.lt-basis{font-size:.84rem;color:var(--ink-2);line-height:1.65}
+.lt-basis ul{margin:6px 0 0 18px;padding:0}
+</style>
+
+<section class="surface lt-box" id="tax-sim" aria-labelledby="lt-sim-title">
+  <h2 id="lt-sim-title" style="margin:0;font-size:1.12rem;">1. 条件を入力して4シナリオを比較</h2>
+
+  <div class="lt-pref-bar">
+    <div class="lt-pref-row">
+      <label for="lt-pref" style="font-weight:700;font-size:.9rem;">都道府県の補助金上限を反映:</label>
+      <select id="lt-pref">
+        <option value="">都道府県を選択（全国 {{ pref_benchmarks|length }} 都道府県）</option>
+        {% for p in pref_benchmarks %}
+        <option value="{{ p.slug }}">{{ p.name }}（解体 {{ p.demo_count }}件{% if p.demo_max_text %}・最大{{ p.demo_max_text }}{% endif %} ／ 改修 {{ p.reno_count }}件{% if p.reno_max_text %}・最大{{ p.reno_max_text }}{% endif %}）</option>
+        {% endfor %}
+      </select>
+      <a id="lt-pref-link" class="meta" href="/owners/" hidden>県の補助制度一覧を見る</a>
+    </div>
+    <div id="lt-pref-detail" class="lt-sub-apply" hidden></div>
+  </div>
+
+  <div class="lt-grid">
+    <div class="lt-field">
+      <label for="lt-land-m2">土地面積（㎡）</label>
+      <input id="lt-land-m2" type="number" min="1" max="5000" step="10" value="{{ inp.land_m2|int }}">
+      <span class="hint">200㎡以下は小規模住宅用地（1/6）</span>
+    </div>
+    <div class="lt-field">
+      <label for="lt-land-eval">土地の評価額（万円）</label>
+      <input id="lt-land-eval" type="number" min="0" max="50000" step="50" value="{{ (inp.land_eval_yen // 10000) }}">
+      <span class="hint">固定資産税評価額（課税明細書）</span>
+    </div>
+    <div class="lt-field">
+      <label for="lt-floor-m2">家屋の延床面積（㎡）</label>
+      <input id="lt-floor-m2" type="number" min="0" max="2000" step="10" value="{{ inp.floor_m2|int }}">
+      <span class="hint">特例対象は延床面積の10倍まで</span>
+    </div>
+    <div class="lt-field">
+      <label for="lt-house-eval">家屋の評価額（万円）</label>
+      <input id="lt-house-eval" type="number" min="0" max="20000" step="10" value="{{ (inp.house_eval_yen // 10000) }}">
+      <span class="hint">築古木造は50〜250万円が多い水準</span>
+    </div>
+    <div class="lt-field">
+      <label for="lt-maint">維持管理費（万円 / 年）</label>
+      <input id="lt-maint" type="number" min="0" max="200" step="1" value="{{ (inp.annual_maint_yen // 10000) }}">
+      <span class="hint">草刈り・火災保険・見回り等の目安</span>
+    </div>
+    <div class="lt-check">
+      <input id="lt-city-tax" type="checkbox"{% if inp.has_city_tax %} checked{% endif %}>
+      <label for="lt-city-tax">都市計画税（0.3%）を含める</label>
+    </div>
+  </div>
+
+  <div>
+    <div style="font-weight:700;font-size:.88rem;margin-bottom:4px;">解体後の土地活用パターン（プリセット）</div>
+    <div class="lt-chips" role="group" aria-label="土地活用パターン">
+      <button type="button" class="lt-chip" data-mode="parking" aria-pressed="true">駐車場活用（低初期費・非住宅70%）</button>
+      <button type="button" class="lt-chip" data-mode="build_rent" aria-pressed="false">戸建賃貸・建替（特例1/6再適用）</button>
+      <button type="button" class="lt-chip" data-mode="vacant_hold" aria-pressed="false">更地保有のみ（収入0円）</button>
+    </div>
+  </div>
+
+  <div class="lt-grid">
+    <div class="lt-field">
+      <label for="lt-reno-cost">改修費目安（万円）</label>
+      <input id="lt-reno-cost" type="number" min="0" max="5000" step="10" value="{{ (inp.reno_cost_yen // 10000) }}">
+    </div>
+    <div class="lt-field">
+      <label for="lt-reno-sub">改修補助金（万円）</label>
+      <input id="lt-reno-sub" type="number" min="0" max="2000" step="5" value="{{ (inp.reno_subsidy_yen // 10000) }}">
+    </div>
+    <div class="lt-field">
+      <label for="lt-reno-rent">改修後の想定月額家賃（万円）</label>
+      <input id="lt-reno-rent" type="number" min="0" max="200" step="0.5" value="{{ (inp.reno_monthly_rent_yen / 10000)|round(1) }}">
+      <span class="hint">空室・管理費控除 15% で試算</span>
+    </div>
+    <div class="lt-field">
+      <label for="lt-demo-cost">解体費目安（万円）</label>
+      <input id="lt-demo-cost" type="number" min="0" max="3000" step="10" value="{{ (inp.demo_cost_yen // 10000) }}">
+    </div>
+    <div class="lt-field">
+      <label for="lt-demo-sub">解体補助金（万円）</label>
+      <input id="lt-demo-sub" type="number" min="0" max="2000" step="5" value="{{ (inp.demo_subsidy_yen // 10000) }}">
+    </div>
+    <div class="lt-field">
+      <label for="lt-lu-init">活用の初期整備費（万円）</label>
+      <input id="lt-lu-init" type="number" min="0" max="10000" step="10" value="{{ (inp.landuse_init_cost_yen // 10000) }}">
+    </div>
+    <div class="lt-field">
+      <label for="lt-lu-rev">活用の想定月額収入（万円）</label>
+      <input id="lt-lu-rev" type="number" min="0" max="200" step="0.5" value="{{ (inp.landuse_monthly_rev_yen / 10000)|round(1) }}">
+      <span class="hint">駐車場・賃貸等の収入目安（経費15%控除）</span>
+    </div>
+  </div>
+
+  <div class="lt-summary" aria-live="polite">
+    <div class="lt-stat">
+      <div class="k">現状の土地税（住宅用地特例）</div>
+      <div class="v" id="lt-out-land-res">{{ taxes.land_res|yen }} / 年</div>
+      <div class="sub" id="lt-out-house-tax">家屋税 {{ taxes.house_tax|yen }} / 年（別途）</div>
+    </div>
+    <div class="lt-stat is-risk">
+      <div class="k">特例解除・更地時の土地税</div>
+      <div class="v" id="lt-out-land-vacant">{{ taxes.land_vacant|yen }} / 年</div>
+      <div class="sub" id="lt-out-tax-diff">年間 +{{ taxes.land_tax_diff|yen }}（土地税 {{ taxes.land_total_multiplier }}倍 / 固定資産税 {{ taxes.land_fixed_multiplier }}倍）</div>
+    </div>
+    <div class="lt-stat is-gain">
+      <div class="k">10年累計の最大改善幅</div>
+      <div class="v" id="lt-out-best-label">{{ sc.renovate_rent.ten_year_text }}</div>
+      <div class="sub" id="lt-out-best-name">③ 改修して賃貸活用（試算上の上位）</div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">シナリオ</th>
+          <th scope="col" class="num">年間税額</th>
+          <th scope="col" class="num">初期自己負担</th>
+          <th scope="col" class="num">年間ネット収支</th>
+          <th scope="col" class="num">10年累計ネット収支</th>
+          <th scope="col" class="num">回収目安</th>
+        </tr>
+      </thead>
+      <tbody id="lt-tbody">
+        {% for key in ["keep_normal", "keep_revoked", "renovate_rent", "demolish_landuse"] %}
+        {% set row = sc[key] %}
+        <tr data-scenario="{{ key }}">
+          <th scope="row">{{ row.label }}</th>
+          <td class="num" data-col="tax">{{ row.annual_tax|yen }}</td>
+          <td class="num" data-col="init">{{ row.initial_net|yen }}</td>
+          <td class="num" data-col="cf"><span class="{{ 'lt-num-pos' if row.annual_cf > 0 else ('lt-num-neg' if row.annual_cf < 0 else '') }}">{{ row.annual_cf_text }}</span></td>
+          <td class="num" data-col="ten"><span class="{{ 'lt-num-pos' if row.ten_year_net > 0 else ('lt-num-neg' if row.ten_year_net < 0 else '') }}">{{ row.ten_year_text }}</span></td>
+          <td class="num" data-col="pb">{% if row.payback_years is none %}—{% elif row.payback_years == 0 %}0年{% else %}約{{ row.payback_years }}年{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="lt-consult">
+    <div class="lt-consult-card">
+      <h3>跡地活用・10年収支プランの比較相談</h3>
+      <p class="meta" style="margin:0;">更地・駐車場・戸建賃貸・売却のどれが合うか、実際の収支試算を取り寄せて比較できます。</p>
+      {% if landuse_offers %}
+        {{ ui.offer_slot(landuse_offers, "land-tax-landuse", "複数社の土地活用プランと見積を無料で比較できます。") }}
+      {% else %}
+        <p class="meta" style="margin:0;">{{ ui.badge("mute", "提携準備中") }} ／ 先に <a href="/owners/#offers-title">所有者向けの相談・補助制度</a> を確認できます。</p>
+      {% endif %}
+    </div>
+    <div class="lt-consult-card">
+      <h3>空き家改修・リフォーム見積の比較相談</h3>
+      <p class="meta" style="margin:0;">住む・貸すために必要な改修費用と補助金の対象工事を、複数社で比較できます。</p>
+      {% if reno_offers %}
+        {{ ui.offer_slot(reno_offers, "land-tax-renovation", "自治体の改修補助とあわせて見積を比較できます。") }}
+      {% else %}
+        <p class="meta" style="margin:0;">{{ ui.badge("mute", "提携準備中") }} ／ 先に <a href="/owners/#offers-title">所有者向けの相談・補助制度</a> を確認できます。</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="lt-pref-table-title">
+  {{ ui.section_head("lt-pref-table-title", "都道府県別の解体・改修補助（一次データ引用上限）", "募集終了を除く抽出済み制度") }}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">都道府県</th>
+          <th scope="col" class="num">解体補助（最大上限）</th>
+          <th scope="col" class="num">改修補助（最大上限）</th>
+          <th scope="col">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pref_benchmarks %}
+        <tr>
+          <th scope="row"><a href="{{ p.owners_pref_url }}">{{ p.name }}</a></th>
+          <td class="num">{{ p.demo_count }}件{% if p.demo_max_text %}（最大 {{ p.demo_max_text }}）{% endif %}</td>
+          <td class="num">{{ p.reno_count }}件{% if p.reno_max_text %}（最大 {{ p.reno_max_text }}）{% endif %}</td>
+          <td><a href="/land-tax/?pref={{ p.slug }}#tax-sim">試算に反映</a> ／ <a href="{{ p.owners_pref_url }}">詳細</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="lt-basis-title">
+  {{ ui.section_head("lt-basis-title", "算出根拠と免責事項", "標準税率ベースの目安計算") }}
+  <div class="surface lt-basis">
+    <ul>
+      <li><strong>住宅用地特例（地方税法 第349条の3の2）</strong>：延床面積の10倍までの土地について、200㎡以下（小規模住宅用地）は固定資産税評価額を1/6（都市計画税1/3）、200㎡超（一般住宅用地）を1/3（都市計画税2/3）に軽減して算出しています。</li>
+      <li><strong>特例解除・更地化（負担調整上限70%目安）</strong>：空家等対策特別措置法に基づく「管理不全空家」「特定空家」の勧告により特例対象外となった場合、または解体して非住宅用地（更地・駐車場）とした場合を、商業地等の負担調整措置上限（評価額の70%）で試算しています。</li>
+      <li><strong>税率</strong>：固定資産税の標準税率 1.4%、都市計画税の制限税率 0.3% を使用しています。</li>
+      <li><strong>免責</strong>：実際の税額・負担調整水準・解体や改修の費用および想定賃料は、自治体・立地・建物状態・補助金の採択要件によって異なります。必ず最新の課税明細書・自治体窓口・施工会社の正式見積でご確認ください。</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  var PREFS = {{ pref_benchmarks_json|safe }};
+  var PREF_MAP = {};
+  PREFS.forEach(function (p) { PREF_MAP[p.slug] = p; });
+
+  var RATE_FIXED = 0.014;
+  var RATE_CITY = 0.003;
+  var VACANT_CAP = 0.70;
+  var EXPENSE_BUF = 0.15;
+  var landuseIsResidential = false;
+
+  var elPref = document.getElementById("lt-pref");
+  var elPrefLink = document.getElementById("lt-pref-link");
+  var elPrefDetail = document.getElementById("lt-pref-detail");
+  var elLandM2 = document.getElementById("lt-land-m2");
+  var elLandEval = document.getElementById("lt-land-eval");
+  var elFloorM2 = document.getElementById("lt-floor-m2");
+  var elHouseEval = document.getElementById("lt-house-eval");
+  var elMaint = document.getElementById("lt-maint");
+  var elCity = document.getElementById("lt-city-tax");
+  var elRenoCost = document.getElementById("lt-reno-cost");
+  var elRenoSub = document.getElementById("lt-reno-sub");
+  var elRenoRent = document.getElementById("lt-reno-rent");
+  var elDemoCost = document.getElementById("lt-demo-cost");
+  var elDemoSub = document.getElementById("lt-demo-sub");
+  var elLuInit = document.getElementById("lt-lu-init");
+  var elLuRev = document.getElementById("lt-lu-rev");
+  var chips = Array.prototype.slice.call(document.querySelectorAll("[data-mode]"));
+
+  function num(el, fallback) {
+    var v = parseFloat(el && el.value ? el.value : "");
+    return isNaN(v) || v < 0 ? fallback : v;
+  }
+  function fmtYen(n) {
+    var r = Math.round(n);
+    if (r === 0) return "0円";
+    var a = Math.abs(r);
+    if (a >= 10000 && a % 10000 === 0) return (a / 10000).toLocaleString("ja-JP") + "万円";
+    return a.toLocaleString("ja-JP") + "円";
+  }
+  function fmtSigned(n) {
+    var r = Math.round(n);
+    if (r === 0) return "0円";
+    return (r > 0 ? "+" : "−") + fmtYen(r);
+  }
+  function updateCell(key, row) {
+    var tr = document.querySelector('#lt-tbody tr[data-scenario="' + key + '"]');
+    if (!tr) return;
+    tr.querySelector('[data-col="tax"]').textContent = fmtYen(row.tax);
+    tr.querySelector('[data-col="init"]').textContent = fmtYen(row.init);
+    var cfEl = tr.querySelector('[data-col="cf"]');
+    cfEl.innerHTML = '<span class="' + (row.cf > 0 ? 'lt-num-pos' : (row.cf < 0 ? 'lt-num-neg' : '')) + '">' + fmtSigned(row.cf) + '</span>';
+    var tenEl = tr.querySelector('[data-col="ten"]');
+    tenEl.innerHTML = '<span class="' + (row.ten > 0 ? 'lt-num-pos' : (row.ten < 0 ? 'lt-num-neg' : '')) + '">' + fmtSigned(row.ten) + '</span>';
+    var pbEl = tr.querySelector('[data-col="pb"]');
+    if (row.pb === null) pbEl.textContent = "—";
+    else if (row.pb === 0) pbEl.textContent = "0年";
+    else pbEl.textContent = "約" + row.pb.toFixed(1) + "年";
+  }
+
+  function recalc() {
+    var lM2 = Math.max(0, num(elLandM2, 0));
+    var lEval = Math.round(num(elLandEval, 0) * 10000);
+    var fM2 = Math.max(0, num(elFloorM2, 0));
+    var hEval = Math.round(num(elHouseEval, 0) * 10000);
+    var maint = Math.round(num(elMaint, 0) * 10000);
+    var hasCity = Boolean(elCity && elCity.checked);
+    var renoCost = Math.round(num(elRenoCost, 0) * 10000);
+    var renoSub = Math.round(num(elRenoSub, 0) * 10000);
+    var renoRent = Math.round(num(elRenoRent, 0) * 10000);
+    var demoCost = Math.round(num(elDemoCost, 0) * 10000);
+    var demoSub = Math.round(num(elDemoSub, 0) * 10000);
+    var luInit = Math.round(num(elLuInit, 0) * 10000);
+    var luRev = Math.round(num(elLuRev, 0) * 10000);
+
+    var fixedLandRes, cityLandRes;
+    if (lM2 > 0 && fM2 > 0) {
+      var resM2 = Math.min(lM2, 10 * fM2);
+      var smallM2 = Math.min(resM2, 200);
+      var genM2 = Math.max(0, resM2 - 200);
+      var nonResM2 = Math.max(0, lM2 - resM2);
+      var fRatio = (smallM2 / lM2) / 6 + (genM2 / lM2) / 3 + (nonResM2 / lM2) * VACANT_CAP;
+      var cRatio = (smallM2 / lM2) / 3 + (genM2 / lM2) * (2 / 3) + (nonResM2 / lM2) * VACANT_CAP;
+      fixedLandRes = Math.floor(lEval * fRatio * RATE_FIXED + 1e-6);
+      cityLandRes = hasCity ? Math.floor(lEval * cRatio * RATE_CITY + 1e-6) : 0;
+    } else {
+      fixedLandRes = Math.floor(lEval * VACANT_CAP * RATE_FIXED + 1e-6);
+      cityLandRes = hasCity ? Math.floor(lEval * VACANT_CAP * RATE_CITY + 1e-6) : 0;
+    }
+    var fixedLandVac = Math.floor(lEval * VACANT_CAP * RATE_FIXED + 1e-6);
+    var cityLandVac = hasCity ? Math.floor(lEval * VACANT_CAP * RATE_CITY + 1e-6) : 0;
+    var landRes = fixedLandRes + cityLandRes;
+    var landVac = fixedLandVac + cityLandVac;
+    var houseTax = Math.floor(hEval * (RATE_FIXED + (hasCity ? RATE_CITY : 0)) + 1e-6);
+
+    var keepTax = landRes + houseTax;
+    var keepCf = -(keepTax + maint);
+    var revTax = landVac + houseTax;
+    var revCf = -(revTax + maint);
+    var renoInitNet = Math.max(0, renoCost - renoSub);
+    var renoCf = Math.round(renoRent * 12 * (1 - EXPENSE_BUF)) - keepTax;
+    var reno10 = 10 * renoCf - renoInitNet;
+    var luInitNet = Math.max(0, demoCost - demoSub) + luInit;
+    var luTax = landuseIsResidential ? landRes : landVac;
+    var luCf = Math.round(luRev * 12 * (1 - EXPENSE_BUF)) - luTax;
+    var lu10 = 10 * luCf - luInitNet;
+
+    var rows = {
+      keep_normal: { label: "① 現状維持（住宅用地特例あり）", tax: keepTax, init: 0, cf: keepCf, ten: 10 * keepCf, pb: null },
+      keep_revoked: { label: "② 放置リスク（管理不全・特定空家で特例解除）", tax: revTax, init: 0, cf: revCf, ten: 10 * revCf, pb: null },
+      renovate_rent: { label: "③ 改修して賃貸活用（特例1/6維持）", tax: keepTax, init: renoInitNet, cf: renoCf, ten: reno10, pb: renoInitNet <= 0 ? 0 : (renoCf > 0 ? Math.round((renoInitNet / renoCf) * 10) / 10 : null) },
+      demolish_landuse: { label: "④ 解体して土地活用（家屋税0円）", tax: luTax, init: luInitNet, cf: luCf, ten: lu10, pb: luInitNet <= 0 ? 0 : (luCf > 0 ? Math.round((luInitNet / luCf) * 10) / 10 : null) }
+    };
+    Object.keys(rows).forEach(function (k) { updateCell(k, rows[k]); });
+
+    document.getElementById("lt-out-land-res").textContent = fmtYen(landRes) + " / 年";
+    document.getElementById("lt-out-house-tax").textContent = "家屋税 " + fmtYen(houseTax) + " / 年（別途）";
+    document.getElementById("lt-out-land-vacant").textContent = fmtYen(landVac) + " / 年";
+    var fMul = fixedLandRes > 0 ? (Math.round((fixedLandVac / fixedLandRes) * 10) / 10).toFixed(1) : "0.0";
+    var tMul = landRes > 0 ? (Math.round((landVac / landRes) * 10) / 10).toFixed(1) : "0.0";
+    document.getElementById("lt-out-tax-diff").textContent = "年間 +" + fmtYen(landVac - landRes) + "（土地税 " + tMul + "倍 / 固定資産税 " + fMul + "倍）";
+
+    var bestKey = "keep_normal";
+    ["keep_revoked", "renovate_rent", "demolish_landuse"].forEach(function (k) {
+      if (rows[k].ten > rows[bestKey].ten) bestKey = k;
+    });
+    document.getElementById("lt-out-best-label").textContent = fmtSigned(rows[bestKey].ten);
+    document.getElementById("lt-out-best-name").textContent = rows[bestKey].label + "（試算上の上位）";
+  }
+
+  function showPref(slug, autoApply) {
+    var p = PREF_MAP[slug];
+    if (!p) {
+      elPrefLink.hidden = true;
+      elPrefDetail.hidden = true;
+      elPrefDetail.innerHTML = "";
+      return;
+    }
+    elPrefLink.href = p.owners_pref_url;
+    elPrefLink.textContent = p.name + "の補助制度一覧を見る";
+    elPrefLink.hidden = false;
+
+    var parts = [];
+    if (p.demo_max_yen !== null) {
+      var dMan = Math.round(p.demo_max_yen / 10000);
+      parts.push('<button type="button" class="lt-chip" data-apply-demo="' + dMan + '">解体補助 ' + p.demo_max_text + ' を反映</button>');
+      if (autoApply) elDemoSub.value = String(dMan);
+    }
+    if (p.reno_max_yen !== null) {
+      var rMan = Math.round(p.reno_max_yen / 10000);
+      parts.push('<button type="button" class="lt-chip" data-apply-reno="' + rMan + '">改修補助 ' + p.reno_max_text + ' を反映</button>');
+      if (autoApply) elRenoSub.value = String(rMan);
+    }
+    if (!parts.length) {
+      parts.push('<span class="meta">' + p.name + 'の抽出済み上限額はまだありません（各市町村の公式窓口でご確認ください）</span>');
+    } else {
+      parts.push('<span class="meta">※県内最大上限の目安です。適用要件・対象自治体は一覧ページでご確認ください。</span>');
+    }
+    elPrefDetail.innerHTML = parts.join(" ");
+    elPrefDetail.hidden = false;
+
+    var bDemo = elPrefDetail.querySelector("[data-apply-demo]");
+    if (bDemo) bDemo.addEventListener("click", function () { elDemoSub.value = bDemo.getAttribute("data-apply-demo"); recalc(); });
+    var bReno = elPrefDetail.querySelector("[data-apply-reno]");
+    if (bReno) bReno.addEventListener("click", function () { elRenoSub.value = bReno.getAttribute("data-apply-reno"); recalc(); });
+    if (autoApply) recalc();
+  }
+
+  chips.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var mode = btn.getAttribute("data-mode");
+      chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c === btn)); });
+      if (mode === "parking") {
+        landuseIsResidential = false;
+        elLuInit.value = "40";
+        elLuRev.value = "3.5";
+      } else if (mode === "build_rent") {
+        landuseIsResidential = true;
+        elLuInit.value = "1200";
+        elLuRev.value = "8.5";
+      } else {
+        landuseIsResidential = false;
+        elLuInit.value = "0";
+        elLuRev.value = "0";
+      }
+      recalc();
+    });
+  });
+
+  if (elPref) {
+    elPref.addEventListener("change", function () { showPref(elPref.value, true); });
+  }
+  [elLandM2, elLandEval, elFloorM2, elHouseEval, elMaint, elCity, elRenoCost, elRenoSub, elRenoRent, elDemoCost, elDemoSub, elLuInit, elLuRev].forEach(function (el) {
+    if (el) {
+      el.addEventListener("input", recalc);
+      el.addEventListener("change", recalc);
+    }
+  });
+
+  try {
+    var qsPref = new URLSearchParams(window.location.search).get("pref");
+    if (qsPref && PREF_MAP[qsPref] && elPref) {
+      elPref.value = qsPref;
+      showPref(qsPref, true);
+    }
+  } catch (e) {}
+  recalc();
+})();
+</script>
+{% endblock %}

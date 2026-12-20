@@ -25,6 +25,7 @@ from sitemill.settings import Workspace
 from akiya_atlas import affiliates
 from akiya_atlas.data import Dataset
 from akiya_atlas.env_config import resolve_adsense_client_id, resolve_ga4_measurement_id
+from akiya_atlas.land_tax import build_land_tax_page
 from akiya_atlas.schema import FIELD_LABELS, Listing, Municipality, Subsidy
 from akiya_atlas.simulation import build_simulation_pages, simulation_url_path
 
@@ -925,6 +926,15 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                 priority=0.7,
             )
         )
+    pages.append(
+        build_land_tax_page(
+            ctx,
+            _page_fn=_page,
+            trust_fn=trust,
+            trust_sources_fn=trust_sources,
+            all_sources=all_sources,
+        )
+    )
     # 広告の転送ページ（ADR 0010）。1 枠 1 枚。noindex なので sitemap には出ない
     for target in affiliates.go_targets():
         pages.append(

@@ -44,7 +44,7 @@
   {% for o in offers %}
   <p class="offer-cta">
     <a class="btn btn-primary" href="/go/{{ o.id }}/{{ placement }}/" rel="sponsored noopener" target="_blank">{{ o.label }}を見る{{ icon("ext") }}<span class="visually-hidden">（広告。外部サイトが開きます）</span></a>
-    <span class="ad-tag" aria-hidden="true">広告</span>
+    <span class="ad-tag" aria-hidden="true">{{ o.pr_badge if (o.pr_badge is defined and o.pr_badge) else "広告" }}</span>
   </p>
   {% endfor %}
   {% if note %}<p class="meta">{{ note }}</p>{% endif %}

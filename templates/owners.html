@@ -31,7 +31,7 @@
 {% block content %}
 {# 広告表記は本文の冒頭（ファーストビュー）に置く。ad_check.py が位置を検査する #}
 {{ ui.ad_notice(ad_offers) }}
-<p class="meta page-note">全国 {{ subsidy_total|number }} 件の補助制度を都道府県別に比較。{% if has_sim_hub %}<a href="/simulation/">実質負担額試算</a>も利用可。{% endif %}個別相談は各自治体窓口へ。</p>
+<p class="meta page-note">全国 {{ subsidy_total|number }} 件の補助制度を都道府県別に比較。{% if has_sim_hub %}<a href="/simulation/">実質負担額試算</a>・{% endif %}<a href="/land-tax/">固定資産税・土地活用試算</a>も利用可。個別相談は各自治体窓口へ。</p>
 
 <section class="section" aria-labelledby="offers-title">
   {{ ui.section_head("offers-title", "相談先", "「広告」は提携先リンク・未提携は準備中") }}

@@ -26,7 +26,16 @@ KIND_KAITORI = "買取"
 KIND_KATAZUKE = "片付け"
 KIND_IHIN = "遺品整理"
 KIND_REFORM = "リフォーム"
-ALL_KINDS = (KIND_SATEI, KIND_KAITAI, KIND_KAITORI, KIND_KATAZUKE, KIND_IHIN, KIND_REFORM)
+KIND_TOCHI = "土地活用"
+ALL_KINDS = (
+    KIND_SATEI,
+    KIND_KAITAI,
+    KIND_KAITORI,
+    KIND_KATAZUKE,
+    KIND_IHIN,
+    KIND_REFORM,
+    KIND_TOCHI,
+)
 
 
 @dataclass(frozen=True)
@@ -112,7 +121,9 @@ PLACEMENTS: tuple[Placement, ...] = (
     Placement(
         "owners-flow-sale", "/owners/", "「売却・賃貸までの流れ」の直後", (KIND_SATEI, KIND_KAITORI)
     ),
-    Placement("owners-flow-demolition", "/owners/", "「解体までの流れ」の直後", (KIND_KAITAI,)),
+    Placement(
+        "owners-flow-demolition", "/owners/", "「解体までの流れ」の直後", (KIND_KAITAI, KIND_TOCHI)
+    ),
     Placement(
         "owners-cleanup",
         "/owners/",
@@ -124,6 +135,18 @@ PLACEMENTS: tuple[Placement, ...] = (
     ),
     # 都道府県ごとの所有者向けページ（ADR 0012）。地域限定の案件はここにだけ出す
     Placement("owners-pref-consult", "/owners/{pref}/", "都道府県ページの「相談先」", ALL_KINDS),
+    Placement(
+        "land-tax-landuse",
+        "/land-tax/",
+        "固定資産税・土地活用試算の「跡地活用・収支プラン比較」",
+        (KIND_TOCHI, KIND_SATEI),
+    ),
+    Placement(
+        "land-tax-renovation",
+        "/land-tax/",
+        "固定資産税・土地活用試算の「空き家改修・賃貸プラン比較」",
+        (KIND_REFORM,),
+    ),
 )
 PLACEMENT_BY_ID = {p.id: p for p in PLACEMENTS}
 
@@ -155,6 +178,7 @@ class Offer:
     # 同じ種別が複数あるときは小さい方だけを出す。None なら点数から決める（点数が高いほど前）
     rank: int | None = None
     approved_on: str = ""
+    pr_badge: str = ""
 
     @property
     def ready(self) -> bool:
@@ -303,8 +327,49 @@ OFFERS: tuple[Offer, ...] = (
         id="reform",
         label="リフォーム一括見積",
         kind=KIND_REFORM,
-        description="住む・貸すための改修費用を複数社で比較。自治体の改修補助とあわせて検討できます。",
-        placements=("owners-consult", "owners-renovation"),
+        description=(
+            "住む・貸すための改修費用とプランを複数社で比較。"
+            "自治体の改修補助とあわせて検討できます。"
+        ),
+        asp="valuecommerce",
+        name="【タウンライフ】リフォーム",
+        advertiser="タウンライフ株式会社",
+        program_id="2169758",
+        url=None,
+        landing_prefix="https://www.town-life.jp/reform/",
+        reward_condition="資料請求（本人利用・本人確認・申込確認）",
+        constraints=(
+            "リスティング広告での集客は不可（本サイトは自然検索のみ）",
+            "ファーストビューにPR表記、およびリンク付近に【PR】タウンライフを表記する",
+            "広告主や他社に対するネガティブ表現を使用しない",
+            "インプレッション計測用の 1×1 画像は使用しない",
+        ),
+        placements=("owners-consult", "owners-renovation", "land-tax-renovation"),
+        pr_badge="【PR】タウンライフ",
+    ),
+    Offer(
+        id="land-use",
+        label="土地活用・収支プラン一括比較",
+        kind=KIND_TOCHI,
+        description=(
+            "空き家や解体後の土地について、駐車場・戸建賃貸・アパート・売却などの10年収支プランと"
+            "見積を複数の専門会社から無料で取り寄せられます。"
+        ),
+        asp="valuecommerce",
+        name="【タウンライフ】土地活用",
+        advertiser="タウンライフ株式会社",
+        program_id="2169574",
+        url=None,
+        landing_prefix="https://www.town-life.jp/land/",
+        reward_condition="資料請求（本人利用・本人確認・申込確認）",
+        constraints=(
+            "リスティング広告での集客は不可（本サイトは自然検索のみ）",
+            "ファーストビューにPR表記、およびリンク付近に【PR】タウンライフを表記する",
+            "広告主や他社に対するネガティブ表現を使用しない",
+            "インプレッション計測用の 1×1 画像は使用しない",
+        ),
+        placements=("owners-consult", "owners-flow-demolition", "land-tax-landuse"),
+        pr_badge="【PR】タウンライフ",
     ),
     Offer(
         id="kaitori",
