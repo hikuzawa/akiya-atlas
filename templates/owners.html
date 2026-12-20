@@ -24,6 +24,7 @@
     <li><a href="#subsidy-title">{{ ui.icon("tag") }}補助制度</a></li>
     <li><a href="#options-title">{{ ui.icon("list") }}選択肢</a></li>
     <li><a href="#flow-sale-title">{{ ui.icon("doc") }}流れ</a></li>
+    <li><a href="/land-tax/">{{ ui.icon("yen") }}税・活用試算</a></li>
   </ul>
 </nav>
 {% endblock %}
@@ -32,6 +33,15 @@
 {# 広告表記は本文の冒頭（ファーストビュー）に置く。ad_check.py が位置を検査する #}
 {{ ui.ad_notice(ad_offers) }}
 <p class="meta page-note">全国 {{ subsidy_total|number }} 件の補助制度を都道府県別に比較。{% if has_sim_hub %}<a href="/simulation/">実質負担額試算</a>・{% endif %}<a href="/land-tax/">固定資産税・土地活用試算</a>も利用可。個別相談は各自治体窓口へ。</p>
+<div class="cta" style="margin-top:14px">
+  <div class="split">
+    <div>
+      <strong>{{ ui.icon("yen") }} 固定資産税・土地活用 10年収支シミュレーター</strong>
+      <p class="meta" style="margin:4px 0 0">住宅用地特例（1/6）解除による増税リスクと、解体・改修補助金を反映した10年収支を都道府県別に比較できます。</p>
+    </div>
+    <a class="btn btn-primary" href="/land-tax/">試算する{{ ui.icon("arrow") }}</a>
+  </div>
+</div>
 
 <section class="section" aria-labelledby="offers-title">
   {{ ui.section_head("offers-title", "相談先", "「広告」は提携先リンク・未提携は準備中") }}

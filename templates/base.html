@@ -41,6 +41,7 @@ document.addEventListener("click",function(ev){if(window.__aaAnalyticsOptout||ty
     <nav class="site-nav" aria-label="サイト内">
       <a href="/#search"{% if path == "/" %} aria-current="page"{% endif %}>物件を探す</a>
       <a href="/owners/"{% if path.startswith("/owners/") %} aria-current="page"{% endif %}>所有者の方へ</a>
+      <a href="/land-tax/"{% if path.startswith("/land-tax/") %} aria-current="page"{% endif %}>税・活用試算</a>
       <a href="/data/"{% if path.startswith("/data/") %} aria-current="page"{% endif %}>データについて</a>
       <a href="/about/"{% if path.startswith("/about/") %} aria-current="page"{% endif %}>運営者情報</a>
     </nav>

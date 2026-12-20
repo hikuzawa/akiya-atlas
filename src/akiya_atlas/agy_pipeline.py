@@ -31,7 +31,7 @@ from sitemill.settings import Workspace
 
 from akiya_atlas import ad_check, publish_check
 from akiya_atlas.agy_provider import make_agy_provider
-from akiya_atlas.env_config import MailerSettings, get_setting
+from akiya_atlas.env_config import MailerSettings, get_setting, resolve_adsense_client_id
 
 DATA_COMMIT_PATHS = (
     "data/state",
@@ -159,6 +159,13 @@ def build_site_for_sync(rt: commands.Runtime, *, track_lastmod: bool = True) -> 
     for key, default_val in TEMPLATE_ENV_DEFAULTS.items():
         builder.env.globals.setdefault(key, default_val)
     result = builder.build()
+    adsense_id = resolve_adsense_client_id(rt.ws.root)
+    if adsense_id:
+        pub_id = adsense_id.removeprefix("ca-")
+        (rt.ws.dist_dir / "ads.txt").write_text(
+            f"google.com, {pub_id}, DIRECT, f08c47fec0942fa0\n",
+            encoding="utf-8",
+        )
     report.bump("build", "pages", result.pages)
     report.bump("build", "files", len(result.files))
     report.bump("build", "lastmod_changed", result.lastmod_changed)

@@ -394,7 +394,8 @@ details.fold .fold-body { padding: 0 0 16px; }
 .how { list-style: none; margin: 0; padding: 16px; display: grid; gap: 12px; }
 .how li { display: flex; align-items: flex-start; gap: 10px; }
 .how .icon { flex: none; margin-top: .3em; color: var(--navy); }
-@media (min-width: 48rem) { .entries { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 40rem) { .entries { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 64rem) { .entries { grid-template-columns: repeat(4, 1fr); } }
 
 /* ---------- 検索結果の一覧 ---------- */
 /* 物件の 1 行表示（ADR 0014）は案 B のカード（.lcard）に置き換えた。

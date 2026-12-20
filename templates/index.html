@@ -21,7 +21,7 @@
   <div class="htile is-accent"><span class="k">補助制度</span><span class="v">{{ stats.subsidies|number }}<span class="u">件</span></span></div>
 </div>
 
-{# 3 つの入口。検索から来る人は「探す人」だけでなく「所有者」も一定数いる #}
+{# 4 つの入口。探す人・補助制度を調べる人・所有者・固定資産税と活用収支を試算したい人を迷わせない #}
 <ul class="entries">
   <li><a class="entry" href="#pref-title">
     <span class="t">{{ ui.icon("map") }}都道府県から探す</span>
@@ -32,6 +32,9 @@
   <li><a class="entry" href="/owners/">
     <span class="t">{{ ui.icon("home") }}空き家をお持ちの方へ</span>
     <span class="d">売る・貸す・解体する前に</span></a></li>
+  <li><a class="entry" href="/land-tax/">
+    <span class="t">{{ ui.icon("yen") }}固定資産税・活用試算</span>
+    <span class="d">放置・解体・改修・活用の10年収支</span></a></li>
 </ul>
 
 <section class="section" aria-labelledby="pref-title">
@@ -119,7 +122,7 @@
     <li>{{ ui.icon("building") }}<span>巡回しているのは、空き家バンクで物件を確認できた {{ stats.crawled_municipalities|number }} 市町村です。残る {{ (stats.municipalities - stats.crawled_municipalities)|number }} 市町村も<strong>窓口と補助制度はまとめています</strong>（登録制・物件ページが無いなどの理由で巡回していません）。</span></li>
     <li>{{ ui.icon("pin") }}<span>申込み・内覧は<strong>各自治体の窓口</strong>で受け付けています。本サイトからは申し込めません。</span></li>
   </ul>
-  <p class="meta">出典とライセンス判定は <a href="/data/">データについて</a>、運営者情報は <a href="/about/">このサイトについて</a> に{% if has_simulation_hub | default(false) %}、実質負担額の比較は <a href="/simulation/">費用試算一覧</a>{% endif %}。</p>
+  <p class="meta">出典とライセンス判定は <a href="/data/">データについて</a>、運営者情報は <a href="/about/">このサイトについて</a> に{% if has_simulation_hub | default(false) %}、実質負担額の比較は <a href="/simulation/">費用試算一覧</a>{% endif %}、固定資産税と活用の10年比較は <a href="/land-tax/">固定資産税・土地活用試算</a>。</p>
 </section>
 <script src="/static/search.js" defer></script>
 {% endblock %}

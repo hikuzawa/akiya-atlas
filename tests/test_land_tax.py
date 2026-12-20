@@ -136,12 +136,14 @@ def test_land_tax_page_pending_and_active_valuecommerce_offers(
     commands.cmd_build(commands.Runtime(ws=ws, service=service))
     dist = ws.dist_dir
     lt = (dist / "land-tax/index.html").read_text(encoding="utf-8")
+    home = (dist / "index.html").read_text(encoding="utf-8")
     owners = (dist / "owners/index.html").read_text(encoding="utf-8")
     owners_pref = (dist / "owners/nagano/index.html").read_text(encoding="utf-8")
     sitemap = (dist / "sitemap.xml").read_text(encoding="utf-8")
 
     assert "/land-tax/" in sitemap
-    assert 'href="/land-tax/"' in owners
+    assert 'href="/land-tax/"' in home and "固定資産税・活用試算" in home
+    assert 'href="/land-tax/"' in owners and "固定資産税・土地活用 10年収支シミュレーター" in owners
     assert 'href="/land-tax/?pref=nagano"' in owners_pref
     assert "最大 50万円" in lt and "最大 90万円" in lt
     assert "/go/" not in lt and "data-ad-notice" not in lt

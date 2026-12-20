@@ -74,6 +74,8 @@ jobs:
           path: sitemill
 
       - name: Checkout akiya-atlas-ops（保存済み HTML と取り下げ依頼の置き場。private）
+        id: ops_checkout
+        continue-on-error: true
         uses: actions/checkout@v4
         with:
           repository: hikuzawa/akiya-atlas-ops
@@ -81,6 +83,7 @@ jobs:
           path: ops
 
       - name: 保存済み HTML を所定の位置へ（git 管理外。tests/fixtures/README.md）
+        if: steps.ops_checkout.outcome == 'success'
         run: cp -r ops/fixtures/html akiya-atlas/tests/fixtures/html
 
       - name: Install uv
@@ -151,6 +154,8 @@ jobs:
         run: uv run sitemill recheck --workers 8
 
       - name: 取り下げ依頼を取り込む（takedown ラベルの Issue → 非表示にするページ）
+        if: steps.ops_checkout.outcome == 'success'
+        continue-on-error: true
         working-directory: akiya-atlas
         env:
           # お問い合わせから起票される Issue は非公開の ops 側にある（サイトのプライバシー
@@ -189,7 +194,7 @@ jobs:
         run: uv run akiya-atlas publish-check
 
       - name: Eval (fixture、劣化検知)
-        if: inputs.mode != 'deploy-only' && steps.extract_health.outputs.healthy != 'false'
+        if: inputs.mode != 'deploy-only' && steps.extract_health.outputs.healthy != 'false' && steps.ops_checkout.outcome == 'success'
         working-directory: akiya-atlas
         run: uv run sitemill eval
 
