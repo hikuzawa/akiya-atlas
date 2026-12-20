@@ -344,3 +344,32 @@ def test_forbidden_phrase_of_the_asp_stops_the_build(
     commands.cmd_build(commands.Runtime(ws=ws, service=service))
     problems, _ = ad_check.check(ws.dist_dir)
     assert any("禁止表現" in p for p in problems)
+
+
+def test_valuecommerce_offer_and_dual_adsense_disclosure(
+    ws: Workspace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """バリューコマース案件と AdSense の併用時に検査が通り、/about/ で両方を開示する。"""
+    base = next(o for o in affiliates.OFFERS if o.id == "reform")
+    vc_offer = Offer(
+        **{
+            **vars(base),
+            "asp": "valuecommerce",
+            "url": "https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=3700000&pid=890000000",
+        }
+    )
+    monkeypatch.setattr(affiliates, "OFFERS", (vc_offer,))
+    monkeypatch.setenv("ADSENSE_CLIENT_ID", "ca-pub-1234567890123456")
+    commands.cmd_build(commands.Runtime(ws=ws, service=service))
+
+    dist = ws.dist_dir
+    problems, summary = ad_check.check(dist)
+    assert problems == [] and "reform" in summary
+
+    owners = (dist / "owners/index.html").read_text(encoding="utf-8")
+    assert "/go/reform/owners-consult/" in owners
+    assert "/go/reform/owners-renovation/" in owners
+
+    about = (dist / "about/index.html").read_text(encoding="utf-8")
+    assert "Google AdSense" in about
+    assert "/owners/" in about

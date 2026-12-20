@@ -74,6 +74,17 @@ ASPS: dict[str, Asp] = {
         # 掲載 URL の個別届け出は無い。提携はメディア単位で、申請時にサイトが広告主へ通知される
         submit_label="",
     ),
+    "valuecommerce": Asp(
+        id="valuecommerce",
+        name="バリューコマース",
+        requires_ad_notice=True,
+        requires_sponsored_rel=True,
+        # 広告リンクは ck.jp.ap.valuecommerce.com の click。
+        # 1x1 計測画像（ad.jp.ap.valuecommerce.com）は使わない
+        allowed_link_hosts=("ck.jp.ap.valuecommerce.com",),
+        forbidden_phrases=(),
+        submit_label="",
+    ),
 }
 
 
@@ -287,6 +298,13 @@ OFFERS: tuple[Offer, ...] = (
         ),
         rank=10,
         approved_on="2026-09-16",
+    ),
+    Offer(
+        id="reform",
+        label="リフォーム一括見積",
+        kind=KIND_REFORM,
+        description="住む・貸すための改修費用を複数社で比較。自治体の改修補助とあわせて検討できます。",
+        placements=("owners-consult", "owners-renovation"),
     ),
     Offer(
         id="kaitori",
