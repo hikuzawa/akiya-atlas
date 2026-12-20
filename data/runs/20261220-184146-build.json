@@ -1,0 +1,26 @@
+{
+  "ci": false,
+  "command": "build",
+  "errors": [],
+  "extraction_metrics": null,
+  "finished_at": "2026-12-20T18:43:12Z",
+  "llm": {
+    "cached_calls": 0,
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "notes": [],
+  "service": "akiya-atlas",
+  "stages": {
+    "build": {
+      "files": 8783,
+      "lastmod_added": 12,
+      "lastmod_changed": 105,
+      "lastmod_kept": 8556,
+      "lastmod_relearned": 0,
+      "pages": 8729
+    }
+  },
+  "started_at": "2026-12-20T18:41:46Z"
+}

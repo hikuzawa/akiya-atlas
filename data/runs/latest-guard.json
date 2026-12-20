@@ -3,7 +3,7 @@
   "command": "guard",
   "errors": [],
   "extraction_metrics": null,
-  "finished_at": "2026-12-20T13:50:41Z",
+  "finished_at": "2026-12-20T18:43:46Z",
   "llm": {
     "cached_calls": 0,
     "calls": 0,
@@ -18,13 +18,13 @@
       "crawled_without_live_bp": 233,
       "crawled_without_live_count": 6,
       "crawled_without_live_total": 258,
-      "listings_not_live_bp": 1455,
-      "listings_not_live_count": 1007,
-      "listings_not_live_total": 6923,
+      "listings_not_live_bp": 1453,
+      "listings_not_live_count": 1008,
+      "listings_not_live_total": 6936,
       "operator_undetermined_bp": 0,
       "operator_undetermined_count": 0,
       "operator_undetermined_total": 1742
     }
   },
-  "started_at": "2026-12-20T13:50:32Z"
+  "started_at": "2026-12-20T18:43:37Z"
 }
