@@ -14,6 +14,8 @@
 {% set muni_official_url = muni.get("official_url", "") if muni is mapping else (muni.official_url if muni.official_url is defined else "") %}
 {% set listing_summary = listing.get("summary") if listing is mapping else (listing.summary if listing.summary is defined else none) %}
 {% set ext_model = extractor | default(none) %}
+{% set insights = listing_insights | default(none) %}
+{% set peers = peer_listings | default([]) %}
 {% block bodyclass %} class="has-pagebar"{% endblock %}
 
 {% block hero %}
@@ -112,6 +114,46 @@
   {{ ui.subsidy_groups(muni_subsidies) }}
   {% else %}<p class="surface">本サイトで確認できた補助制度はまだありません。</p>{% endif %}
 </section>
+
+{% if insights and (insights.has_metrics or insights.sim_url) %}
+<section class="section" aria-labelledby="compare-title">
+  {{ ui.section_head("compare-title", "相場比較・費用試算（一次データ算出）", "公表値からの算出・推測値なし") }}
+  <div class="surface">
+    {% if insights.has_metrics %}
+    <dl class="facts">
+      {% if insights.floor_unit_text %}
+      <div class="row"><dt>延床面積単価</dt><dd>{{ insights.floor_unit_text }} <span class="meta">（価格÷延床面積）</span></dd></div>
+      {% endif %}
+      {% if insights.land_unit_text %}
+      <div class="row"><dt>土地面積単価</dt><dd>{{ insights.land_unit_text }} <span class="meta">（価格÷土地面積）</span></dd></div>
+      {% endif %}
+      {% if insights.muni_comparison_text %}
+      <div class="row"><dt>市町村内比較</dt><dd>{{ insights.muni_comparison_text }}</dd></div>
+      {% endif %}
+      {% if insights.pref_comparison_text %}
+      <div class="row"><dt>都道府県内比較</dt><dd>{{ insights.pref_comparison_text }}</dd></div>
+      {% endif %}
+      {% if insights.max_sub_cap_text %}
+      <div class="row"><dt>補助上限の目安</dt><dd>最大 {{ insights.max_sub_cap_text }}（{{ insights.max_sub_name }}）{% if insights.net_after_sub_text %} ／ 単純控除後の参考額 {{ insights.net_after_sub_text }}{% endif %} <span class="meta">※対象要件・併用可否は自治体要綱で要確認</span></dd></div>
+      {% endif %}
+    </dl>
+    {% endif %}
+    <p class="meta" style="margin-top:12px">
+      {% if insights.sim_url %}<a href="{{ insights.sim_url }}">{{ muni.name }}の実質負担額・近隣市町村比較シミュレーターへ</a> ／ {% endif %}
+      <a href="{{ insights.land_tax_url }}">固定資産税・土地活用10年収支シミュレーター（{{ muni.prefecture }}）へ</a>
+    </p>
+  </div>
+</section>
+{% endif %}
+
+{% if peers %}
+<section class="section" aria-labelledby="peers-title">
+  {{ ui.section_head("peers-title", muni.name ~ "で公開中の他の物件", "同一自治体内の比較") }}
+  <ul class="lcards">
+    {% for p in peers %}{{ ui.listing_item(p, subsidy=false, show_updated=false) }}{% endfor %}
+  </ul>
+</section>
+{% endif %}
 
 </div>{# main-col #}
 

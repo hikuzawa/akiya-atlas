@@ -21,6 +21,20 @@
   </div>
 </section>
 
+<section class="section narrow" aria-labelledby="features-title">
+  {{ ui.section_head("features-title", "本サイトでできること") }}
+  <div class="surface">
+    <ul>
+      <li><strong>全国自治体の空き家バンク横断検索・相場比較</strong>：<a href="/">トップページ</a>や都道府県・市町村ページから、自治体公式の掲載物件を価格帯・面積・築年・補助金の有無で横断比較し、価格や築年の分布を確認できます。</li>
+      <li><strong>自治体別の補助制度（改修・解体・取得・移住）の横断整理</strong>：<a href="/owners/">所有者・活用検討者向けページ</a>にて、都道府県・市町村ごとの補助制度と公式要綱へのリンクを一覧で比較できます。</li>
+      {% if has_simulation_hub | default(false) %}
+      <li><strong>実在物件価格×補助上限の実質負担額試算</strong>：<a href="/simulation/">費用試算・近隣比較ページ</a>にて、公表されている物件価格・改修費と自治体の補助上限額（原文引用）を組み合わせた自己負担額の試算と近隣市町村比較が行えます。</li>
+      {% endif %}
+      <li><strong>固定資産税（住宅用地特例）と土地活用の10年収支試算</strong>：<a href="/land-tax/">固定資産税・土地活用シミュレーター</a>にて、住宅用地特例（1/6軽減）の維持・特例解除（管理不全空家等）・改修賃貸・解体活用の4シナリオで10年間の税負担と収支を比較できます。</li>
+    </ul>
+  </div>
+</section>
+
 <section class="section narrow" aria-labelledby="policy-title">
   {{ ui.section_head("policy-title", "掲載方針") }}
   <div class="surface">
@@ -60,7 +74,7 @@
       <li>{% if has_ga4 or has_adsense %}本サイトではアクセス状況の把握や運営維持のために{% if has_ga4 %} Google Analytics（GA4）{% endif %}{% if has_ga4 and has_adsense %}・{% endif %}{% if has_adsense %} Google AdSense{% endif %} および Cloudflare Web Analytics を使用しています。Cookie 等を使用して個人を特定しない形で閲覧状況の集計や広告配信を行います（データの収集・処理の仕組みは Google のポリシーと規約に基づきます）。{% if has_ga4 %} 下のボタン、または任意のページに <code>?optout=1</code> を付けて開くことで、お使いのブラウザからの Google Analytics 計測をいつでも無効化できます。{% endif %} Cloudflare Web Analytics は Cookie を使わず、個人を特定する情報も収集しません。{% else %}{% if has_maps %}本サイト自体は Cookie を使用していません。ただし地図を表示するページでは、Google Maps の埋め込みを通じて Google が Cookie などを使用する場合があります。{% else %}本サイトは Cookie を使用していません。{% endif %}{% if analytics or analytics_auto %}アクセス状況の把握に Cloudflare Web Analytics を使用しています（Cloudflare が配信時に計測タグを挿入します）。Cookie は使わず、個人を特定する情報も収集しません。集計されるのは、開かれたページの URL、参照元、大まかな地域、ブラウザの種類、表示にかかった時間です。{% endif %}{% endif %}</li>
       <li>{% if has_maps %}地図を表示するページでは Google Maps の埋め込みを使用します。表示のときに Google への通信が発生し、Google のプライバシーポリシーが適用されます。{% else %}地図は Google Maps への外部リンクとして掲載しており、ページを開いただけでは Google への通信は発生しません。{% endif %}</li>
       {% set has_ready_offers = (offers|selectattr("ready")|list|length > 0) %}
-      <li>{% if has_adsense and has_ready_offers %}本サイトでは運営維持のため Google AdSense による広告を配信しているほか、所有者向けのご案内（/owners/・/land-tax/）にのみ提携アフィリエイトリンクを掲載し、そのページの冒頭とリンクの横に広告である旨を明記しています（物件のページにはアフィリエイトリンクを掲載していません）。広告配信やリンク先での申込みにより当サイトが報酬を受け取ることがありますが、掲載している自治体情報の選び方や並び順には影響しません。{% elif has_adsense %}本サイトでは運営維持のため Google AdSense による広告を配信しています（掲載している自治体情報の選び方や並び順には影響しません）。{% elif has_ready_offers %}広告（アフィリエイトリンク）は所有者向けのご案内（/owners/・/land-tax/）にのみ掲載し、そのページの冒頭とリンクの横に広告である旨を明記しています。物件のページには広告を掲載していません。リンク先での申込みにより当サイトが広告主から報酬を受け取ることがありますが、掲載している自治体の情報の選び方や並び順には影響しません。{% else %}広告（アフィリエイトリンク）は現在掲載していません。掲載する場合は、そのページの冒頭とリンクの横に広告である旨を明記します。{% endif %}</li>
+      <li>{% if has_adsense and has_ready_offers %}本サイトでは運営維持のため Google AdSense による広告を配信しているほか、所有者向けのご案内（/owners/・/land-tax/）にのみ提携アフィリエイトリンクを掲載し、そのページの冒頭とリンクの横に広告である旨を明記しています（物件のページにはアフィリエイトリンクを掲載していません）。広告配信やリンク先での申込みにより当サイトが報酬を受け取ることがありますが、掲載している自治体情報の選び方や並び順には影響しません。Google を含む第三者配信事業者は Cookie を使用して、当サイトや他のウェブサイトへの過去のアクセス情報に基づいて広告を配信します。Google が広告 Cookie を使用することにより、適切な広告（パーソナライズド広告）を表示できます。パーソナライズド広告は <a href="https://adssettings.google.com/" rel="noopener nofollow" target="_blank">Google の広告設定</a> または <a href="https://www.aboutads.info/" rel="noopener nofollow" target="_blank">www.aboutads.info</a> から無効にできます（詳細は <a href="https://policies.google.com/technologies/partner-sites" rel="noopener nofollow" target="_blank">Google のポリシーと規約</a> をご参照ください）。{% elif has_adsense %}本サイトでは運営維持のため Google AdSense による広告を配信しています（掲載している自治体情報の選び方や並び順には影響しません）。Google を含む第三者配信事業者は Cookie を使用して、当サイトや他のウェブサイトへの過去のアクセス情報に基づいて広告を配信します。Google が広告 Cookie を使用することにより、適切な広告（パーソナライズド広告）を表示できます。パーソナライズド広告は <a href="https://adssettings.google.com/" rel="noopener nofollow" target="_blank">Google の広告設定</a> または <a href="https://www.aboutads.info/" rel="noopener nofollow" target="_blank">www.aboutads.info</a> から無効にできます（詳細は <a href="https://policies.google.com/technologies/partner-sites" rel="noopener nofollow" target="_blank">Google のポリシーと規約</a> をご参照ください）。{% elif has_ready_offers %}広告（アフィリエイトリンク）は所有者向けのご案内（/owners/・/land-tax/）にのみ掲載し、そのページの冒頭とリンクの横に広告である旨を明記しています。物件のページには広告を掲載していません。リンク先での申込みにより当サイトが広告主から報酬を受け取ることがありますが、掲載している自治体の情報の選び方や並び順には影響しません。{% else %}広告（アフィリエイトリンク）は現在掲載していません。掲載する場合は、そのページの冒頭とリンクの横に広告である旨を明記します。{% endif %}</li>
     </ul>
     {% if has_ga4 %}
     <div id="analytics-optout" style="margin-top:1rem;padding:0.85rem 1rem;border:1px solid var(--line, #d8dee9);border-radius:8px;">

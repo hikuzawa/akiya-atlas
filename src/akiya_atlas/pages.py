@@ -27,7 +27,11 @@ from akiya_atlas.data import Dataset
 from akiya_atlas.env_config import resolve_adsense_client_id, resolve_ga4_measurement_id
 from akiya_atlas.land_tax import build_land_tax_page
 from akiya_atlas.schema import FIELD_LABELS, Listing, Municipality, Subsidy
-from akiya_atlas.simulation import build_simulation_pages, simulation_url_path
+from akiya_atlas.simulation import (
+    build_simulation_pages,
+    simulation_url_path,
+    subsidy_sim_rows,
+)
 
 PRICE_EDGES = [1_000_000, 3_000_000, 5_000_000, 10_000_000]
 PRICE_LABELS = ["100万円未満", "100〜300万円", "300〜500万円", "500〜1,000万円", "1,000万円以上"]
@@ -79,6 +83,7 @@ class Ctx:
             "has_ga4": bool(self.ga4_id),
             "adsense_client_id": self.adsense_client_id,
             "has_adsense": bool(self.adsense_client_id),
+            "allow_adsense": True,
             "has_maps": bool(self.maps_key),  # 地図を埋め込むかどうか（Cookie の記載が変わる）
             "has_simulation_hub": self.has_simulation_hub,
             "contact_label": getattr(op, "contact_label", None) or "お問い合わせフォーム",
@@ -227,6 +232,118 @@ def stats_of(listings: list[Listing]) -> dict[str, Any]:
         "sale": sum(1 for ls in listings if ls.deal_type in ("sale", "both")),
         "rent": sum(1 for ls in listings if ls.deal_type in ("rent", "both")),
         "with_detail": sum(1 for ls in listings if ls.detail_url),
+    }
+
+
+def is_indexable_municipality(
+    muni: Municipality, active: list[Listing], *, has_sim: bool = False
+) -> bool:
+    """実質的な一次データ（掲載中物件1件以上、複数補助制度、または試算対応）がある自治体のみ索引対象。"""
+    return bool(active) or len(muni.subsidies) >= 2 or has_sim
+
+
+def is_indexable_listing(ls: Listing, facts: list[dict[str, Any]]) -> bool:
+    """掲載中かつ価格/賃料が数値確定し、抽出項目4件以上＋要約文がある充実物件のみ検索索引・広告対象。"""
+    if ls.status != "active":
+        return False
+    if not (ls.price.ok or ls.rent_monthly.ok):
+        return False
+    filled = sum(1 for f in facts if f["ok"] or f["quote"])
+    if filled < 4:
+        return False
+    return bool(ls.summary and ls.summary.strip())
+
+
+def _format_unit_yen_per_m2(total_yen: int, area_m2: float) -> str | None:
+    if total_yen <= 0 or area_m2 <= 0:
+        return None
+    unit = round(total_yen / area_m2)
+    if unit <= 0:
+        return None
+    if unit >= 10_000:
+        return f"{yen(unit)} / ㎡（{unit:,}円/㎡）"
+    return f"{unit:,}円 / ㎡"
+
+
+def _format_median_diff(price_yen: int, median_yen: int) -> str:
+    diff = price_yen - median_yen
+    if diff == 0:
+        return "中央値と同額"
+    if diff > 0:
+        return f"中央値より +{yen(diff)}"
+    return f"中央値より −{yen(abs(diff))}"
+
+
+def build_listing_insights(
+    muni: Municipality,
+    ls: Listing,
+    *,
+    muni_stats: dict[str, Any],
+    pref_stats: dict[str, Any] | None,
+    max_sub: tuple[str, int] | None,
+    sim_url: str | None,
+) -> dict[str, Any]:
+    """抽出済み一次データのみから面積単価・自治体/県内中央値比較・補助上限控除目安を算出する。"""
+    price_val = int(ls.price.value) if (ls.price.ok and ls.price.value is not None) else None
+    floor_unit = (
+        _format_unit_yen_per_m2(price_val, float(ls.floor_area_m2.value))
+        if (
+            price_val is not None
+            and price_val > 0
+            and ls.floor_area_m2.ok
+            and ls.floor_area_m2.value
+        )
+        else None
+    )
+    land_unit = (
+        _format_unit_yen_per_m2(price_val, float(ls.land_area_m2.value))
+        if (
+            price_val is not None
+            and price_val > 0
+            and ls.land_area_m2.ok
+            and ls.land_area_m2.value
+        )
+        else None
+    )
+
+    muni_med = muni_stats.get("price_median")
+    muni_paid = int(muni_stats.get("paid") or 0)
+    muni_cmp = None
+    if price_val is not None and price_val > 0 and muni_med and muni_paid >= 2:
+        muni_cmp = (
+            f"{muni.name}の売買中央値 {yen(int(muni_med))}（有償 {muni_paid}件）に対し "
+            f"{_format_median_diff(price_val, int(muni_med))}"
+        )
+
+    pref_cmp = None
+    if pref_stats is not None:
+        pref_med = pref_stats.get("price_median")
+        pref_paid = int(pref_stats.get("paid") or 0)
+        if price_val is not None and price_val > 0 and pref_med and pref_paid >= 3:
+            pref_cmp = (
+                f"{muni.prefecture}の売買中央値 {yen(int(pref_med))}（有償 {pref_paid}件）に対し "
+                f"{_format_median_diff(price_val, int(pref_med))}"
+            )
+
+    sub_name = sub_cap_text = net_after_sub_text = None
+    if max_sub is not None:
+        sub_name, cap_yen = max_sub
+        sub_cap_text = yen(cap_yen)
+        if price_val is not None and price_val > 0:
+            net_after_sub_text = yen(max(0, price_val - cap_yen))
+
+    has_metrics = any((floor_unit, land_unit, muni_cmp, pref_cmp, sub_cap_text))
+    return {
+        "has_metrics": has_metrics,
+        "floor_unit_text": floor_unit,
+        "land_unit_text": land_unit,
+        "muni_comparison_text": muni_cmp,
+        "pref_comparison_text": pref_cmp,
+        "max_sub_name": sub_name,
+        "max_sub_cap_text": sub_cap_text,
+        "net_after_sub_text": net_after_sub_text,
+        "sim_url": sim_url,
+        "land_tax_url": f"/land-tax/?pref={muni.prefecture_slug}",
     }
 
 
@@ -704,9 +821,12 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
         )
     )
 
+    pref_stats_by_slug: dict[str, dict[str, Any]] = {}
     for slug, name in ds.prefectures():
         munis = ds.municipalities_in(slug)
         active = [ls for m in munis for ls in _listings(m, active_only=True)]
+        pref_st = stats_of(active)
+        pref_stats_by_slug[slug] = pref_st
         pages.append(
             _page(
                 ctx,
@@ -718,7 +838,7 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                     "prefecture": {"slug": slug, "name": name},
                     "municipalities": [muni_row(ctx, m) for m in munis],
                     "stats": {
-                        **stats_of(active),
+                        **pref_st,
                         "municipalities": len(munis),
                         "crawled_municipalities": sum(1 for m in munis if m.crawled),
                         "open_municipalities": sum(
@@ -729,6 +849,7 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                     "chart_counts": count_chart(f"{name} 市町村別の掲載件数", munis, ds),
                     "chart_price": price_chart(f"{name} 売買価格の分布", active),
                     "chart_built": built_chart(f"{name} 築年の分布", active),
+                    "allow_adsense": bool(active),
                 },
                 trust_signals=trust(
                     ctx,
@@ -758,6 +879,16 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
             updated_candidates.append(fetched)
         reason = no_listings_reason(ctx, muni)
         title, description = municipality_meta(muni, active, reason, fetched)
+        muni_st = stats_of(active)
+        muni_has_sim = muni.id in sim_muni_ids
+        muni_sim_url = simulation_url_path(muni) if muni_has_sim else None
+        muni_indexable = is_indexable_municipality(muni, active, has_sim=muni_has_sim)
+        first_sim_sub = next((r for r in subsidy_sim_rows(muni) if r["for_cost_sim"]), None)
+        max_sub = (
+            (str(first_sim_sub["name"]), int(first_sim_sub["cap_yen"]))
+            if first_sim_sub is not None
+            else None
+        )
         pages.append(
             _page(
                 ctx,
@@ -769,7 +900,7 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                     "muni": muni,
                     "muni_row": muni_row(ctx, muni),
                     "listings": [listing_row(muni, ls) for ls in shown],
-                    "stats": stats_of(active),
+                    "stats": muni_st,
                     "subsidies": muni.subsidies,
                     "external": external_links(ctx, muni),
                     "map": muni_map(ctx, muni),
@@ -778,6 +909,7 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                     "min_points": MIN_CHART_POINTS,
                     "no_listings_reason": reason,
                     "owners_url": _owners_url(muni.prefecture_slug),
+                    "allow_adsense": muni_indexable,
                 },
                 trust_signals=trust(
                     ctx,
@@ -787,10 +919,31 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                 ),
                 priority=0.8,
                 changefreq="daily",
+                noindex=not muni_indexable,
             )
         )
+        active_rows_by_id = [(peer, listing_row(muni, peer)) for peer in active]
         for ls in shown:
             prov = ls.provenance or {}
+            facts = fact_rows(ls)
+            ls_indexable = is_indexable_listing(ls, facts)
+            peers_sorted = sorted(
+                (pair for pair in active_rows_by_id if pair[0].record_id != ls.record_id),
+                key=lambda pair: (
+                    abs(int(pair[0].price.value or 0) - int(ls.price.value or 0))
+                    if (ls.price.ok and pair[0].price.ok)
+                    else 0
+                ),
+            )
+            peer_listings = [row for _, row in peers_sorted[:4]]
+            insights = build_listing_insights(
+                muni,
+                ls,
+                muni_stats=muni_st,
+                pref_stats=pref_stats_by_slug.get(muni.prefecture_slug),
+                max_sub=max_sub,
+                sim_url=muni_sim_url,
+            )
             pages.append(
                 _page(
                     ctx,
@@ -804,7 +957,7 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                         "muni": muni,
                         "listing": ls,
                         "row": listing_row(muni, ls),
-                        "facts": fact_rows(ls),
+                        "facts": facts,
                         "owners_url": _owners_url(muni.prefecture_slug),
                         "map": listing_map(ctx, muni, ls),
                         # 出どころのページを最後に読めた時刻。抽出した時刻（provenance）に
@@ -813,6 +966,9 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                         "fetched_at": datetime_ja(_dt(ls.last_seen_at)),
                         "extractor": (prov.get("extractor") or {}).get("model"),
                         "is_stale": ls.status != "active",
+                        "allow_adsense": ls_indexable,
+                        "listing_insights": insights,
+                        "peer_listings": peer_listings,
                     },
                     trust_signals=trust(
                         ctx,
@@ -827,6 +983,7 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                         updated=_dt(ls.last_seen_at),
                     ),
                     priority=0.6,
+                    noindex=not ls_indexable,
                 )
             )
         for ls in retired:
@@ -970,6 +1127,7 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                 context={
                     "prefecture": {"slug": slug, "name": name},
                     "sources": [source_row(ctx, s, sim_muni_ids=sim_muni_ids) for s in srcs],
+                    "allow_adsense": False,
                 },
                 trust_signals=trust(
                     ctx,
@@ -986,6 +1144,7 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                 ),
                 priority=0.3,
                 changefreq="weekly",
+                noindex=True,
             )
         )
     pages.append(
@@ -995,7 +1154,7 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
             template="about.html",
             title="このサイトについて・運営者情報",
             description="空き家アトラスの運営者情報、掲載方針、巡回ボットについて。",
-            context={"user_agent": ws.site.user_agent},
+            context={"user_agent": ws.site.user_agent, "allow_adsense": False},
             trust_signals=trust(ctx, sources=trust_sources(all_sources), count=len(all_active)),
             priority=0.3,
             changefreq="monthly",
@@ -1011,6 +1170,7 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
             context={
                 "sources_total": len(ds.sources),
                 "prefectures": [r for r in prefecture_rows(ctx) if r["sources"]],
+                "allow_adsense": False,
             },
             trust_signals=trust(ctx, sources=trust_sources(all_sources), count=len(all_active)),
             priority=0.3,

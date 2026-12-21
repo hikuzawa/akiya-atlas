@@ -132,7 +132,7 @@
    ADR 0014 の 1 行表示より 20px ほど高いが、価格が面になるぶん一覧で追いやすい。
    r は pages.listing_row の行。place は都道府県・市町村名（横断一覧のとき）。
    subsidy は市町村に補助制度があるか #}
-{% macro listing_item(r, place=none, subsidy=false) -%}
+{% macro listing_item(r, place=none, subsidy=false, show_updated=true) -%}
 {% set stale = r.status != "active" %}
 {% set ns = namespace(m=[]) %}
 {% if place %}{% set ns.m = ns.m + [place] %}{% endif %}
@@ -161,7 +161,7 @@
           {% if place and subsidy %}{{ badge("accent", "補助金あり") }}{% endif %}
         </span>
         {%- endif -%}
-        <span class="lu" data-sitemill-volatile>確認 {{ r.updated }}</span>
+        {% if show_updated %}<span class="lu" data-sitemill-volatile>確認 {{ r.updated }}</span>{% endif %}
       </span>
     </span>
   </a>

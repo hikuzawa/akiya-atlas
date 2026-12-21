@@ -48,6 +48,7 @@ DATA_COMMIT_PATHS = (
 DEFAULT_DAILY_EXTRACT_LIMIT = 20
 TEMPLATE_ENV_DEFAULTS: dict[str, Any] = {
     "has_simulation_hub": False,
+    "allow_adsense": True,
 }
 
 

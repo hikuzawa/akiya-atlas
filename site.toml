@@ -8,7 +8,7 @@ name = "空き家アトラス"
 base_url = "https://akiya-atlas.com"
 service = "akiya_atlas.service:service"
 language = "ja"
-description = "自治体が運営する空き家バンクを、都道府県・市町村・価格帯・補助金の有無で横断検索できます。物件の要約と一次情報へのリンクだけを載せています。"
+description = "自治体が運営する空き家バンクの物件データと補助制度を、都道府県・市町村・価格帯で横断比較し、実質負担額や固定資産税・活用収支を試算できるデータベースサイトです。"
 
 [operator]
 name = "空き家アトラス 運営"

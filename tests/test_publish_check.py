@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 import yaml
 from sitemill import commands
+from sitemill.models import FieldStatus, FieldValue
 from sitemill.settings import Workspace
 
 from akiya_atlas import publish_check
@@ -79,6 +80,10 @@ def ws(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Workspace:
         deal_type="sale",
         title="原口の木造住宅",
         summary="東御市原口の住宅。",
+        address=FieldValue(value="東御市原口", quote="東御市原口", status=FieldStatus.parsed),
+        price=FieldValue(value=10_000_000, quote="1000万円", status=FieldStatus.parsed),
+        built_year=FieldValue(value=1970, quote="昭和45年", status=FieldStatus.parsed),
+        floor_area_m2=FieldValue(value=98.5, quote="98.5㎡", status=FieldStatus.parsed),
     ).model_dump(mode="json")
     (tmp_path / "data" / "records" / "nagano-tomi.jsonl").write_text(
         json.dumps(row, ensure_ascii=False) + "\n", encoding="utf-8"
