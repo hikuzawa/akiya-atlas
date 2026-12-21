@@ -20,7 +20,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.kitakyushu.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.kitakyushu.lg.jp/
-    checked_on: '2026-09-11'
+    checked_on: '2026-12-22'
 - id: fukuoka-401307
   name: 福岡市空き家バンク
   operator: 福岡市
@@ -41,7 +41,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.fukuoka.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.fukuoka.lg.jp/
-    checked_on: '2026-09-11'
+    checked_on: '2026-12-22'
   pages:
   - url: https://www.city.fukuoka.lg.jp/jutaku-toshi/jigyochosei/life/soudan/top_2_4_2.html
     kind: subsidy

@@ -1,0 +1,30 @@
+{
+  "ci": false,
+  "command": "crawl",
+  "errors": [],
+  "extraction_metrics": null,
+  "finished_at": "2026-12-21T18:46:14Z",
+  "llm": {
+    "cached_calls": 0,
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "notes": [
+    "キャッシュが巡回状態より古く、条件を付けずに取り直した: https://www.town.minami.lg.jp/docs/115.html, https://www.town.minami.lg.jp/docs/4871755.html, https://www.town.minami.lg.jp/docs/5646476.html, https://www.town.minami.lg.jp/docs/6419141.html, https://www.town.minami.lg.jp/docs/5400216.html, https://www.town.minami.lg.jp/docs/6555987.html, https://www.town.minami.lg.jp/docs/6556166.html, https://www.town.minami.lg.jp/docs/6606350.html, https://www.town.minami.lg.jp/docs/6531414.html, https://www.town.minami.lg.jp/docs/6527605.html ほか 11 件"
+  ],
+  "service": "akiya-atlas",
+  "stages": {
+    "crawl": {
+      "changed": 23,
+      "errors": 0,
+      "fetched": 24,
+      "not_modified": 0,
+      "requests": 25,
+      "stale_cache": 21,
+      "unchanged": 1,
+      "workers": 8
+    }
+  },
+  "started_at": "2026-12-21T18:44:48Z"
+}

@@ -3,7 +3,7 @@
   "command": "build",
   "errors": [],
   "extraction_metrics": null,
-  "finished_at": "2026-12-20T18:43:12Z",
+  "finished_at": "2026-12-21T18:48:37Z",
   "llm": {
     "cached_calls": 0,
     "calls": 0,
@@ -14,13 +14,13 @@
   "service": "akiya-atlas",
   "stages": {
     "build": {
-      "files": 8783,
-      "lastmod_added": 12,
-      "lastmod_changed": 105,
-      "lastmod_kept": 8556,
+      "files": 8812,
+      "lastmod_added": 29,
+      "lastmod_changed": 109,
+      "lastmod_kept": 8564,
       "lastmod_relearned": 0,
-      "pages": 8729
+      "pages": 8758
     }
   },
-  "started_at": "2026-12-20T18:41:46Z"
+  "started_at": "2026-12-21T18:47:09Z"
 }
