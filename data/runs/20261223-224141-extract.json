@@ -1,0 +1,30 @@
+{
+  "ci": false,
+  "command": "extract",
+  "errors": [
+    "https://www.town.minami.lg.jp/docs/6523620.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します"
+  ],
+  "extraction_metrics": {
+    "fields": {},
+    "flags": {},
+    "items": 0,
+    "pages": 0,
+    "summary_replaced": 0,
+    "truncated_pages": 0
+  },
+  "finished_at": "2026-12-23T22:42:06Z",
+  "llm": {
+    "cached_calls": 0,
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "notes": [],
+  "service": "akiya-atlas",
+  "stages": {
+    "extract": {
+      "llm_errors": 1
+    }
+  },
+  "started_at": "2026-12-23T22:41:41Z"
+}

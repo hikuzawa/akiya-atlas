@@ -1193,3 +1193,23 @@
 {"at": "2026-12-22T03:47:09+09:00", "result": "ok", "key": "fukui-185019", "label": "福井県若狭町"}
 {"at": "2026-12-22T03:47:09+09:00", "result": "ok", "key": "fukuoka-401005", "label": "福岡県北九州市"}
 {"at": "2026-12-22T03:47:09+09:00", "result": "ok", "key": "fukuoka-401307", "label": "福岡県福岡市"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "skip", "key": "nagano-203076", "label": "長野県北相木村", "reason": "robots.txt で公式サイトを取得できない"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "skip", "key": "nagano-204048", "label": "長野県阿南町", "reason": "robots.txt で公式サイトを取得できない"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "skip", "key": "nagano-206024", "label": "長野県栄村", "reason": "robots.txt で公式サイトを取得できない"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232122", "label": "愛知県安城市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232157", "label": "愛知県犬山市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232165", "label": "愛知県常滑市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232173", "label": "愛知県江南市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232190", "label": "愛知県小牧市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232203", "label": "愛知県稲沢市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232220", "label": "愛知県東海市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232238", "label": "愛知県大府市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232246", "label": "愛知県知多市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232254", "label": "愛知県知立市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232262", "label": "愛知県尾張旭市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232271", "label": "愛知県高浜市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232289", "label": "愛知県岩倉市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232297", "label": "愛知県豊明市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232301", "label": "愛知県日進市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232319", "label": "愛知県田原市", "reason": "公式サイトに通信できない（HTTP 403）"}
+{"at": "2026-12-24T07:42:37+09:00", "result": "unreachable", "key": "aichi-232327", "label": "愛知県愛西市", "reason": "公式サイトに通信できない（HTTP 403）"}
