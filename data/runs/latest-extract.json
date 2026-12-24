@@ -2,7 +2,31 @@
   "ci": false,
   "command": "extract",
   "errors": [
-    "https://www.town.minami.lg.jp/docs/6523620.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します"
+    "https://www.town.minami.lg.jp/docs/115.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/183.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/2806924.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/2892942.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/4498386.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/4750889.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/4871755.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/5400215.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/5646476.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/5881504.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/6419141.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/6523620.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/6527605.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/6531414.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/6555987.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/6556020.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/6556166.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/6606350.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/6606488.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/6663884.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/6664878.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/6667962.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/6670008.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/6672153.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します",
+    "https://www.town.minami.lg.jp/docs/825.html: 日次 agy 実呼び出し上限 (20回) に到達したため次回巡回へ繰り越します"
   ],
   "extraction_metrics": {
     "fields": {},
@@ -12,7 +36,7 @@
     "summary_replaced": 0,
     "truncated_pages": 0
   },
-  "finished_at": "2026-12-23T22:42:06Z",
+  "finished_at": "2026-12-24T18:56:52Z",
   "llm": {
     "cached_calls": 0,
     "calls": 0,
@@ -23,8 +47,8 @@
   "service": "akiya-atlas",
   "stages": {
     "extract": {
-      "llm_errors": 1
+      "llm_errors": 25
     }
   },
-  "started_at": "2026-12-23T22:41:41Z"
+  "started_at": "2026-12-24T18:56:27Z"
 }
