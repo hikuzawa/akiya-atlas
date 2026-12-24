@@ -32,6 +32,8 @@ jobs:
           ref: v0.7.14 # タグ固定（ADR 0006）。sitemill の main の変更は自動では入らない
           path: sitemill
       - name: Checkout akiya-atlas-ops（保存済み HTML。private）
+        id: ops_checkout
+        continue-on-error: true
         if: env.OPS_TOKEN != ''
         uses: actions/checkout@v4
         with:
@@ -39,7 +41,7 @@ jobs:
           token: ${{ secrets.OPS_REPO_TOKEN }}
           path: ops
       - name: 保存済み HTML を所定の位置へ（git 管理外）
-        if: env.OPS_TOKEN != ''
+        if: steps.ops_checkout.outcome == 'success'
         run: cp -r ops/fixtures/html akiya-atlas/tests/fixtures/html
       - uses: astral-sh/setup-uv@v5
         with:

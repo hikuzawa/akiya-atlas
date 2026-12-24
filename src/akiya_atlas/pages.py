@@ -238,8 +238,13 @@ def stats_of(listings: list[Listing]) -> dict[str, Any]:
 def is_indexable_municipality(
     muni: Municipality, active: list[Listing], *, has_sim: bool = False
 ) -> bool:
-    """実質的な一次データ（掲載中物件1件以上、複数補助制度、または試算対応）がある自治体のみ索引対象。"""
-    return bool(active) or len(muni.subsidies) >= 2 or has_sim
+    """Soft 404 防止: 巡回中で掲載0件の自治体は除外し、
+    掲載1件以上または空き家向け補助が充実した自治体のみ索引対象とする。
+    """
+    if muni.crawled:
+        return bool(active)
+    akiya_subs = [s for s in muni.subsidies if s.scope == "空き家"]
+    return len(akiya_subs) >= 2 or (len(akiya_subs) >= 1 and len(muni.subsidies) >= 3)
 
 
 def is_indexable_listing(ls: Listing, facts: list[dict[str, Any]]) -> bool:
@@ -822,11 +827,33 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
     )
 
     pref_stats_by_slug: dict[str, dict[str, Any]] = {}
+    pref_active_munis: dict[str, list[dict[str, Any]]] = {}
     for slug, name in ds.prefectures():
         munis = ds.municipalities_in(slug)
         active = [ls for m in munis for ls in _listings(m, active_only=True)]
         pref_st = stats_of(active)
         pref_stats_by_slug[slug] = pref_st
+        for m in munis:
+            m_act = _listings(m, active_only=True)
+            if not m_act:
+                continue
+            m_st = stats_of(m_act)
+            pref_active_munis.setdefault(slug, []).append(
+                {
+                    "id": m.id,
+                    "name": m.name,
+                    "url": f"/{m.path}",
+                    "count": len(m_act),
+                    "price_min": yen(m_st["price_min"]) if m_st["price_min"] is not None else None,
+                    "price_median": (
+                        yen(m_st["price_median"]) if m_st["price_median"] is not None else None
+                    ),
+                    "subsidy_count": len(m.subsidies),
+                    "sim_url": simulation_url_path(m) if m.id in sim_muni_ids else None,
+                }
+            )
+        if slug in pref_active_munis:
+            pref_active_munis[slug].sort(key=lambda row: (-row["count"], row["name"]))
         pages.append(
             _page(
                 ctx,
@@ -860,6 +887,7 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                 ),
                 priority=0.8,
                 changefreq="daily",
+                noindex=not bool(active),
             )
         )
 
@@ -889,6 +917,9 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
             if first_sim_sub is not None
             else None
         )
+        pref_peers = [
+            p for p in pref_active_munis.get(muni.prefecture_slug, []) if p["id"] != muni.id
+        ][:6]
         pages.append(
             _page(
                 ctx,
@@ -910,6 +941,7 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                     "no_listings_reason": reason,
                     "owners_url": _owners_url(muni.prefecture_slug),
                     "allow_adsense": muni_indexable,
+                    "pref_peers": pref_peers,
                 },
                 trust_signals=trust(
                     ctx,

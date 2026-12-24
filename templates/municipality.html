@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% set has_subsidy = subsidies|length > 0 %}
+{% set pref_peers = pref_peers | default([]) %}
 {% block bodyclass %} class="has-pagebar"{% endblock %}
 
 {# 案 B: 紺の帯に県名・見出し・最終確認。数字のタイルが帯に重なる #}
@@ -137,6 +138,34 @@
 <section class="section" aria-labelledby="ext2-title">
   {{ ui.section_head("ext2-title", "民間サイトの掲載", "自治体以外が運営。本サイトでは要約せずリンクのみ") }}
   <ul class="link-list surface">{% for e in external %}<li><a href="{{ e.url }}" rel="noopener nofollow" target="_blank">{{ e.label }}{{ ui.icon("ext") }}</a>{% if e.note %}<span class="meta">{{ e.note }}</span>{% endif %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% if pref_peers %}
+<section class="section" aria-labelledby="pref-peers-title">
+  {{ ui.section_head("pref-peers-title", muni.prefecture ~ "内の他市町村との比較", "掲載中の一次データ（上位 " ~ pref_peers|length ~ " 市町村）") }}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">市町村</th>
+          <th scope="col" class="num">掲載中</th>
+          <th scope="col">売買最安・中央値</th>
+          <th scope="col" class="num">補助制度</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pref_peers %}
+        <tr>
+          <th scope="row"><a href="{{ p.url }}">{{ p.name }}</a>{% if p.sim_url %} ／ <a href="{{ p.sim_url }}">試算</a>{% endif %}</th>
+          <td class="num">{{ p.count|number }}件</td>
+          <td>{% if p.price_min %}{{ p.price_min }}{% if p.price_median and p.price_median != p.price_min %}（中央 {{ p.price_median }}）{% endif %}{% else %}—{% endif %}</td>
+          <td class="num">{{ p.subsidy_count|number }}件</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </section>
 {% endif %}
 

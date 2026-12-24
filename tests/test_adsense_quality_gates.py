@@ -233,3 +233,209 @@ def test_adsense_tag_and_noindex_quality_gates(ws: Workspace) -> None:
     assert pub_problems == []
     ad_problems, _ = ad_check.check(dist)
     assert ad_problems == []
+
+
+def test_soft404_prevention_for_zero_listing_crawled_muni_pref_and_general_sim(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Soft 404 対策: 掲載0件の巡回自治体・県・住宅一般のみ試算を除外し比較表を出す。"""
+    monkeypatch.delenv("GOOGLE_MAPS_EMBED_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GA4_MEASUREMENT_ID", raising=False)
+    monkeypatch.setenv("ADSENSE_CLIENT_ID", "ca-pub-1234567890123456")
+    shutil.copy(REPO / "site.toml", tmp_path / "site.toml")
+    shutil.copytree(REPO / "templates", tmp_path / "templates")
+    shutil.copytree(REPO / "static", tmp_path / "static")
+    (tmp_path / "data" / "sources").mkdir(parents=True)
+    (tmp_path / "data" / "records").mkdir()
+
+    yaml_text = """
+sources:
+  - id: nagano-tomi
+    name: 東御市空き家バンク
+    operator: 東御市
+    operator_kind: municipality
+    operator_evidence:
+      quote: "東御市役所"
+      url: https://tomi.example.invalid/
+    policy: crawl
+    official_url: https://tomi.example.invalid/
+    pages:
+      - url: https://tomi.example.invalid/list/
+        kind: listing_index
+    municipality:
+      code: "202193"
+      name: 東御市
+      prefecture: 長野県
+      prefecture_slug: nagano
+      slug: 202193-tomi
+      bank_url: https://tomi.example.invalid/list/
+  - id: nagano-saku
+    name: 佐久市空き家バンク
+    operator: 佐久市
+    operator_kind: municipality
+    operator_evidence:
+      quote: "佐久市役所"
+      url: https://saku.example.invalid/
+    policy: crawl
+    official_url: https://saku.example.invalid/
+    pages:
+      - url: https://saku.example.invalid/list/
+        kind: listing_index
+    municipality:
+      code: "202177"
+      name: 佐久市
+      prefecture: 長野県
+      prefecture_slug: nagano
+      slug: 202177-saku
+      bank_url: https://saku.example.invalid/list/
+  - id: nagano-zero
+    name: ゼロ市空き家バンク
+    operator: ゼロ市
+    operator_kind: municipality
+    operator_evidence:
+      quote: "ゼロ市役所"
+      url: https://zero.example.invalid/
+    policy: crawl
+    official_url: https://zero.example.invalid/
+    pages:
+      - url: https://zero.example.invalid/list/
+        kind: listing_index
+    municipality:
+      code: "209991"
+      name: ゼロ市
+      prefecture: 長野県
+      prefecture_slug: nagano
+      slug: 209991-zero
+      bank_url: https://zero.example.invalid/list/
+      subsidies:
+        - name: ゼロ市空き家改修補助
+          kind: 改修
+          scope: 空き家
+          url: https://zero.example.invalid/sub1
+          summary: 空き家改修を補助
+          checked_on: 2026-10-01
+        - name: ゼロ市空き家解体補助
+          kind: 解体
+          scope: 空き家
+          url: https://zero.example.invalid/sub2
+          summary: 空き家解体を補助
+          checked_on: 2026-10-01
+  - id: kagawa-gen
+    name: 香川一般市空き家バンク
+    operator: 香川一般市
+    operator_kind: municipality
+    operator_evidence:
+      quote: "香川一般市役所"
+      url: https://kg-gen.example.invalid/
+    policy: link_only
+    official_url: https://kg-gen.example.invalid/
+    municipality:
+      code: "372013"
+      name: 香川一般市
+      prefecture: 香川県
+      prefecture_slug: kagawa
+      slug: 372013-gen
+      bank_url: https://kg-gen.example.invalid/
+      bank_status: info
+      subsidies:
+        - name: 脱炭素設備補助
+          kind: 改修
+          scope: 住宅一般
+          url: https://kg-gen.example.invalid/sub
+          summary: 断熱窓などの補助
+          amount_text: "上限10万円"
+          checked_on: 2026-10-01
+  - id: kagawa-akiya
+    name: 香川空き家町空き家バンク
+    operator: 香川空き家町
+    operator_kind: municipality
+    operator_evidence:
+      quote: "香川空き家町役場"
+      url: https://kg-akiya.example.invalid/
+    policy: link_only
+    official_url: https://kg-akiya.example.invalid/
+    municipality:
+      code: "373222"
+      name: 香川空き家町
+      prefecture: 香川県
+      prefecture_slug: kagawa
+      slug: 373222-akiya
+      bank_url: https://kg-akiya.example.invalid/
+      bank_status: info
+      subsidies:
+        - name: 空き家改修補助
+          kind: 改修
+          scope: 空き家
+          url: https://kg-akiya.example.invalid/sub
+          summary: 空き家の改修を補助
+          amount_text: "上限90万円"
+          checked_on: 2026-10-01
+"""
+    (tmp_path / "data" / "sources" / "sample.yaml").write_text(yaml_text, encoding="utf-8")
+    (tmp_path / "data" / "records" / "nagano-tomi.jsonl").write_text(
+        json.dumps(
+            _listing(
+                "nagano-tomi",
+                "202193",
+                "1",
+                deal_type="sale",
+                title="東御の住宅",
+                summary="東御市の住宅。",
+                price=_fv(3_000_000, "300万円"),
+            ),
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "data" / "records" / "nagano-saku.jsonl").write_text(
+        json.dumps(
+            _listing(
+                "nagano-saku",
+                "202177",
+                "2",
+                deal_type="sale",
+                title="佐久の住宅",
+                summary="佐久市の住宅。",
+                price=_fv(5_000_000, "500万円"),
+            ),
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    w = Workspace.open(tmp_path)
+    w.ensure_dirs()
+    commands.cmd_build(commands.Runtime(ws=w, service=service))
+    dist = w.dist_dir
+    sitemap = (dist / "sitemap.xml").read_text(encoding="utf-8")
+
+    # 1. 巡回中だが掲載0件の自治体は補助金が2件あっても noindex・sitemap除外・広告なし
+    zero_html = (dist / "nagano/209991-zero/index.html").read_text(encoding="utf-8")
+    assert '<meta name="robots" content="noindex' in zero_html
+    assert "adsbygoogle.js" not in zero_html
+    assert "/nagano/209991-zero/" not in sitemap
+
+    # 2. 掲載0件の都道府県（香川県）は noindex・sitemap除外
+    kagawa_html = (dist / "kagawa/index.html").read_text(encoding="utf-8")
+    assert '<meta name="robots" content="noindex' in kagawa_html
+    assert "adsbygoogle.js" not in kagawa_html
+    assert "<loc>https://akiya-atlas.com/kagawa/</loc>" not in sitemap
+
+    # 3. 住宅一般のみの0件自治体は /simulation/ を生成せず、空き家補助上限ありは最大額を表示
+    assert not (dist / "kagawa/372013-gen/simulation/index.html").exists()
+    sim_akiya = (dist / "kagawa/373222-akiya/simulation/index.html").read_text(encoding="utf-8")
+    sim_akiya_ssr = sim_akiya.split("<script>", 1)[0]
+    assert "利用可能な空き家補助上限の目安" in sim_akiya_ssr
+    assert "最大 90万円" in sim_akiya_ssr
+    assert "実質自己負担額の目安（任意入力の試算）" not in sim_akiya_ssr
+
+    # 4. 掲載中の市町村ページに同一県内の他市町村比較テーブルが表示される
+    tomi_html = (dist / "nagano/202193-tomi/index.html").read_text(encoding="utf-8")
+    assert 'id="pref-peers-title"' in tomi_html
+    assert "長野県内の他市町村との比較" in tomi_html
+    assert "/nagano/202177-saku/" in tomi_html
+
+    assert publish_check.check(w, dist)[0] == []
+    assert ad_check.check(dist)[0] == []

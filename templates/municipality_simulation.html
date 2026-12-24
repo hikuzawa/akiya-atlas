@@ -34,9 +34,15 @@
 <section class="surface sim-box" aria-labelledby="sim-title">
   <h2 id="sim-title" class="visually-hidden">実質自己負担額シミュレーション</h2>
   <div class="sim-result" aria-live="polite">
-    <span class="k">実質自己負担額の目安（任意入力の試算）</span>
+    {% if not priced_listings and initial_cap_yen %}
+    <span class="k" id="sim-result-label">利用可能な空き家補助上限の目安（{{ initial_subsidy.name }}）</span>
+    <span class="v" id="sim-net">最大 {{ initial_cap_yen|yen }}</span>
+    <span class="sim-formula" id="sim-formula">物件価格・改修費を入力すると実質負担額を計算（補助上限 {{ initial_cap_yen|yen }}）</span>
+    {% else %}
+    <span class="k" id="sim-result-label">実質自己負担額の目安（任意入力の試算）</span>
     <span class="v" id="sim-net">{{ initial_net_yen|yen }}</span>
     <span class="sim-formula" id="sim-formula">物件価格 {{ initial_price_yen|yen }} ＋ 任意改修費 0円 − 補助上限 {{ initial_cap_yen|yen }}</span>
+    {% endif %}
   </div>
 
   <div class="sim-grid">
@@ -166,6 +172,7 @@
   var chips=document.querySelectorAll("[data-reno-man]");
   var selSub=document.getElementById("sim-subsidy");
   var subNote=document.getElementById("sim-sub-note");
+  var labelEl=document.getElementById("sim-result-label");
   var netEl=document.getElementById("sim-net");
   var formulaEl=document.getElementById("sim-formula");
 
@@ -215,9 +222,18 @@
       }
     }
     var net=Math.max(0,price+reno-cap);
-    if(netEl)netEl.textContent=fmtYen(net);
-    if(formulaEl){
-      formulaEl.textContent="物件価格 "+fmtYen(price)+" ＋ 任意改修費 "+fmtYen(reno)+" − 補助上限 "+fmtYen(cap);
+    if(!selListing&&price===0&&reno===0&&cap>0){
+      if(labelEl)labelEl.textContent="利用可能な空き家補助上限の目安";
+      if(netEl)netEl.textContent="最大 "+fmtYen(cap);
+      if(formulaEl){
+        formulaEl.textContent="物件価格・改修費を入力すると実質負担額を計算（補助上限 "+fmtYen(cap)+"）";
+      }
+    }else{
+      if(labelEl)labelEl.textContent="実質自己負担額の目安（任意入力の試算）";
+      if(netEl)netEl.textContent=fmtYen(net);
+      if(formulaEl){
+        formulaEl.textContent="物件価格 "+fmtYen(price)+" ＋ 任意改修費 "+fmtYen(reno)+" − 補助上限 "+fmtYen(cap);
+      }
     }
   }
 

@@ -167,7 +167,9 @@ def _is_muni_eligible(
         return False
     if any(ls.slug == SIMULATION_SUBDIR for ls in all_listings):
         return False
-    return len(priced_rows) >= 2 or any(r["cap_yen"] is not None for r in sub_rows)
+    return len(priced_rows) >= 2 or any(
+        r["cap_yen"] is not None and r["scope"] == "空き家" for r in sub_rows
+    )
 
 
 def _price_range_text(priced_rows: list[dict[str, Any]], stats: dict[str, Any]) -> str | None:
