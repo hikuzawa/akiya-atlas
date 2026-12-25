@@ -649,6 +649,8 @@ def municipality_meta(
     active: list[Listing],
     reason: str | None,
     fetched: datetime | None,
+    *,
+    pref_peer_count: int = 0,
 ) -> tuple[str, str]:
     """市町村ページのタイトルと説明文（docs/improvements/0001）。
 
@@ -669,6 +671,8 @@ def municipality_meta(
     base = f"{muni.name}の空き家バンク"
     if n:
         title = f"{base} 掲載{n}件（{muni.prefecture}）"
+    elif subs and pref_peer_count > 0:
+        title = f"{base}・補助制度{subs}件（{muni.prefecture}）"
     elif subs:
         title = f"{base}と補助制度（{muni.prefecture}）"
     else:
@@ -676,6 +680,11 @@ def municipality_meta(
 
     checked = f"（{date_ja(fetched).split('年', 1)[1]}確認）" if fetched and muni.crawled else ""
     subs_text = f"補助制度{subs}件と、" if subs else ""
+    peer_text = (
+        f"同県の掲載あり{pref_peer_count}市町村との比較も掲載。"
+        if pref_peer_count > 0
+        else ""
+    )
     if n:
         st = stats_of(active)
         prices = []
@@ -691,6 +700,7 @@ def municipality_meta(
         text = (
             f"{where}の空き家バンクは、いま掲載中の物件がありません{checked}。"
             f"{subs_text}{office}の公式ページへのリンクをまとめています。"
+            f"{peer_text}"
         )
     else:
         # 巡回していない、または取り込めていない。物件の有無は言わない
@@ -698,6 +708,7 @@ def municipality_meta(
         text = (
             f"{where}の空き家バンクの{what}をまとめました。"
             f"物件は{office}の公式ページでご確認ください。"
+            f"{peer_text}"
         )
     return title, text[:150]
 
@@ -906,7 +917,12 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
         if fetched is not None:
             updated_candidates.append(fetched)
         reason = no_listings_reason(ctx, muni)
-        title, description = municipality_meta(muni, active, reason, fetched)
+        pref_peers = [
+            p for p in pref_active_munis.get(muni.prefecture_slug, []) if p["id"] != muni.id
+        ][:6]
+        title, description = municipality_meta(
+            muni, active, reason, fetched, pref_peer_count=len(pref_peers)
+        )
         muni_st = stats_of(active)
         muni_has_sim = muni.id in sim_muni_ids
         muni_sim_url = simulation_url_path(muni) if muni_has_sim else None
@@ -917,9 +933,6 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
             if first_sim_sub is not None
             else None
         )
-        pref_peers = [
-            p for p in pref_active_munis.get(muni.prefecture_slug, []) if p["id"] != muni.id
-        ][:6]
         pages.append(
             _page(
                 ctx,

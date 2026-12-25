@@ -92,3 +92,28 @@ def test_a_page_we_do_not_crawl_never_claims_listings_or_a_check_date() -> None:
     )
     assert title == "開成町の空き家バンクと補助制度（神奈川県）"
     assert "窓口と補助制度2件" in desc
+
+
+def test_uncrawled_page_with_pref_peers_mentions_real_subsidy_and_peer_counts() -> None:
+    title, desc = municipality_meta(
+        _muni(name="奥州市", prefecture="岩手県", bank_status="none", subsidies=[SUBSIDY] * 5),
+        [],
+        None,
+        FETCHED,
+        pref_peer_count=6,
+    )
+    assert title == "奥州市の空き家バンク・補助制度5件（岩手県）"
+    assert "窓口と補助制度5件" in desc
+    assert "同県の掲載あり6市町村との比較も掲載。" in desc
+    assert "確認）" not in desc
+
+    title2, desc2 = municipality_meta(
+        _muni(name="あきる野市", prefecture="東京都", bank_status="none"),
+        [],
+        None,
+        FETCHED,
+        pref_peer_count=3,
+    )
+    assert title2 == "あきる野市の空き家バンク（東京都）"
+    assert "同県の掲載あり3市町村との比較も掲載。" in desc2
+    assert "確認）" not in desc2

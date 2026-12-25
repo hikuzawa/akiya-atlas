@@ -20,6 +20,7 @@
     {% if muni.crawled %}<li><a href="#listing-title">{{ ui.icon("list") }}一覧</a></li>{% endif %}
     <li><a href="#map-title">{{ ui.icon("map") }}地図</a></li>
     <li><a href="#subsidy-title">{{ ui.icon("tag") }}補助金</a></li>
+    {% if pref_peers %}<li><a href="#pref-peers-title">{{ ui.icon("list") }}同県比較</a></li>{% endif %}
     <li><a href="#window-title">{{ ui.icon("people") }}相談</a></li>
   </ul>
 </nav>
@@ -45,7 +46,7 @@
 </div>
 {% endif %}
 
-<div class="layout{% if muni.crawled %} has-cta{% endif %}">
+<div class="layout has-cta">
 {% if muni.crawled %}
 <section class="cta-block window-card" aria-labelledby="window-title">
   <p class="k" id="window-title">{{ bank_label }}（公式）</p>
@@ -56,6 +57,18 @@
     {%- if stats.free is defined and stats.free -%}無償 {{ stats.free|number }}件 ／ {% endif -%}
     {%- if has_subsidy -%}補助 {{ subsidies|length }}件 ／ {% endif -%}
     <a href="/{{ muni.prefecture_slug }}/">{{ muni.prefecture }}の他市町村を比較</a>
+    {%- if sim_url %} ／ <a href="{{ sim_url }}">実質負担額を試算</a>
+    {%- elif has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ muni.prefecture_slug }}">費用試算・近隣比較</a>{% endif -%}
+  </p>
+</section>
+{% else %}
+<section class="cta-block window-card" aria-labelledby="window-title-top">
+  <p class="k" id="window-title-top">{{ muni.name }}の{{ bank_label }}・関連比較</p>
+  {% if muni.bank_url %}{{ ui.ext_link(muni.bank_url, muni.name ~ "の" ~ bank_label ~ "公式ページを見る") }}{% endif %}
+  <p class="meta">
+    {%- if has_subsidy -%}<a href="#subsidy-title">確認済みの補助制度 {{ subsidies|length }}件を見る</a> ／ {% endif -%}
+    {%- if pref_peers -%}<a href="#pref-peers-title">{{ muni.prefecture }}の掲載あり {{ pref_peers|length }}市町村と比較する</a>
+    {%- else -%}<a href="/{{ muni.prefecture_slug }}/">{{ muni.prefecture }}の市町村一覧を見る</a>{% endif -%}
     {%- if sim_url %} ／ <a href="{{ sim_url }}">実質負担額を試算</a>
     {%- elif has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ muni.prefecture_slug }}">費用試算・近隣比較</a>{% endif -%}
   </p>
