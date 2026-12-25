@@ -1,33 +1,59 @@
 {% extends "base.html" %}
+{% set muni_name = (muni.get("name") if muni is mapping else (muni.name if muni.name is defined else "")) or "" %}
+{% set muni_pref = (muni.get("prefecture") if muni is mapping else (muni.prefecture if muni.prefecture is defined else "")) or "" %}
+{% set muni_pref_slug = (muni.get("prefecture_slug") if muni is mapping else (muni.prefecture_slug if muni.prefecture_slug is defined else "")) or "" %}
+{% set muni_path = (muni.get("path") if muni is mapping else (muni.path if muni.path is defined else "")) or "" %}
+{% set muni_bank_url = (muni.get("bank_url") if muni is mapping else (muni.bank_url if muni.bank_url is defined else "")) or "" %}
+{% set muni_bank_label = (muni.get("bank_label") if muni is mapping else (muni.bank_label if muni.bank_label is defined else "空き家バンク")) or "空き家バンク" %}
+{% set priced_listings = priced_listings | default([]) %}
+{% set subsidies = subsidies | default([]) %}
+{% set sim_subsidies = sim_subsidies | default([]) %}
+{% set peers = peers | default([]) %}
+{% set opportunity_links = opportunity_links | default([]) %}
+{% set active_count = active_count | default(0) %}
+{% set initial_price_yen = initial_price_yen | default(0) %}
+{% set initial_cap_yen = initial_cap_yen | default(0) %}
+{% set initial_net_yen = initial_net_yen | default(0) %}
+{% set initial_listing = initial_listing | default(none) %}
+{% set initial_subsidy = initial_subsidy | default(none) %}
+{% set updated_label = updated_label | default(none) %}
+{% set owners_url = owners_url | default("/owners/") %}
 {% block hero %}
-<div class="hero">
+<div class="hero sim-hero">
   <div class="container hero-inner">
-    <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li><a href="/{{ muni.prefecture_slug }}/">{{ muni.prefecture }}</a></li><li><a href="/{{ muni.path }}">{{ muni.name }}</a></li><li>費用試算</li></ol></nav>
-    <h1>{{ muni.name }}の空き家 実質負担額試算・近隣比較</h1>
-    <p class="note">{% if updated_label %}一次データ確認 <span data-sitemill-volatile>{{ updated_label }}</span> ・ {% endif %}物件価格・補助上限は自治体公式の抽出値（推測値なし）</p>
+    <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li>{% if muni_pref_slug %}<li><a href="/{{ muni_pref_slug }}/">{{ muni_pref }}</a></li>{% endif %}{% if muni_path %}<li><a href="/{{ muni_path }}">{{ muni_name }}</a></li>{% endif %}<li>費用試算</li></ol></nav>
+    <h1>{{ muni_name }}の空き家 実質負担額試算・近隣比較</h1>
+    <p class="note">{% if updated_label %}確認 <span data-sitemill-volatile>{{ updated_label }}</span> ・ {% endif %}公式抽出値のみ</p>
   </div>
 </div>
 {% endblock %}
 
 {% block content %}
 <style>
-.sim-box{display:grid;gap:12px}
-.sim-result{background:var(--navy-50);border-left:5px solid var(--accent);border-radius:var(--radius);padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 14px}
-.sim-result .k{font-size:.9rem;font-weight:700;color:var(--ink-2)}
-.sim-result .v{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:800;color:var(--accent-ink);font-variant-numeric:tabular-nums;line-height:1.15}
-.sim-formula{width:100%;font-size:.88rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.sim-grid{display:grid;gap:10px}
+.sim-hero .hero-inner{padding:12px 16px 16px;gap:4px}
+.sim-hero h1{font-size:clamp(1.25rem,4.5vw,1.8rem);line-height:1.25}
+.sim-box{display:grid;gap:8px;padding:12px 14px}
+.sim-section{margin-top:20px}
+.sim-result{background:var(--navy-50);border-left:5px solid var(--accent);border-radius:var(--radius);padding:10px 12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+.sim-result .k{font-size:.88rem;font-weight:700;color:var(--ink-2)}
+.sim-result .v{font-size:clamp(1.4rem,5vw,2rem);font-weight:800;color:var(--accent-ink);font-variant-numeric:tabular-nums;line-height:1.15}
+.sim-formula{width:100%;font-size:.84rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.sim-breakdown{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+.sim-breakdown th,.sim-breakdown td{border:1px solid var(--line);padding:5px 7px;text-align:center;line-height:1.3}
+.sim-breakdown thead th{background:var(--surface-2);color:var(--ink-2);font-size:.78rem;font-weight:700}
+.sim-breakdown td.is-net{background:var(--accent-50);color:var(--accent-ink);font-weight:800}
+.sim-grid{display:grid;gap:8px}
 @media(min-width:48rem){.sim-grid{grid-template-columns:1fr 1fr}}
-.sim-field{display:flex;flex-direction:column;gap:4px;font-size:.92rem}
-.sim-field label{font-weight:700;color:var(--ink)}
-.sim-field select,.sim-field input[type="number"]{padding:8px 10px;min-height:44px;font:inherit;font-size:.95rem;border:2px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
-.sim-field input[type="range"]{width:100%;min-height:36px;accent-color:var(--navy)}
+.sim-field{display:flex;flex-direction:column;gap:3px;font-size:.9rem}
+.sim-field label{font-weight:700;color:var(--ink);font-size:.88rem}
+.sim-field select,.sim-field input[type="number"]{padding:7px 10px;min-height:42px;font:inherit;font-size:.92rem;border:2px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
+.sim-field input[type="range"]{width:100%;min-height:34px;accent-color:var(--navy)}
 .sim-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
-.sim-chip{padding:4px 10px;min-height:36px;font:inherit;font-size:.84rem;font-weight:700;border:1px solid var(--navy);border-radius:999px;background:var(--surface);color:var(--navy);cursor:pointer}
+.sim-chip{padding:3px 10px;min-height:34px;font:inherit;font-size:.82rem;font-weight:700;border:1px solid var(--navy);border-radius:999px;background:var(--surface);color:var(--navy);cursor:pointer}
 .sim-chip[aria-pressed="true"]{background:var(--navy);color:#fff}
 .sim-actions{display:flex;flex-wrap:wrap;gap:8px}
-.sim-actions .btn{flex:1 1 220px;min-height:44px;padding:9px 14px;font-size:.94rem}
-.sim-sub-note{font-size:.85rem;color:var(--ink-2);background:var(--accent-50);padding:8px 10px;border-radius:8px}
+.sim-actions .btn{flex:1 1 200px;min-height:42px;padding:8px 12px;font-size:.92rem}
+.sim-sub-note{font-size:.82rem;color:var(--ink-2);background:var(--accent-50);padding:6px 10px;border-radius:8px;line-height:1.45}
 .sim-cur{background:var(--navy-50);font-weight:700}
 </style>
 
@@ -35,7 +61,7 @@
   <h2 id="sim-title" class="visually-hidden">実質自己負担額シミュレーション</h2>
   <div class="sim-result" aria-live="polite">
     {% if not priced_listings and initial_cap_yen %}
-    <span class="k" id="sim-result-label">利用可能な空き家補助上限の目安（{{ initial_subsidy.name }}）</span>
+    <span class="k" id="sim-result-label">利用可能な空き家補助上限の目安（{{ initial_subsidy.name if initial_subsidy else "" }}）</span>
     <span class="v" id="sim-net">最大 {{ initial_cap_yen|yen }}</span>
     <span class="sim-formula" id="sim-formula">物件価格・改修費を入力すると実質負担額を計算（補助上限 {{ initial_cap_yen|yen }}）</span>
     {% else %}
@@ -45,10 +71,29 @@
     {% endif %}
   </div>
 
+  <table class="sim-breakdown" aria-label="実質負担額の内訳比較">
+    <thead>
+      <tr>
+        <th scope="col">物件価格</th>
+        <th scope="col">改修費</th>
+        <th scope="col">補助金上限</th>
+        <th scope="col">実質負担目安</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td id="sim-bd-price">{% if priced_listings %}{{ initial_price_yen|yen }}{% else %}任意入力{% endif %}</td>
+        <td id="sim-bd-reno">0円</td>
+        <td id="sim-bd-cap">{% if initial_cap_yen %}−{{ initial_cap_yen|yen }}{% else %}公式要確認{% endif %}</td>
+        <td id="sim-bd-net" class="is-net">{% if priced_listings %}{{ initial_net_yen|yen }}{% elif initial_cap_yen %}最大 {{ initial_cap_yen|yen }}{% else %}0円{% endif %}</td>
+      </tr>
+    </tbody>
+  </table>
+
   <div class="sim-grid">
     <div class="sim-field">
       {% if priced_listings %}
-      <label for="sim-listing">1. 実在物件の価格（掲載 {{ active_count|number }} 件中・価格確定 {{ priced_listings|length|number }} 件）</label>
+      <label for="sim-listing">1. 実在物件（{{ active_count|number }}件・価格確定{{ priced_listings|length|number }}件）</label>
       <select id="sim-listing">
         {% for item in priced_listings %}
         <option value="{{ item.price_yen }}" data-url="{{ item.url }}"{% if loop.first %} selected{% endif %}>No.{{ item.no }} / {{ item.price_text }}{% if item.built_year %} / {{ item.built_year }}年築{% endif %}{% if item.floor_area %} / {{ item.floor_area }}{% endif %}</option>
@@ -56,71 +101,84 @@
         <option value="custom" data-url="">任意の価格を手入力する（万円）</option>
       </select>
       <div id="sim-custom-wrap" hidden>
-        <label for="sim-custom-price" class="meta">任意の物件価格（万円・ユーザー入力）</label>
+        <label for="sim-custom-price" class="meta">任意の物件価格（万円）</label>
         <input id="sim-custom-price" type="number" min="0" max="10000" step="10" value="{{ (initial_price_yen // 10000) if initial_price_yen else 0 }}">
       </div>
-      <div class="meta">選択物件: <a id="sim-listing-link" href="{{ initial_listing.url }}">{{ initial_listing.title }}（詳細へ）</a></div>
+      {% if initial_listing %}<div class="meta">選択: <a id="sim-listing-link" href="{{ initial_listing.url }}">{{ initial_listing.title }}（詳細）</a></div>{% endif %}
       {% else %}
       <label for="sim-custom-price">1. 仮の物件価格（任意入力・初期値 0万円）</label>
       <input id="sim-custom-price" type="number" min="0" max="10000" step="10" value="0">
-      <div class="meta">本サイトの一次データに物件価格は未収録です。最新物件は <a href="{{ muni.bank_url }}" rel="noopener" target="_blank">{{ muni.name }}公式{{ ui.icon("ext") }}</a> でご確認ください。</div>
+      <div class="meta">物件価格は未収録です。{% if muni_bank_url %}<a href="{{ muni_bank_url }}" rel="noopener" target="_blank">{{ muni_name }}公式{{ ui.icon("ext") }}</a>{% endif %}</div>
       {% endif %}
     </div>
 
     <div class="sim-field">
-      <label for="sim-reno">2. 改修費（ユーザー任意入力・初期値 <span id="sim-reno-label">0円</span>）</label>
+      <label for="sim-reno">2. 改修費（任意入力: <span id="sim-reno-label">0円</span>）</label>
       <input id="sim-reno" type="range" min="0" max="1000" step="10" value="0">
-      <div class="sim-chips" role="group" aria-label="改修費の任意入力プリセット">
+      <div class="sim-chips" role="group" aria-label="改修費プリセット">
         <button type="button" class="sim-chip" data-reno-man="0" aria-pressed="true">0円</button>
-        <button type="button" class="sim-chip" data-reno-man="100" aria-pressed="false">+100万円</button>
-        <button type="button" class="sim-chip" data-reno-man="300" aria-pressed="false">+300万円</button>
-        <button type="button" class="sim-chip" data-reno-man="500" aria-pressed="false">+500万円</button>
+        <button type="button" class="sim-chip" data-reno-man="100" aria-pressed="false">+100万</button>
+        <button type="button" class="sim-chip" data-reno-man="300" aria-pressed="false">+300万</button>
+        <button type="button" class="sim-chip" data-reno-man="500" aria-pressed="false">+500万</button>
       </div>
     </div>
   </div>
 
   <div class="sim-field">
     {% if sim_subsidies %}
-    <label for="sim-subsidy">3. {{ muni.name }}の補助制度（引用上限額・公式ページから機械抽出）</label>
+    <label for="sim-subsidy">3. 補助制度（引用上限額）</label>
     <select id="sim-subsidy">
       {% for sub in sim_subsidies %}
-      <option value="{{ sub.cap_yen }}" data-quote="{{ sub.amount_text or '' }}" data-url="{{ sub.url }}" data-name="{{ sub.name }}"{% if initial_subsidy and sub.name == initial_subsidy.name %} selected{% endif %}>[{{ sub.scope }}・{{ sub.kind }}] {{ sub.name }}（上限 {{ sub.cap_text }}）{% if sub.closed %} ※募集終了{% endif %}</option>
+      <option value="{{ sub.cap_yen }}" data-quote="{{ sub.amount_text or '' }}" data-url="{{ sub.url }}" data-name="{{ sub.name }}"{% if initial_subsidy and sub.name == initial_subsidy.name %} selected{% endif %}>[{{ sub.scope }}・{{ sub.kind }}] {{ sub.name }}（上限 {{ sub.cap_text }}）{% if sub.closed %} ※終了{% endif %}</option>
       {% endfor %}
-      <option value="0" data-quote="" data-url="" data-name="">補助金を使わない（0円）</option>
+      <option value="0" data-quote="" data-url="" data-name="">補助金なし（0円）</option>
     </select>
-    <div class="sim-sub-note" id="sim-sub-note">{% if initial_subsidy %}引用原文: 「{{ initial_subsidy.amount_text }}」 — <a id="sim-sub-link" href="{{ initial_subsidy.url }}" rel="noopener" target="_blank">公式要綱を確認{{ ui.icon("ext") }}</a>{% endif %}</div>
+    <div class="sim-sub-note" id="sim-sub-note">{% if initial_subsidy %}引用: 「{{ initial_subsidy.amount_text }}」 — <a id="sim-sub-link" href="{{ initial_subsidy.url }}" rel="noopener" target="_blank">公式要綱{{ ui.icon("ext") }}</a>{% endif %}</div>
     {% else %}
-    <span class="meta"><strong>3. {{ muni.name }}の補助上限額: 公式要確認／未収録</strong>（試算は補助 0円 で計算。対象要件・最新予算は自治体公式ページをご確認ください）</span>
+    <span class="meta"><strong>3. 補助上限: 公式要確認／未収録</strong>（0円で試算）</span>
     {% endif %}
   </div>
 
   <div class="sim-actions">
-    {{ ui.ext_link(muni.bank_url, muni.name ~ "の" ~ muni.bank_label ~ "（公式）") }}
-    <a class="btn btn-secondary" href="/{{ muni.path }}">{{ muni.name }}の物件・詳細ページへ</a>
+    {% if muni_bank_url %}{{ ui.ext_link(muni_bank_url, muni_name ~ "の" ~ muni_bank_label ~ "（公式）") }}{% endif %}
+    {% if muni_path %}<a class="btn btn-secondary" href="/{{ muni_path }}">{{ muni_name }}の物件・詳細へ</a>{% endif %}
   </div>
 </section>
 
-<section class="section" aria-labelledby="compare-title">
-  {{ ui.section_head("compare-title", muni.prefecture ~ "の近隣市町村との一次データ比較", "抽出済みの実測値のみ表示") }}
+<section class="section sim-section" aria-labelledby="compare-title">
+  {{ ui.section_head("compare-title", muni_pref ~ "の近隣市町村との一次データ比較", "実測値のみ") }}
   <div class="table-wrap">
     <table class="data-table">
       <thead>
         <tr>
-          <th>市町村</th>
-          <th class="num">掲載数</th>
-          <th>売買価格帯（一次データ）</th>
-          <th>補助制度・引用上限</th>
-          <th>比較・試算</th>
+          <th scope="col">市町村</th>
+          <th scope="col" class="num">掲載数</th>
+          <th scope="col">最安・価格帯</th>
+          <th scope="col">補助上限</th>
+          <th scope="col">実質負担目安</th>
+          <th scope="col">比較・試算</th>
         </tr>
       </thead>
       <tbody>
         {% for row in peers %}
-        <tr{% if row.is_current %} class="sim-cur"{% endif %}>
-          <td><a href="{{ row.muni_url }}">{{ row.name }}</a>{% if row.is_current %} <span class="badge badge-info">現在</span>{% endif %}</td>
-          <td class="num">{% if row.crawled %}{{ row.active_count|number }}件{% else %}公式確認{% endif %}</td>
-          <td>{% if row.price_range %}{{ row.price_range }}{% if row.price_median %}（中央 {{ row.price_median }}）{% endif %}{% else %}未収録{% endif %}</td>
-          <td>{% if row.max_cap_text %}最大 {{ row.max_cap_text }}（{{ row.subsidy_count }}件）{% elif row.subsidy_count %}{{ row.subsidy_count }}件（上限要確認）{% else %}未収録{% endif %}</td>
-          <td>{% if row.is_current %}このページ{% elif row.sim_url %}<a href="{{ row.sim_url }}">試算を見る</a>{% else %}<a href="{{ row.muni_url }}">市町村ページ</a>{% endif %}</td>
+        {% set row_is_cur = (row.get("is_current", false) if row is mapping else (row.is_current if row.is_current is defined else false)) %}
+        {% set row_name = (row.get("name", "") if row is mapping else (row.name if row.name is defined else "")) %}
+        {% set row_muni_url = (row.get("muni_url", "") if row is mapping else (row.muni_url if row.muni_url is defined else "")) or "" %}
+        {% set row_sim_url = ui.safe_sim_url(row)|trim %}
+        {% set row_crawled = (row.get("crawled", false) if row is mapping else (row.crawled if row.crawled is defined else false)) %}
+        {% set row_active = (row.get("active_count", 0) if row is mapping else (row.active_count if row.active_count is defined else 0)) %}
+        {% set row_price_range = (row.get("price_range") if row is mapping else (row.price_range if row.price_range is defined else none)) %}
+        {% set row_price_median = (row.get("price_median") if row is mapping else (row.price_median if row.price_median is defined else none)) %}
+        {% set row_max_cap = (row.get("max_cap_text") if row is mapping else (row.max_cap_text if row.max_cap_text is defined else none)) %}
+        {% set row_sub_count = (row.get("subsidy_count", 0) if row is mapping else (row.subsidy_count if row.subsidy_count is defined else 0)) %}
+        {% set row_net_min = (row.get("net_min_text") if row is mapping else (row.net_min_text if row.net_min_text is defined else none)) %}
+        <tr{% if row_is_cur %} class="sim-cur"{% endif %}>
+          <td>{% if row_muni_url %}<a href="{{ row_muni_url }}">{{ row_name }}</a>{% else %}{{ row_name }}{% endif %}{% if row_is_cur %} <span class="badge badge-info">現在</span>{% endif %}</td>
+          <td class="num">{% if row_crawled %}{{ row_active|number }}件{% else %}公式確認{% endif %}</td>
+          <td>{% if row_price_range %}{{ row_price_range }}{% if row_price_median %}（中央 {{ row_price_median }}）{% endif %}{% else %}未収録{% endif %}</td>
+          <td>{% if row_max_cap %}最大 {{ row_max_cap }}（{{ row_sub_count }}件）{% elif row_sub_count %}{{ row_sub_count }}件（要確認）{% else %}未収録{% endif %}</td>
+          <td class="num">{% if row_net_min %}{{ row_net_min }}〜{% else %}公式要確認{% endif %}</td>
+          <td>{% if row_is_cur %}このページ{% elif row_sim_url %}<a href="{{ row_sim_url }}">試算を見る</a>{% if row_muni_url %} ／ <a href="{{ row_muni_url }}">詳細</a>{% endif %}{% elif row_muni_url %}<a href="{{ row_muni_url }}">市町村ページ</a>{% else %}—{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -129,8 +187,8 @@
 </section>
 
 {% if subsidies %}
-<section class="section" aria-labelledby="subsidy-quotes-title">
-  {{ ui.section_head("subsidy-quotes-title", muni.name ~ "の補助制度（一次情報引用）", subsidies|length ~ " 件", accent=true) }}
+<section class="section sim-section" aria-labelledby="subsidy-quotes-title">
+  {{ ui.section_head("subsidy-quotes-title", muni_name ~ "の補助制度（一次情報引用）", subsidies|length ~ " 件", accent=true) }}
   <ul class="subsidy-cards">
     {% for s in subsidies %}
     <li class="subsidy-card">
@@ -151,8 +209,28 @@
 </section>
 {% endif %}
 
-<section class="section">
-  <p class="meta"><a href="/{{ muni.path }}">{{ muni.name }}の空き家バンクへ戻る</a> ／ <a href="/{{ muni.prefecture_slug }}/">{{ muni.prefecture }}の一覧</a> ／ <a href="/simulation/">全国の試算対応市町村</a> ／ <a href="/land-tax/?pref={{ muni.prefecture_slug }}">固定資産税・土地活用10年試算</a> ／ <a href="{{ owners_url }}">所有者向けの案内</a></p>
+{% if opportunity_links %}
+<section class="section sim-section" aria-labelledby="opp-links-title">
+  {{ ui.section_head("opp-links-title", "注目の近隣・全国自治体で試算比較", opportunity_links|length ~ " 自治体") }}
+  <ul class="muni-chips listed">
+    {% for opp in opportunity_links %}
+    {% set o_sim_url = ui.safe_sim_url(opp)|trim %}
+    {% set o_muni_url = (opp.get("muni_url", "") if opp is mapping else (opp.muni_url if opp.muni_url is defined else "")) or "" %}
+    {% set o_href = o_sim_url or o_muni_url %}
+    {% set o_name = (opp.get("name", "") if opp is mapping else (opp.name if opp.name is defined else "")) %}
+    {% set o_pref = (opp.get("prefecture", "") if opp is mapping else (opp.prefecture if opp.prefecture is defined else "")) %}
+    {% set o_active = (opp.get("active_count", 0) if opp is mapping else (opp.active_count if opp.active_count is defined else 0)) %}
+    {% set o_cap = (opp.get("max_cap_text") if opp is mapping else (opp.max_cap_text if opp.max_cap_text is defined else none)) %}
+    {% if o_href %}
+    <li><a href="{{ o_href }}">{{ o_pref }} {{ o_name }}{% if o_active %}<span class="n">{{ o_active|number }}件</span>{% elif o_cap %}<span class="n">上限{{ o_cap }}</span>{% endif %}</a></li>
+    {% endif %}
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="section sim-section">
+  <p class="meta">{% if muni_path %}<a href="/{{ muni_path }}">{{ muni_name }}の空き家バンクへ戻る</a> ／ {% endif %}{% if muni_pref_slug %}<a href="/{{ muni_pref_slug }}/">{{ muni_pref }}の一覧</a> ／ {% endif %}<a href="/simulation/">全国の試算対応市町村</a> ／ <a href="/land-tax/{% if muni_pref_slug %}?pref={{ muni_pref_slug }}{% endif %}">固定資産税・土地活用10年試算</a> ／ <a href="{{ owners_url }}">所有者向けの案内</a></p>
 </section>
 
 <script>
@@ -175,6 +253,10 @@
   var labelEl=document.getElementById("sim-result-label");
   var netEl=document.getElementById("sim-net");
   var formulaEl=document.getElementById("sim-formula");
+  var bdPrice=document.getElementById("sim-bd-price");
+  var bdReno=document.getElementById("sim-bd-reno");
+  var bdCap=document.getElementById("sim-bd-cap");
+  var bdNet=document.getElementById("sim-bd-net");
 
   function currentPrice(){
     if(selListing){
@@ -188,7 +270,7 @@
       if(listingLink&&opt&&opt.dataset.url){
         listingLink.parentElement.hidden=false;
         listingLink.href=opt.dataset.url;
-        listingLink.textContent=opt.text.split(" / ")[0]+"（物件詳細へ）";
+        listingLink.textContent=opt.text.split(" / ")[0]+"（詳細）";
       }
       return Math.max(0,parseInt(selListing.value||"0",10)||0);
     }
@@ -210,11 +292,11 @@
       if(subNote){
         if(sopt&&sopt.dataset.quote){
           subNote.hidden=false;
-          subNote.textContent="引用原文: 「"+sopt.dataset.quote+"」 — ";
+          subNote.textContent="引用: 「"+sopt.dataset.quote+"」 — ";
           var a=document.createElement("a");
           a.href=sopt.dataset.url||"#";
           a.rel="noopener";a.target="_blank";
-          a.textContent="公式要綱を確認";
+          a.textContent="公式要綱";
           subNote.appendChild(a);
         }else{
           subNote.hidden=true;
@@ -222,15 +304,20 @@
       }
     }
     var net=Math.max(0,price+reno-cap);
+    if(bdPrice)bdPrice.textContent=(!selListing&&price===0)?"任意入力":fmtYen(price);
+    if(bdReno)bdReno.textContent=fmtYen(reno);
+    if(bdCap)bdCap.textContent=cap>0?"−"+fmtYen(cap):(selSub?"0円":"公式要確認");
     if(!selListing&&price===0&&reno===0&&cap>0){
       if(labelEl)labelEl.textContent="利用可能な空き家補助上限の目安";
       if(netEl)netEl.textContent="最大 "+fmtYen(cap);
+      if(bdNet)bdNet.textContent="最大 "+fmtYen(cap);
       if(formulaEl){
         formulaEl.textContent="物件価格・改修費を入力すると実質負担額を計算（補助上限 "+fmtYen(cap)+"）";
       }
     }else{
       if(labelEl)labelEl.textContent="実質自己負担額の目安（任意入力の試算）";
       if(netEl)netEl.textContent=fmtYen(net);
+      if(bdNet)bdNet.textContent=fmtYen(net);
       if(formulaEl){
         formulaEl.textContent="物件価格 "+fmtYen(price)+" ＋ 任意改修費 "+fmtYen(reno)+" − 補助上限 "+fmtYen(cap);
       }

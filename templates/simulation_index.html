@@ -1,19 +1,140 @@
 {% extends "base.html" %}
+{% set total_prefectures = total_prefectures | default(prefectures|length if prefectures is defined else 0) %}
+{% set total_municipalities = total_municipalities | default(0) %}
+{% set with_stock_count = with_stock_count | default(0) %}
+{% set with_subsidy_count = with_subsidy_count | default(0) %}
+{% set with_both_count = with_both_count | default(0) %}
+{% set opportunity_items = opportunity_items | default([]) %}
+{% set prefectures = prefectures | default([]) %}
 {% block content %}
+<style>
+.sim-hub-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.sim-hub-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sim-hub-chip{padding:5px 12px;min-height:36px;font:inherit;font-size:.86rem;font-weight:700;border:1px solid var(--navy);border-radius:999px;background:var(--surface);color:var(--navy);cursor:pointer}
+.sim-hub-chip[aria-pressed="true"]{background:var(--navy);color:#fff}
+.sim-hub-select{padding:5px 10px;min-height:36px;font:inherit;font-size:.86rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.sim-hub-count{font-size:.86rem;color:var(--ink-2);margin-left:auto}
+</style>
 <nav class="breadcrumb" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li>費用試算・近隣比較</li></ol></nav>
 <div class="page-head narrow">
   <h1>市町村別 空き家 実質負担額試算・近隣比較</h1>
-  <p class="sub">実在する物件価格または引用済み補助金上限額が収録されている {{ total_prefectures|number }} 都道府県・{{ total_municipalities|number }} 市町村の試算ページ一覧です（推測値なし）。</p>
+  <p class="sub">{{ total_prefectures|number }}都道府県・{{ total_municipalities|number }}市町村の公式抽出値試算（在庫あり {{ with_stock_count|number }}・補助上限あり {{ with_subsidy_count|number }}）。</p>
 </div>
 
+{% if opportunity_items %}
+<section class="section narrow" aria-labelledby="sim-opp-title">
+  {{ ui.section_head("sim-opp-title", "注目の自治体 実質負担額比較", opportunity_items|length ~ " 市町村", accent=true) }}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">自治体</th>
+          <th scope="col" class="num">掲載数</th>
+          <th scope="col">最安価格</th>
+          <th scope="col">補助上限</th>
+          <th scope="col">実質負担目安</th>
+          <th scope="col">試算・詳細</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for opp in opportunity_items %}
+        {% set o_name = (opp.get("name", "") if opp is mapping else (opp.name if opp.name is defined else "")) %}
+        {% set o_pref = (opp.get("prefecture", "") if opp is mapping else (opp.prefecture if opp.prefecture is defined else "")) %}
+        {% set o_muni_url = (opp.get("muni_url", "") if opp is mapping else (opp.muni_url if opp.muni_url is defined else "")) or "" %}
+        {% set o_sim_url = ui.safe_sim_url(opp)|trim %}
+        {% set o_active = (opp.get("active_count", 0) if opp is mapping else (opp.active_count if opp.active_count is defined else 0)) %}
+        {% set o_price_min = (opp.get("price_min_text") if opp is mapping else (opp.price_min_text if opp.price_min_text is defined else none)) %}
+        {% set o_max_cap = (opp.get("max_cap_text") if opp is mapping else (opp.max_cap_text if opp.max_cap_text is defined else none)) %}
+        {% set o_sub_count = (opp.get("subsidy_count", 0) if opp is mapping else (opp.subsidy_count if opp.subsidy_count is defined else 0)) %}
+        {% set o_net_min = (opp.get("net_min_text") if opp is mapping else (opp.net_min_text if opp.net_min_text is defined else none)) %}
+        <tr>
+          <td>{% if o_muni_url %}<a href="{{ o_muni_url }}">{{ o_pref }} {{ o_name }}</a>{% else %}{{ o_pref }} {{ o_name }}{% endif %}</td>
+          <td class="num">{% if o_active %}{{ o_active|number }}件{% else %}公式確認{% endif %}</td>
+          <td>{% if o_price_min %}{{ o_price_min }}{% else %}未収録{% endif %}</td>
+          <td>{% if o_max_cap %}最大 {{ o_max_cap }}{% elif o_sub_count %}{{ o_sub_count }}件（要確認）{% else %}公式要確認{% endif %}</td>
+          <td class="num">{% if o_net_min %}{{ o_net_min }}〜{% else %}公式要確認{% endif %}</td>
+          <td>{% if o_sim_url %}<a href="{{ o_sim_url }}">試算を見る</a>{% if o_muni_url %} ／ <a href="{{ o_muni_url }}">詳細</a>{% endif %}{% elif o_muni_url %}<a href="{{ o_muni_url }}">市町村ページ</a>{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="section narrow" aria-label="試算対応自治体の絞り込み">
+  <div class="sim-hub-bar">
+    <div class="sim-hub-chips" role="group" aria-label="条件で絞り込み">
+      <button type="button" class="sim-hub-chip" data-sim-filter="all" aria-pressed="true">すべて</button>
+      <button type="button" class="sim-hub-chip" data-sim-filter="stock" aria-pressed="false">在庫あり</button>
+      <button type="button" class="sim-hub-chip" data-sim-filter="sub" aria-pressed="false">補助上限あり</button>
+      <button type="button" class="sim-hub-chip" data-sim-filter="both" aria-pressed="false">在庫＋補助あり{% if with_both_count %}（{{ with_both_count|number }}）{% endif %}</button>
+    </div>
+    <select id="sim-pref-jump" class="sim-hub-select" aria-label="都道府県へ移動">
+      <option value="">都道府県へ移動</option>
+      {% for pref in prefectures %}
+      {% set p_slug = (pref.get("slug", "") if pref is mapping else (pref.slug if pref.slug is defined else "")) %}
+      {% set p_name = (pref.get("name", "") if pref is mapping else (pref.name if pref.name is defined else "")) %}
+      {% set p_items = (pref.get("items", []) if pref is mapping else (pref["items"] if pref["items"] is defined else [])) %}
+      <option value="sim-pref-{{ p_slug }}">{{ p_name }}（{{ p_items|length }}）</option>
+      {% endfor %}
+    </select>
+    <span id="sim-filter-count" class="sim-hub-count">{{ total_municipalities|number }}市町村表示</span>
+  </div>
+</section>
+
 {% for pref in prefectures %}
-<section class="section narrow" aria-labelledby="sim-pref-{{ pref.slug }}">
-  {{ ui.section_head("sim-pref-" ~ pref.slug, pref.name, pref["items"]|length ~ " 市町村") }}
+{% set p_slug = (pref.get("slug", "") if pref is mapping else (pref.slug if pref.slug is defined else "")) %}
+{% set p_name = (pref.get("name", "") if pref is mapping else (pref.name if pref.name is defined else "")) %}
+{% set p_items = (pref.get("items", []) if pref is mapping else (pref["items"] if pref["items"] is defined else [])) %}
+<section class="section narrow" id="sim-pref-section-{{ p_slug }}" data-sim-pref-section aria-labelledby="sim-pref-{{ p_slug }}">
+  {{ ui.section_head("sim-pref-" ~ p_slug, p_name, p_items|length ~ " 市町村") }}
   <ul class="muni-chips listed">
-    {% for item in pref["items"] %}
-    <li><a href="{{ item.url }}">{{ item.name }}{% if item.active_count %}<span class="n">{{ item.active_count|number }}件</span>{% elif item.max_cap_text %}<span class="n">上限{{ item.max_cap_text }}</span>{% endif %}</a></li>
+    {% for item in p_items %}
+    {% set i_name = (item.get("name", "") if item is mapping else (item.name if item.name is defined else "")) %}
+    {% set i_url = (item.get("url", "") if item is mapping else (item.url if item.url is defined else "")) or ui.safe_sim_url(item)|trim %}
+    {% set i_active = (item.get("active_count", 0) if item is mapping else (item.active_count if item.active_count is defined else 0)) %}
+    {% set i_cap = (item.get("max_cap_text") if item is mapping else (item.max_cap_text if item.max_cap_text is defined else none)) %}
+    {% set i_has_stock = "1" if i_active > 0 else "0" %}
+    {% set i_has_sub = "1" if i_cap else "0" %}
+    <li data-sim-item data-stock="{{ i_has_stock }}" data-sub="{{ i_has_sub }}"><a href="{{ i_url }}">{{ i_name }}{% if i_active %}<span class="n">{{ i_active|number }}件</span>{% endif %}{% if i_cap %}<span class="n">上限{{ i_cap }}</span>{% endif %}</a></li>
     {% endfor %}
   </ul>
 </section>
 {% endfor %}
+
+<script>
+(function(){
+  var buttons=document.querySelectorAll("[data-sim-filter]");
+  var sections=document.querySelectorAll("[data-sim-pref-section]");
+  var countEl=document.getElementById("sim-filter-count");
+  var jumpEl=document.getElementById("sim-pref-jump");
+  function apply(mode){
+    var shown=0;
+    sections.forEach(function(sec){
+      var items=sec.querySelectorAll("[data-sim-item]");
+      var secShown=0;
+      items.forEach(function(li){
+        var st=li.dataset.stock==="1",sb=li.dataset.sub==="1";
+        var ok=mode==="all"||(mode==="stock"&&st)||(mode==="sub"&&sb)||(mode==="both"&&st&&sb);
+        li.hidden=!ok;
+        if(ok){secShown++;shown++;}
+      });
+      sec.hidden=(secShown===0);
+    });
+    if(countEl)countEl.textContent=shown.toLocaleString("ja-JP")+"市町村表示";
+    buttons.forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.simFilter===mode));});
+  }
+  buttons.forEach(function(btn){
+    btn.addEventListener("click",function(){apply(btn.dataset.simFilter||"all");});
+  });
+  if(jumpEl){
+    jumpEl.addEventListener("change",function(){
+      if(!jumpEl.value)return;
+      var target=document.getElementById(jumpEl.value);
+      if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  }
+})();
+</script>
 {% endblock %}

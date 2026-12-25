@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
@@ -22,6 +22,18 @@ if TYPE_CHECKING:
 
 SIMULATION_SUBDIR = "simulation"
 MAX_PEERS = 8
+OPPORTUNITY_MUNI_CODE_ORDER: tuple[str, ...] = (
+    "032158",
+    "312037",
+    "313726",
+    "324493",
+    "325058",
+    "202193",
+    "393070",
+    "422096",
+    "434230",
+)
+OPPORTUNITY_MUNI_CODES: frozenset[str] = frozenset(OPPORTUNITY_MUNI_CODE_ORDER)
 
 _LOAN_OR_INTEREST_RE = re.compile(r"借入(?:金額)?|利子補給|融資(?:限度|額)")
 _ROUNDING_RE = re.compile(
@@ -81,8 +93,34 @@ def parse_subsidy_cap_yen(amount_text: str | None) -> int | None:
     return None
 
 
-def simulation_url_path(muni: Municipality) -> str:
-    return f"/{muni.path}{SIMULATION_SUBDIR}/"
+def _get_attr(obj: Any, key: str, default: Any = None) -> Any:
+    """dict（Mapping）とオブジェクトの双方から安全に属性/キーを取得する。"""
+    if obj is None:
+        return default
+    if isinstance(obj, Mapping):
+        val = obj.get(key, default)
+    else:
+        val = getattr(obj, key, default)
+    return default if val is None else val
+
+
+def safe_simulation_url(obj: Any) -> str | None:
+    """dict / オブジェクト双方から試算 SSR URL を安全に解決する。"""
+    for key in ("simulation_url", "sim_url"):
+        val = _get_attr(obj, key)
+        if isinstance(val, str):
+            stripped = val.strip()
+            if stripped:
+                return stripped
+    path = _get_attr(obj, "path")
+    if isinstance(path, str) and path.strip():
+        return f"/{path.strip().lstrip('/')}{SIMULATION_SUBDIR}/"
+    return None
+
+
+def simulation_url_path(muni: Municipality | Mapping[str, Any]) -> str:
+    path = str(_get_attr(muni, "path", "")).lstrip("/")
+    return f"/{path}{SIMULATION_SUBDIR}/"
 
 
 def simulation_page_path(muni: Municipality) -> str:
@@ -194,34 +232,93 @@ def _max_open_cap(sub_rows: list[dict[str, Any]]) -> int | None:
     return max(caps) if caps else None
 
 
-def simulation_meta(
-    muni: Municipality,
+def _price_min_text(stats: Mapping[str, Any]) -> str | None:
+    if stats.get("price_min") is not None:
+        return yen(int(stats["price_min"]))
+    if stats.get("free"):
+        return "無償あり"
+    return None
+
+
+def title_numeric_summary(
     *,
     active_count: int,
     priced_rows: list[dict[str, Any]],
-    stats: dict[str, Any],
+    stats: Mapping[str, Any],
+    sub_rows: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """既存抽出値のみを用いたタイトル・比較表示用の具体数値サマリ（推測値なし）。"""
+    max_cap = _max_open_cap(sub_rows)
+    price_min_yen = int(stats["price_min"]) if stats.get("price_min") is not None else None
+    price_min_text = _price_min_text(stats)
+    price_range = _price_range_text(priced_rows, dict(stats))
+    initial_net_yen = (
+        max(0, int(priced_rows[0]["price_yen"]) - (max_cap or 0)) if priced_rows else None
+    )
+    return {
+        "active_count": active_count,
+        "priced_count": len(priced_rows),
+        "price_min_yen": price_min_yen,
+        "price_min_text": price_min_text,
+        "price_range": price_range,
+        "subsidy_count": len(sub_rows),
+        "max_cap_yen": max_cap,
+        "max_cap_text": yen(max_cap) if max_cap is not None else None,
+        "initial_net_yen": initial_net_yen,
+        "initial_net_text": yen(initial_net_yen) if initial_net_yen is not None else None,
+    }
+
+
+def simulation_meta(
+    muni: Municipality | Mapping[str, Any],
+    *,
+    active_count: int,
+    priced_rows: list[dict[str, Any]],
+    stats: Mapping[str, Any],
     sub_rows: list[dict[str, Any]],
 ) -> tuple[str, str]:
     """実在一次データのみに基づく動的 title / meta description（SERP CTR 最適化）。"""
-    max_cap = _max_open_cap(sub_rows)
-    price_range = _price_range_text(priced_rows, stats)
+    muni_name = str(_get_attr(muni, "name", ""))
+    muni_pref = str(_get_attr(muni, "prefecture", ""))
+    summary = title_numeric_summary(
+        active_count=active_count,
+        priced_rows=priced_rows,
+        stats=stats,
+        sub_rows=sub_rows,
+    )
+    max_cap = summary["max_cap_yen"]
+    price_min_text = summary["price_min_text"]
+    price_range = summary["price_range"]
+    initial_net_text = summary["initial_net_text"]
 
     if priced_rows and max_cap is not None:
-        title = (
-            f"{muni.name}の空き家 実質負担額試算"
-            f"（物件{active_count}件・補助上限最大{yen(max_cap)}）"
-        )
+        if price_min_text:
+            title = (
+                f"{muni_name}の空き家 実質負担額試算"
+                f"（物件{active_count}件・最安{price_min_text}・補助上限{yen(max_cap)}）"
+            )
+        else:
+            title = (
+                f"{muni_name}の空き家 実質負担額試算"
+                f"（物件{active_count}件・補助上限最大{yen(max_cap)}）"
+            )
     elif priced_rows:
-        title = f"{muni.name}の空き家 実質負担額試算（掲載{active_count}件・{muni.prefecture}）"
+        if price_min_text:
+            title = (
+                f"{muni_name}の空き家 実質負担額試算"
+                f"（掲載{active_count}件・最安{price_min_text}・{muni_pref}）"
+            )
+        else:
+            title = f"{muni_name}の空き家 実質負担額試算（掲載{active_count}件・{muni_pref}）"
     elif max_cap is not None:
         title = (
-            f"{muni.name}の空き家補助金・実質負担額試算"
-            f"（上限最大{yen(max_cap)}・{muni.prefecture}）"
+            f"{muni_name}の空き家補助金・実質負担額試算"
+            f"（補助{len(sub_rows)}件・上限最大{yen(max_cap)}・{muni_pref}）"
         )
     else:
-        title = f"{muni.name}の空き家 実質負担額試算・近隣比較（{muni.prefecture}）"
+        title = f"{muni_name}の空き家 実質負担額試算・近隣比較（{muni_pref}）"
 
-    parts: list[str] = [f"{muni.prefecture}{muni.name}の空き家一次データ試算。"]
+    parts: list[str] = [f"{muni_pref}{muni_name}の空き家一次データ試算。"]
     if priced_rows and price_range:
         parts.append(f"掲載{active_count}件（売買{price_range}）。")
     elif active_count:
@@ -230,7 +327,10 @@ def simulation_meta(
         parts.append("物件は公式ページで確認。")
 
     if max_cap is not None:
-        parts.append(f"補助金{len(sub_rows)}件（引用上限最大{yen(max_cap)}）。")
+        if initial_net_text is not None:
+            parts.append(f"補助金{len(sub_rows)}件（引用上限最大{yen(max_cap)}・最安試算{initial_net_text}〜）。")
+        else:
+            parts.append(f"補助金{len(sub_rows)}件（引用上限最大{yen(max_cap)}）。")
     elif sub_rows:
         parts.append(f"補助制度{len(sub_rows)}件（上限額は公式要確認）。")
     else:
@@ -279,6 +379,7 @@ def peer_comparison_rows(
         key = (
             not ps["eligible"],
             not has_both,
+            peer.code not in OPPORTUNITY_MUNI_CODES,
             median_diff if (cur_median is not None and peer_median is not None) else 10**12,
             abs(int(peer.code) - cur_code),
             -ps["active_count"],
@@ -292,19 +393,77 @@ def peer_comparison_rows(
     rows: list[dict[str, Any]] = []
     for target in chosen:
         s = summaries[target.id]
+        sim_url = simulation_url_path(target) if s["eligible"] else None
         rows.append(
             {
+                "code": target.code,
                 "name": target.name,
+                "prefecture": target.prefecture,
+                "prefecture_slug": target.prefecture_slug,
                 "is_current": target.id == muni.id,
+                "is_opportunity": target.code in OPPORTUNITY_MUNI_CODES,
                 "muni_url": f"/{target.path}",
-                "sim_url": simulation_url_path(target) if s["eligible"] else None,
+                "sim_url": sim_url,
+                "simulation_url": sim_url,
                 "active_count": s["active_count"],
+                "priced_count": s["priced_count"],
                 "crawled": target.crawled,
+                "price_min": s["price_min"],
+                "price_min_text": s["price_min_text"],
                 "price_range": s["price_range"],
                 "price_median": yen(s["price_median"]) if s["price_median"] is not None else None,
+                "has_subsidy": bool(s["subsidy_count"]),
+                "subsidy_count": s["subsidy_count"],
+                "max_cap": s["max_cap"],
+                "max_cap_text": yen(s["max_cap"]) if s["max_cap"] is not None else None,
+                "net_min_yen": s["net_min_yen"],
+                "net_min_text": s["net_min_text"],
+                "bank_url": target.bank_url,
+            }
+        )
+    return rows
+
+
+def opportunity_sim_rows(
+    municipalities: list[Municipality],
+    summaries: dict[str, dict[str, Any]],
+    *,
+    exclude_ids: set[str] | None = None,
+) -> list[dict[str, Any]]:
+    """opportunity 対象自治体の構造化試算リンク一覧（実在一次データのみ）。"""
+    order_rank = {code: idx for idx, code in enumerate(OPPORTUNITY_MUNI_CODE_ORDER)}
+    excluded = exclude_ids or set()
+    chosen = [
+        m
+        for m in municipalities
+        if m.code in OPPORTUNITY_MUNI_CODES
+        and m.id not in excluded
+        and m.id in summaries
+        and (summaries[m.id]["has_primary_data"] or summaries[m.id]["eligible"])
+    ]
+    chosen.sort(key=lambda m: (order_rank.get(m.code, len(order_rank)), m.code))
+    rows: list[dict[str, Any]] = []
+    for m in chosen:
+        s = summaries[m.id]
+        sim_url = simulation_url_path(m) if s["eligible"] else None
+        rows.append(
+            {
+                "code": m.code,
+                "name": m.name,
+                "prefecture": m.prefecture,
+                "prefecture_slug": m.prefecture_slug,
+                "muni_url": f"/{m.path}",
+                "sim_url": sim_url,
+                "simulation_url": sim_url,
+                "active_count": s["active_count"],
+                "priced_count": s["priced_count"],
+                "price_min_text": s["price_min_text"],
+                "price_range": s["price_range"],
+                "has_subsidy": bool(s["subsidy_count"]),
                 "subsidy_count": s["subsidy_count"],
                 "max_cap_text": yen(s["max_cap"]) if s["max_cap"] is not None else None,
-                "bank_url": target.bank_url,
+                "net_min_text": s["net_min_text"],
+                "eligible": bool(s["eligible"]),
             }
         )
     return rows
@@ -350,13 +509,24 @@ def build_simulation_pages(
         fetched = ds.last_fetched(muni.id)
         if fetched is not None:
             updated_candidates.append(fetched)
+        initial_price_yen = priced_rows[0]["price_yen"] if priced_rows else None
+        net_min_yen = (
+            max(0, int(initial_price_yen) - (max_cap or 0))
+            if initial_price_yen is not None
+            else None
+        )
         summaries[muni.id] = {
             "active_count": len(active),
             "priced_rows": priced_rows,
             "priced_count": len(priced_rows),
             "stats": st,
+            "price_min": st["price_min"],
+            "price_min_text": _price_min_text(st),
             "price_range": _price_range_text(priced_rows, st),
             "price_median": st["price_median"],
+            "initial_price_yen": initial_price_yen,
+            "net_min_yen": net_min_yen,
+            "net_min_text": yen(net_min_yen) if net_min_yen is not None else None,
             "sub_rows": sub_rows,
             "subsidy_count": len(sub_rows),
             "max_cap": max_cap,
@@ -376,8 +546,10 @@ def build_simulation_pages(
     sim_pages: list[Page] = []
 
     by_pref: dict[str, list[Municipality]] = {}
+    muni_id_by_code: dict[str, str] = {}
     for m in ds.municipalities:
         by_pref.setdefault(m.prefecture_slug, []).append(m)
+        muni_id_by_code[m.code] = m.id
 
     for muni in eligible_munis:
         s = summaries[muni.id]
@@ -394,6 +566,22 @@ def build_simulation_pages(
             muni,
             pref_munis=by_pref.get(muni.prefecture_slug, []),
             summaries=summaries,
+        )
+        peer_ids = {muni.id}
+        for p in peers:
+            pid = muni_id_by_code.get(p["code"])
+            if pid:
+                peer_ids.add(pid)
+        opp_links = opportunity_sim_rows(
+            ds.municipalities,
+            summaries,
+            exclude_ids=peer_ids,
+        )
+        summary = title_numeric_summary(
+            active_count=s["active_count"],
+            priced_rows=priced_rows,
+            stats=s["stats"],
+            sub_rows=sub_rows,
         )
         title, description = simulation_meta(
             muni,
@@ -412,6 +600,7 @@ def build_simulation_pages(
                 description=description,
                 context={
                     "muni": muni,
+                    "title_summary": summary,
                     "active_count": s["active_count"],
                     "priced_listings": priced_rows,
                     "price_range": s["price_range"],
@@ -424,6 +613,7 @@ def build_simulation_pages(
                     "initial_cap_yen": initial_cap_yen,
                     "initial_net_yen": initial_net_yen,
                     "peers": peers,
+                    "opportunity_links": opp_links,
                     "updated_label": date_ja(updated_at) if updated_at else None,
                     "owners_url": owners_url_fn(muni.prefecture_slug),
                 },
@@ -451,19 +641,38 @@ def build_simulation_pages(
                 "pref_url": f"/{slug}/",
                 "items": [
                     {
+                        "code": m.code,
                         "name": m.name,
                         "url": simulation_url_path(m),
+                        "simulation_url": simulation_url_path(m),
+                        "muni_url": f"/{m.path}",
                         "active_count": summaries[m.id]["active_count"],
+                        "priced_count": summaries[m.id]["priced_count"],
+                        "price_min_text": summaries[m.id]["price_min_text"],
+                        "subsidy_count": summaries[m.id]["subsidy_count"],
+                        "has_subsidy": bool(summaries[m.id]["subsidy_count"]),
+                        "has_cap": summaries[m.id]["max_cap"] is not None,
                         "max_cap_text": (
                             yen(summaries[m.id]["max_cap"])
                             if summaries[m.id]["max_cap"] is not None
                             else None
                         ),
+                        "net_min_text": summaries[m.id]["net_min_text"],
+                        "is_opportunity": m.code in OPPORTUNITY_MUNI_CODES,
                     }
                     for m in pref_eligible
                 ],
             }
         )
+
+    with_stock_count = sum(1 for m in eligible_munis if summaries[m.id]["active_count"] > 0)
+    with_subsidy_count = sum(1 for m in eligible_munis if summaries[m.id]["max_cap"] is not None)
+    with_both_count = sum(
+        1
+        for m in eligible_munis
+        if summaries[m.id]["active_count"] > 0 and summaries[m.id]["max_cap"] is not None
+    )
+    opportunity_items = opportunity_sim_rows(ds.municipalities, summaries)
 
     all_sources = [link for m in eligible_munis for link in source_links(ctx, m)]
     sim_pages.append(
@@ -480,6 +689,10 @@ def build_simulation_pages(
                 "prefectures": pref_groups,
                 "total_municipalities": len(eligible_munis),
                 "total_prefectures": len(pref_groups),
+                "with_stock_count": with_stock_count,
+                "with_subsidy_count": with_subsidy_count,
+                "with_both_count": with_both_count,
+                "opportunity_items": opportunity_items,
             },
             trust_signals=trust(
                 ctx,

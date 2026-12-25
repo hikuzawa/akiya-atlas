@@ -1,23 +1,75 @@
 {% extends "base.html" %}
+{% set pref_slug = (prefecture.get("slug", "") if prefecture is mapping else (prefecture.slug if prefecture.slug is defined else "")) %}
+{% set pref_name = (prefecture.get("name", "") if prefecture is mapping else (prefecture.name if prefecture.name is defined else "")) %}
+{% set has_sim_hub = has_simulation_hub | default(false) %}
+{% set opp_codes = ["032158", "312037", "313726", "324493", "325058", "202193", "393070", "422096", "434230"] %}
+{% set scan = namespace(sim_sources=[], opp_sources=[], crawl_count=0) %}
+{% for s in sources %}
+  {% set sm_url = (s.get("municipality_url") if s is mapping else (s.municipality_url if s.municipality_url is defined else "")) or "" %}
+  {% set sm_name = (s.get("municipality") if s is mapping else (s.municipality if s.municipality is defined else "")) or (s.get("name") if s is mapping else (s.name if s.name is defined else "")) %}
+  {% set ss_url = (s.get("simulation_url") if s is mapping else (s.simulation_url if s.simulation_url is defined else "")) or "" %}
+  {% set s_pol = (s.get("policy") if s is mapping else (s.policy if s.policy is defined else "")) or "" %}
+  {% if "巡回" in s_pol or s_pol == "crawl" %}{% set scan.crawl_count = scan.crawl_count + 1 %}{% endif %}
+  {% if ss_url %}{% set scan.sim_sources = scan.sim_sources + [{"name": sm_name, "muni_url": sm_url, "sim_url": ss_url}] %}{% endif %}
+  {% set matched_opp = namespace(hit=false) %}
+  {% for code in opp_codes %}
+    {% if sm_url and (("/" ~ code ~ "/") in sm_url or ("/" ~ code ~ "-") in sm_url) %}{% set matched_opp.hit = true %}{% endif %}
+  {% endfor %}
+  {% if matched_opp.hit %}{% set scan.opp_sources = scan.opp_sources + [{"name": sm_name, "muni_url": sm_url, "sim_url": ss_url}] %}{% endif %}
+{% endfor %}
 {% block content %}
+<style>
+.src-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 12px}
+.src-chips{display:flex;flex-wrap:wrap;gap:6px}
+.src-chip{padding:4px 12px;min-height:36px;font:inherit;font-size:.86rem;font-weight:700;border:1px solid var(--navy);border-radius:999px;background:var(--surface);color:var(--navy);cursor:pointer}
+.src-chip[aria-pressed="true"]{background:var(--navy);color:#fff}
+.src-count{font-size:.86rem;color:var(--ink-2);margin-left:auto}
+</style>
 {# 県ごとの出典一覧（ADR 0014）。全国 1,741 件を 1 ページに置くと gzip 後で 132KB になるため、
    /data/ を目次にして県ごとに分けた。信頼ブロックからもこのページへ送る #}
-<nav class="breadcrumb" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li><a href="/data/">データについて</a></li><li>{{ prefecture.name }}</li></ol></nav>
+<nav class="breadcrumb" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li><a href="/data/">データについて</a></li><li>{{ pref_name }}</li></ol></nav>
 <div class="page-head narrow">
-  <h1>{{ prefecture.name }}の出典一覧</h1>
-  <p class="sub">{{ prefecture.name }}で本サイトが巡回している一次情報です。運営主体の根拠、巡回方針、最終取得日時、ライセンス判定を示します。全国の目次は <a href="/data/">データについて</a>。</p>
+  <h1>{{ pref_name }}の出典一覧</h1>
+  <p class="sub">{{ pref_name }}の一次情報出典（{{ sources|length }}件）。<a href="/data/">全国の目次</a>{% if pref_slug %} ／ <a href="/{{ pref_slug }}/">{{ pref_name }}の物件一覧</a>{% endif %}{% if has_sim_hub and pref_slug %} ／ <a href="/simulation/#sim-pref-{{ pref_slug }}">費用試算一覧</a>{% endif %}</p>
 </div>
 
+{% if scan.opp_sources or scan.sim_sources %}
+<section class="section narrow" aria-labelledby="pref-sim-links-title">
+  {{ ui.section_head("pref-sim-links-title", pref_name ~ "の試算対応・注目自治体", (scan.sim_sources|length) ~ " 件") }}
+  <ul class="muni-chips listed">
+    {% set shown_urls = namespace(list=[]) %}
+    {% for item in scan.opp_sources + scan.sim_sources %}
+    {% set key = item.sim_url or item.muni_url %}
+    {% if key and key not in shown_urls.list %}
+    {% set shown_urls.list = shown_urls.list + [key] %}
+    <li><a href="{{ key }}">{{ item.name }}{% if item.sim_url %}<span class="n">試算</span>{% endif %}</a></li>
+    {% endif %}
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 <section class="section narrow" aria-labelledby="sources-title">
-  {{ ui.section_head("sources-title", prefecture.name ~ "の出典", sources|length ~ " 件") }}
+  {{ ui.section_head("sources-title", pref_name ~ "の出典", sources|length ~ " 件") }}
+  <div class="src-bar">
+    <div class="src-chips" role="group" aria-label="出典の絞り込み">
+      <button type="button" class="src-chip" data-src-filter="all" aria-pressed="true">すべて（{{ sources|length }}）</button>
+      <button type="button" class="src-chip" data-src-filter="crawl" aria-pressed="false">巡回中（{{ scan.crawl_count }}）</button>
+      {% if scan.sim_sources %}<button type="button" class="src-chip" data-src-filter="sim" aria-pressed="false">試算対応（{{ scan.sim_sources|length }}）</button>{% endif %}
+    </div>
+    <span class="src-count" data-src-count>{{ sources|length }}件表示</span>
+  </div>
   {% for s in sources %}
   {% set s_muni_url = (s.get("municipality_url") if s is mapping else (s.municipality_url if s.municipality_url is defined else "")) or "" %}
   {% set s_muni = (s.get("municipality") if s is mapping else (s.municipality if s.municipality is defined else "")) or "" %}
   {% set s_sim_url = (s.get("simulation_url") if s is mapping else (s.simulation_url if s.simulation_url is defined else "")) or "" %}
+  {% set s_policy = (s.get("policy") if s is mapping else (s.policy if s.policy is defined else "")) or "" %}
+  {% set s_crawled = "1" if ("巡回" in s_policy or s_policy == "crawl") else "0" %}
+  {% set s_has_sim = "1" if s_sim_url else "0" %}
   {% set s_evidence = (s.get("evidence") if s is mapping else (s.evidence if s.evidence is defined else none)) %}
   {% set s_pages = (s.get("pages") if s is mapping else (s.pages if s.pages is defined else [])) or [] %}
   {% set s_external = (s.get("external") if s is mapping else (s.external if s.external is defined else [])) or [] %}
-  <article class="surface source">
+  <article class="surface source" data-src-item data-crawled="{{ s_crawled }}" data-has-sim="{{ s_has_sim }}">
     <h3>{{ s.name }}{% if s_muni_url %}（<a href="{{ s_muni_url }}">{{ s_muni }}</a>{% if s_sim_url %}・<a href="{{ s_sim_url }}">費用試算</a>{% endif %}）{% endif %}</h3>
     <dl class="facts">
       <div class="row"><dt>運営主体</dt><dd>{{ s.operator }}（{{ s.operator_kind }}）</dd></div>
@@ -25,7 +77,7 @@
       {% set ev_checked = (s_evidence.get("checked_on") if s_evidence is mapping else (s_evidence.checked_on if s_evidence.checked_on is defined else "")) or "" %}
       <div class="row"><dt>根拠</dt><dd>「{{ s_evidence.quote }}」 — <a href="{{ s_evidence.url }}" rel="noopener" target="_blank">出典{{ ui.icon("ext") }}</a>{% if ev_checked %}<span data-sitemill-volatile>（確認日 {{ ev_checked }}）</span>{% endif %}</dd></div>
       {% endif %}
-      <div class="row"><dt>巡回方針</dt><dd>{{ s.policy }}</dd></div>
+      <div class="row"><dt>巡回方針</dt><dd>{{ s_policy }}</dd></div>
       {% if s_pages %}
       <div class="row"><dt>巡回ページ</dt><dd><ul>{% for p in s_pages %}<li><a href="{{ p.url }}" rel="noopener" target="_blank">{{ p.url }}</a> <span class="meta">{{ p.kind }}</span></li>{% endfor %}</ul></dd></div>
       {% endif %}
@@ -38,4 +90,24 @@
   </article>
   {% endfor %}
 </section>
+
+<script>
+(function(){
+  var buttons=document.querySelectorAll("[data-src-filter]");
+  var cards=document.querySelectorAll("[data-src-item]");
+  var countEl=document.querySelector("[data-src-count]");
+  buttons.forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var mode=btn.dataset.srcFilter||"all",shown=0;
+      cards.forEach(function(el){
+        var ok=mode==="all"||(mode==="crawl"&&el.dataset.crawled==="1")||(mode==="sim"&&el.dataset.hasSim==="1");
+        el.hidden=!ok;
+        if(ok)shown++;
+      });
+      if(countEl)countEl.textContent=shown.toLocaleString("ja-JP")+"件表示";
+      buttons.forEach(function(b){b.setAttribute("aria-pressed",String(b===btn));});
+    });
+  });
+})();
+</script>
 {% endblock %}
