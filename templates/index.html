@@ -1,54 +1,124 @@
 {% extends "base.html" %}
+{% set has_sim_hub = has_simulation_hub | default(false) %}
+{% set stats_listings = stats.get("listings", 0) if stats is mapping else (stats.listings if stats.listings is defined else 0) %}
+{% set stats_crawled_munis = stats.get("crawled_municipalities", 0) if stats is mapping else (stats.crawled_municipalities if stats.crawled_municipalities is defined else 0) %}
+{% set stats_open_munis = stats.get("open_municipalities", 0) if stats is mapping else (stats.open_municipalities if stats.open_municipalities is defined else 0) %}
+{% set stats_subsidies = stats.get("subsidies", 0) if stats is mapping else (stats.subsidies if stats.subsidies is defined else 0) %}
+{% set stats_price_min = stats.get("price_min") if stats is mapping else (stats.price_min if stats.price_min is defined else none) %}
+{% set stats_price_median = stats.get("price_median") if stats is mapping else (stats.price_median if stats.price_median is defined else none) %}
+{% set stats_free = stats.get("free", 0) if stats is mapping else (stats.free if stats.free is defined else 0) %}
 {% block hero %}
-{# トップの役割は「このサイトが何か」を伝えて入口に送ること（ADR 0015）。物件を探す画面ではない。
-   「空き家バンク」で検索して着地した人が最初の 1 画面で分かるべきは、
-   (1) ここは何か (2) ここは何ではないか (3) 自分に関係があるか (4) 次にどこへ行くか の 4 つ。
-   価格の中央値・無償譲渡・最終更新は「探す」段階の数字なので第 1 画面から外した #}
 <div class="hero">
   <div class="container hero-inner">
-    <h1>自治体が運営する空き家バンクを、まとめて探せます</h1>
-    {# 巡回しているのは空き家バンクの物件ページを確認できた市町村だけ。全市町村を巡回しているように
-       読ませない。内訳は「このサイトの作り方」へ送る #}
-    <p class="note">全国 {{ stats.crawled_municipalities|number }} 市町村の空き家バンクを毎日巡回しています。<b>紹介・仲介は行いません。</b></p>
+    <h1>全国の自治体空き家バンク横断検索・補助金比較</h1>
+    <p class="note">全国 {{ stats_crawled_munis|number }} 市町村の空き家バンクを毎日巡回（公開 {{ stats_open_munis|number }} 市町村・掲載 {{ stats_listings|number }} 件・補助制度 {{ stats_subsidies|number }} 件 ／ 紹介・仲介なし）</p>
   </div>
 </div>
 {% endblock %}
 
 {% block content %}
+<style>.summary-table{font-size:.9rem;margin:10px 0 0}.summary-table th,.summary-table td{padding:6px 10px;vertical-align:middle}.summary-table th{width:7.5em;white-space:nowrap;background:var(--surface-2)}</style>
 <div class="hero-tiles">
-  <div class="htile"><span class="k">掲載物件</span><span class="v">{{ stats.listings|number }}<span class="u">件</span></span></div>
-  <div class="htile"><span class="k">物件を見られる市町村</span><span class="v">{{ stats.open_municipalities|number }}<span class="u">市町村</span></span></div>
-  <div class="htile is-accent"><span class="k">補助制度</span><span class="v">{{ stats.subsidies|number }}<span class="u">件</span></span></div>
+  <div class="htile"><span class="k">掲載物件</span><span class="v">{{ stats_listings|number }}<span class="u">件</span></span></div>
+  <div class="htile"><span class="k">物件を見られる市町村</span><span class="v">{{ stats_open_munis|number }}<span class="u">市町村</span></span></div>
+  <div class="htile is-accent"><span class="k">補助制度</span><span class="v">{{ stats_subsidies|number }}<span class="u">件</span></span></div>
 </div>
 
-{# 4 つの入口。探す人・補助制度を調べる人・所有者・固定資産税と活用収支を試算したい人を迷わせない #}
-<ul class="entries">
-  <li><a class="entry" href="#pref-title">
-    <span class="t">{{ ui.icon("map") }}都道府県から探す</span>
-    <span class="d">物件のある {{ prefectures|selectattr("count")|list|length }} 県から</span></a></li>
-  <li><a class="entry" href="/owners/#subsidy-title">
-    <span class="t">{{ ui.icon("tag") }}補助制度を調べる</span>
-    <span class="d">{{ stats.subsidies|number }} 件（改修・解体・移住など）</span></a></li>
-  <li><a class="entry" href="/owners/">
-    <span class="t">{{ ui.icon("home") }}空き家をお持ちの方へ</span>
-    <span class="d">売る・貸す・解体する前に</span></a></li>
-  <li><a class="entry" href="/land-tax/">
-    <span class="t">{{ ui.icon("yen") }}固定資産税・活用試算</span>
-    <span class="d">放置・解体・改修・活用の10年収支</span></a></li>
-</ul>
+<p class="meta page-note">
+  <a href="#pref-title">都道府県から探す</a> ／ <a href="/owners/#subsidy-title">補助制度を調べる</a> ／ <a href="/owners/">所有者の方へ</a> ／ <a href="/land-tax/">固定資産税・活用試算</a>{% if has_sim_hub %} ／ <a href="/simulation/">費用試算一覧</a>{% endif %}
+</p>
+
+<div class="table-wrap">
+  <table class="data-table summary-table" data-primary-summary>
+    <tbody>
+      <tr>
+        <th scope="row">掲載物件</th>
+        <td><strong>{{ stats_listings|number }}件</strong>（公開 {{ stats_open_munis|number }} 市町村・<span data-sitemill-volatile>最終更新 {{ trust.updated_at|date_ja }}</span>）</td>
+      </tr>
+      <tr>
+        <th scope="row">売買価格</th>
+        <td>
+          {%- if stats_price_min is not none -%}
+            売買最安 {{ stats_price_min|yen }}{% if stats_price_median is not none and stats_price_median != stats_price_min %}・中央 {{ stats_price_median|yen }}{% endif %}{% if stats_free %}（無償 {{ stats_free|number }}件）{% endif %}
+          {%- elif stats_free -%}
+            無償 {{ stats_free|number }}件
+          {%- else -%}公式確認{%- endif -%}
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">補助制度</th>
+        <td>{{ stats_subsidies|number }}件（<a href="/owners/#subsidy-title">県別に比較</a>）</td>
+      </tr>
+      <tr>
+        <th scope="row">試算ツール</th>
+        <td>{% if has_sim_hub %}<a href="/simulation/">実質負担額を試算・比較</a> ／ {% endif %}<a href="/land-tax/">固定資産税・10年収支試算</a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+{% set pref_map_ns = namespace(map={}) %}
+{% for p in prefectures %}
+  {% set p_slug = p.get("slug", "") if p is mapping else (p.slug if p.slug is defined else "") %}
+  {% if p_slug %}{% set _ = pref_map_ns.map.update({p_slug: p}) %}{% endif %}
+{% endfor %}
+{% set opportunity_defs = [
+  {"pref": "iwate", "pref_name": "岩手県", "code": "032158", "name": "奥州市", "url": "/iwate/032158/", "sim": "/iwate/032158/simulation/"},
+  {"pref": "shimane", "pref_name": "島根県", "code": "324493", "name": "邑南町", "url": "/shimane/324493/", "sim": ""},
+  {"pref": "tottori", "pref_name": "鳥取県", "code": "312037", "name": "倉吉市", "url": "/tottori/312037/", "sim": "/tottori/312037/simulation/"},
+  {"pref": "kumamoto", "pref_name": "熊本県", "code": "434230", "name": "南小国町", "url": "/kumamoto/434230/", "sim": "/kumamoto/434230/simulation/"},
+  {"pref": "shimane", "pref_name": "島根県", "code": "325058", "name": "吉賀町", "url": "/shimane/325058/", "sim": "/shimane/325058/simulation/"},
+  {"pref": "tottori", "pref_name": "鳥取県", "code": "313726", "name": "北栄町", "url": "/tottori/313726/", "sim": "/tottori/313726/simulation/"},
+  {"pref": "nagano", "pref_name": "長野県", "code": "202193", "name": "東御市", "url": "/nagano/202193-tomi/", "sim": "/nagano/202193-tomi/simulation/"},
+  {"pref": "nagasaki", "pref_name": "長崎県", "code": "422096", "name": "対馬市", "url": "/nagasaki/422096/", "sim": "/nagasaki/422096/simulation/"}
+] %}
+{% set opp_ns = namespace(items=[]) %}
+{% for item in opportunity_defs %}
+  {% if item.pref in pref_map_ns.map %}{% set opp_ns.items = opp_ns.items + [item] %}{% endif %}
+{% endfor %}
+{% if opp_ns.items %}
+<section class="section" aria-labelledby="opportunity-title">
+  {{ ui.section_head("opportunity-title", "注目の自治体・物件数と補助金比較", "一次データ件数・同県指標") }}
+  <div class="table-wrap">
+    <table class="data-table" data-opportunity-table>
+      <thead>
+        <tr>
+          <th scope="col">自治体</th>
+          <th scope="col" class="num">同県の掲載数</th>
+          <th scope="col" class="num">同県の公開・補助あり</th>
+          <th scope="col">比較・試算</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in opp_ns.items %}
+        {% set p = pref_map_ns.map[item.pref] %}
+        {% set p_count = p.get("count", 0) if p is mapping else (p.count if p.count is defined else 0) %}
+        {% set p_open = p.get("open", 0) if p is mapping else (p.open if p.open is defined else 0) %}
+        {% set p_sub = p.get("subsidy_count", 0) if p is mapping else (p.subsidy_count if p.subsidy_count is defined else 0) %}
+        <tr>
+          <th scope="row"><a href="{{ item.url }}">{{ item.pref_name }}{{ item.name }}の空き家バンク（物件数・補助金比較）</a></th>
+          <td class="num">{{ p_count|number }}件</td>
+          <td class="num">公開{{ p_open|number }}・補助{{ p_sub|number }}市町村</td>
+          <td><a href="/{{ item.pref }}/">{{ item.pref_name }}一覧</a>{% if has_sim_hub and item.sim %} ／ <a href="{{ item.sim }}">試算</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
 
 <section class="section" aria-labelledby="pref-title">
   {{ ui.section_head("pref-title", "都道府県から探す", "数字は本サイトが確認できた掲載物件の数") }}
-  {# 47 枚のカードは場所を取るので、名前と件数のチップにする（窓口一覧と同じ形） #}
   {% set open_prefs = prefectures|selectattr("count")|sort(attribute="count", reverse=true)|list %}
   {% set quiet_prefs = prefectures|rejectattr("count")|list %}
   <ul class="muni-chips listed">
-    {% for p in open_prefs %}{% set p_sim_url = ui.safe_sim_url(p)|trim %}<li><a href="{{ p.url }}">{{ p.name }}<span class="n">{{ p.count|number }}</span></a>{% if p_sim_url %}<a href="{{ p_sim_url }}">試算</a>{% endif %}</li>{% endfor %}
+    {% for p in open_prefs %}{% set p_url = p.get("url", "") if p is mapping else (p.url if p.url is defined else "") %}{% set p_name = p.get("name", "") if p is mapping else (p.name if p.name is defined else "") %}{% set p_count = p.get("count", 0) if p is mapping else (p.count if p.count is defined else 0) %}{% set p_sim_url = ui.safe_sim_url(p)|trim %}<li><a href="{{ p_url }}">{{ p_name }}<span class="n">{{ p_count|number }}</span></a>{% if p_sim_url %}<a href="{{ p_sim_url }}">試算</a>{% endif %}</li>{% endfor %}
   </ul>
   {% if quiet_prefs %}
   <p class="group-head">現在は掲載物件のない県<b>{{ quiet_prefs|length }}</b></p>
   <ul class="muni-chips">
-    {% for p in quiet_prefs %}{% set p_sim_url = ui.safe_sim_url(p)|trim %}<li><a href="{{ p.url }}">{{ p.name }}</a>{% if p_sim_url %}<a href="{{ p_sim_url }}">試算</a>{% endif %}</li>{% endfor %}
+    {% for p in quiet_prefs %}{% set p_url = p.get("url", "") if p is mapping else (p.url if p.url is defined else "") %}{% set p_name = p.get("name", "") if p is mapping else (p.name if p.name is defined else "") %}{% set p_sim_url = ui.safe_sim_url(p)|trim %}<li><a href="{{ p_url }}">{{ p_name }}</a>{% if p_sim_url %}<a href="{{ p_sim_url }}">試算</a>{% endif %}</li>{% endfor %}
   </ul>
   {% endif %}
 </section>
@@ -69,7 +139,7 @@
     <form class="search-form" data-search-form>
       <label>都道府県
         <select name="pref" data-filter="pref_slug"><option value="">すべて</option>
-          {% for p in prefectures %}<option value="{{ p.slug }}">{{ p.name }}</option>{% endfor %}
+          {% for p in prefectures %}{% set p_slug = p.get("slug", "") if p is mapping else (p.slug if p.slug is defined else "") %}{% set p_name = p.get("name", "") if p is mapping else (p.name if p.name is defined else "") %}<option value="{{ p_slug }}">{{ p_name }}</option>{% endfor %}
         </select></label>
       <label>市町村
         <select name="muni" data-filter="muni_code"><option value="">すべて</option></select></label>
@@ -106,23 +176,12 @@
 {% if recent %}
 <section class="section" aria-labelledby="recent-title">
   {{ ui.section_head("recent-title", "最近確認した物件", "巡回で最近確認できたもの") }}
-  {# 横スクロールで数件を見せる場所。1 行表示の利点（一覧性）が効かないのでカードのまま #}
   <ul class="scroller">
     {% for r in recent %}{{ ui.listing_card(r, place=r.place, subsidy=r.subsidy) }}{% endfor %}
   </ul>
 </section>
 {% endif %}
 
-<section class="section" aria-labelledby="how-title">
-  {{ ui.section_head("how-title", "このサイトの作り方") }}
-  <ul class="how surface">
-    <li>{{ ui.icon("clock") }}<span>自治体の公式ページを<strong>毎日巡回</strong>し、変化のあったところだけ取り込みます。<span data-sitemill-volatile>最終更新は {{ trust.updated_at|date_ja }}。</span></span></li>
-    <li>{{ ui.icon("ext") }}<span>物件ごとに<strong>一次情報へのリンク</strong>と取得日時を必ず出します。写真と詳細本文は転載しません。</span></li>
-    <li>{{ ui.icon("check") }}<span>価格・面積・築年は<strong>自治体ページの原文から取れた値だけ</strong>を載せます。推定値は混ぜません。</span></li>
-    <li>{{ ui.icon("building") }}<span>巡回しているのは、空き家バンクで物件を確認できた {{ stats.crawled_municipalities|number }} 市町村です。残る {{ (stats.municipalities - stats.crawled_municipalities)|number }} 市町村も<strong>窓口と補助制度はまとめています</strong>（登録制・物件ページが無いなどの理由で巡回していません）。</span></li>
-    <li>{{ ui.icon("pin") }}<span>申込み・内覧は<strong>各自治体の窓口</strong>で受け付けています。本サイトからは申し込めません。</span></li>
-  </ul>
-  <p class="meta">出典とライセンス判定は <a href="/data/">データについて</a>、運営者情報は <a href="/about/">このサイトについて</a> に{% if has_simulation_hub | default(false) %}、実質負担額の比較は <a href="/simulation/">費用試算一覧</a>{% endif %}、固定資産税と活用の10年比較は <a href="/land-tax/">固定資産税・土地活用試算</a>。</p>
-</section>
+<p class="meta">出典とライセンス判定は <a href="/data/">データについて</a>、運営者情報は <a href="/about/">このサイトについて</a>{% if has_sim_hub %}、実質負担額の比較は <a href="/simulation/">費用試算一覧</a>{% endif %}、固定資産税と活用の10年比較は <a href="/land-tax/">固定資産税・土地活用試算</a>。</p>
 <script src="/static/search.js" defer></script>
 {% endblock %}

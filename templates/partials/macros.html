@@ -17,14 +17,133 @@
 <a class="{{ cls }}" href="{{ url }}" rel="noopener" target="_blank">{{ label }}{{ icon("ext") }}<span class="visually-hidden">（外部サイトが開きます）</span></a>
 {%- endmacro %}
 
-{# dict（mapping）でもモデルでも simulation_url を安全に取得する（StrictUndefined 対応） #}
+{# dict（mapping）でもモデルでも simulation_url / sim_url を安全に取得する（StrictUndefined 対応） #}
 {% macro safe_sim_url(obj) -%}
 {%- if obj is defined and obj is not none -%}
   {%- if obj is mapping -%}
-    {{- obj.get("simulation_url") or "" -}}
+    {{- obj.get("simulation_url") or obj.get("sim_url") or "" -}}
   {%- elif obj.simulation_url is defined and obj.simulation_url -%}
     {{- obj.simulation_url -}}
+  {%- elif obj.sim_url is defined and obj.sim_url -%}
+    {{- obj.sim_url -}}
   {%- endif -%}
+{%- endif -%}
+{%- endmacro %}
+
+{# 市町村ページ上部の一次数値サマリー表（dict / オブジェクト両対応・推測値なし） #}
+{% macro muni_summary_table(muni, muni_row, stats, listings, subsidies, sim_url="", has_simulation_hub=false, owners_url="") -%}
+{%- set is_crawled = (muni.get("crawled", false) if muni is mapping else (muni.crawled if muni.crawled is defined else false)) -%}
+{%- set pref_slug = (muni.get("prefecture_slug", "") if muni is mapping else (muni.prefecture_slug if muni.prefecture_slug is defined else "")) -%}
+{%- set bank_status = (muni.get("bank_status", "none") if muni is mapping else (muni.bank_status if muni.bank_status is defined else "none")) -%}
+{%- set row_count = (muni_row.get("count", 0) if muni_row is mapping else (muni_row.count if muni_row.count is defined else 0)) if muni_row is defined and muni_row is not none else 0 -%}
+{%- set row_sale = (muni_row.get("sale", 0) if muni_row is mapping else (muni_row.sale if muni_row.sale is defined else 0)) if muni_row is defined and muni_row is not none else 0 -%}
+{%- set row_rent = (muni_row.get("rent", 0) if muni_row is mapping else (muni_row.rent if muni_row.rent is defined else 0)) if muni_row is defined and muni_row is not none else 0 -%}
+{%- set price_min = (stats.get("price_min") if stats is mapping else (stats.price_min if stats.price_min is defined else none)) if stats is defined and stats is not none else none -%}
+{%- set price_median = (stats.get("price_median") if stats is mapping else (stats.price_median if stats.price_median is defined else none)) if stats is defined and stats is not none else none -%}
+{%- set free_cnt = (stats.get("free", 0) if stats is mapping else (stats.free if stats.free is defined else 0)) if stats is defined and stats is not none else 0 -%}
+{%- set area_ns = namespace(min=none, max=none) -%}
+{%- if listings is defined and listings -%}
+  {%- for r in listings -%}
+    {%- set fa = (r.get("floor_area_m2") if r is mapping else (r.floor_area_m2 if r.floor_area_m2 is defined else none)) -%}
+    {%- if fa is number and fa > 0 -%}
+      {%- if area_ns.min is none or fa < area_ns.min %}{% set area_ns.min = fa %}{% endif -%}
+      {%- if area_ns.max is none or fa > area_ns.max %}{% set area_ns.max = fa %}{% endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- set sub_count = (subsidies|length) if (subsidies is defined and subsidies) else 0 -%}
+{%- set sub_ns = namespace(akiya_amt="", any_amt="") -%}
+{%- if sub_count > 0 -%}
+  {%- for s in subsidies -%}
+    {%- set s_scope = (s.get("scope", "空き家") if s is mapping else (s.scope if s.scope is defined else "空き家")) -%}
+    {%- set s_amt = (s.get("amount_text") if s is mapping else (s.amount_text if s.amount_text is defined else none)) -%}
+    {%- if s_amt -%}
+      {%- if not sub_ns.any_amt %}{% set sub_ns.any_amt = s_amt %}{% endif -%}
+      {%- if s_scope != "住宅一般" and not sub_ns.akiya_amt %}{% set sub_ns.akiya_amt = s_amt %}{% endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- set sub_amt_quote = sub_ns.akiya_amt or sub_ns.any_amt -%}
+{%- set resolved_sim = (sim_url or safe_sim_url(muni) or safe_sim_url(muni_row))|trim -%}
+<div class="table-wrap">
+  <table class="data-table summary-table" data-primary-summary>
+    <tbody>
+      <tr>
+        <th scope="row">掲載物件</th>
+        <td>
+          {%- if is_crawled -%}
+            <strong>{{ row_count|number }}件</strong>{% if row_sale or row_rent %}（売買 {{ row_sale|number }}・賃貸 {{ row_rent|number }}）{% endif %}
+          {%- elif bank_status == "info" -%}登録制（公式確認）
+          {%- elif bank_status == "third_party_only" -%}民間サイト公開（公式確認）
+          {%- elif bank_status == "spa_unsupported" -%}未対応形式（公式確認）
+          {%- else -%}公式確認{%- endif -%}
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">売買価格</th>
+        <td>
+          {%- if price_min is not none -%}
+            売買最安 {{ price_min|yen }}{% if price_median is not none and price_median != price_min %}・中央 {{ price_median|yen }}{% endif %}{% if free_cnt %}（無償 {{ free_cnt|number }}件）{% endif %}
+          {%- elif free_cnt -%}
+            無償 {{ free_cnt|number }}件
+          {%- else -%}公式確認{%- endif -%}
+        </td>
+      </tr>
+      {%- if is_crawled or area_ns.min is not none -%}
+      <tr>
+        <th scope="row">延床面積帯</th>
+        <td>
+          {%- if area_ns.min is not none -%}
+            {%- set fa_lo = area_ns.min|round(0)|int -%}
+            {%- set fa_hi = area_ns.max|round(0)|int -%}
+            {%- if fa_lo == fa_hi %}{{ fa_lo }}㎡{% else %}{{ fa_lo }}〜{{ fa_hi }}㎡{% endif -%}
+          {%- else -%}—{%- endif -%}
+        </td>
+      </tr>
+      {%- endif -%}
+      <tr>
+        <th scope="row">補助制度</th>
+        <td>
+          {%- if sub_count > 0 -%}
+            補助 {{ sub_count|number }}件{% if sub_amt_quote %}（{{ sub_amt_quote }}）{% endif %}
+          {%- else -%}確認済みなし（公式確認）{%- endif -%}
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">試算・比較</th>
+        <td>
+          {%- if resolved_sim -%}
+            <a class="btn btn-secondary" href="{{ resolved_sim }}">実質負担額を試算（初期値）</a>
+          {%- elif has_simulation_hub and pref_slug -%}
+            <a href="/simulation/#sim-pref-{{ pref_slug }}">費用試算・近隣比較</a>
+          {%- else -%}—{%- endif -%}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{%- endmacro %}
+
+{# 同県内の在庫あり近隣自治体・試算SSR 横断比較バー（dict / オブジェクト両対応） #}
+{% macro pref_peer_bar(pref_peers, pref_name, pref_slug, has_simulation_hub=false) -%}
+{%- if pref_peers is defined and pref_peers -%}
+<nav class="peer-bar" aria-label="{{ pref_name }}内の他市町村比較" data-pref-peer-bar>
+  <span class="peer-bar-label">{{ pref_name }}の比較:</span>
+  <ul class="peer-bar-list">
+    {%- for p in pref_peers[:4] -%}
+      {%- set p_url = p.get("url", "") if p is mapping else (p.url if p.url is defined else "") -%}
+      {%- set p_name = p.get("name", "") if p is mapping else (p.name if p.name is defined else "") -%}
+      {%- set p_count = p.get("count", 0) if p is mapping else (p.count if p.count is defined else 0) -%}
+      {%- set p_sub_count = p.get("subsidy_count", 0) if p is mapping else (p.subsidy_count if p.subsidy_count is defined else 0) -%}
+      {%- set p_sim_url = safe_sim_url(p)|trim -%}
+      <li>
+        <a href="{{ p_url }}">{{ p_name }}<span class="n">{{ p_count|number }}件</span>{% if p_sub_count %}・補助{{ p_sub_count|number }}件{% endif %}</a>
+        {%- if p_sim_url %} <a class="peer-sim" href="{{ p_sim_url }}">試算</a>{% endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+  <a class="peer-bar-more" href="#pref-peers-title">比較表へ{{ icon("arrow") }}</a>
+</nav>
 {%- endif -%}
 {%- endmacro %}
 

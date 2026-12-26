@@ -1,15 +1,30 @@
 {% extends "base.html" %}
 {% set has_subsidy = subsidies|length > 0 %}
 {% set pref_peers = pref_peers | default([]) %}
+{% set is_crawled = muni.get("crawled", false) if muni is mapping else (muni.crawled if muni.crawled is defined else false) %}
+{% set muni_name = muni.get("name", "") if muni is mapping else (muni.name if muni.name is defined else "") %}
+{% set pref_name = muni.get("prefecture", "") if muni is mapping else (muni.prefecture if muni.prefecture is defined else "") %}
+{% set pref_slug = muni.get("prefecture_slug", "") if muni is mapping else (muni.prefecture_slug if muni.prefecture_slug is defined else "") %}
+{% set bank_url = muni.get("bank_url", "") if muni is mapping else (muni.bank_url if muni.bank_url is defined else "") %}
+{% set bank_label = muni.get("bank_label", "空き家バンク") if muni is mapping else (muni.bank_label if muni.bank_label is defined else "空き家バンク") %}
+{% set bank_note = muni.get("bank_note", "") if muni is mapping else (muni.bank_note if muni.bank_note is defined and muni.bank_note else "") %}
+{% set row_last_fetched = (muni_row.get("last_fetched", "") if muni_row is mapping else (muni_row.last_fetched if muni_row.last_fetched is defined else "")) if muni_row is defined and muni_row is not none else "" %}
+{% set price_min = (stats.get("price_min") if stats is mapping else (stats.price_min if stats.price_min is defined else none)) if stats is defined and stats is not none else none %}
+{% set price_median = (stats.get("price_median") if stats is mapping else (stats.price_median if stats.price_median is defined else none)) if stats is defined and stats is not none else none %}
+{% set free_count = (stats.get("free", 0) if stats is mapping else (stats.free if stats.free is defined else 0)) if stats is defined and stats is not none else 0 %}
+{% set paid_count = (stats.get("paid", 0) if stats is mapping else (stats.paid if stats.paid is defined else 0)) if stats is defined and stats is not none else 0 %}
+{% set built_count = (stats.get("built_count", 0) if stats is mapping else (stats.built_count if stats.built_count is defined else 0)) if stats is defined and stats is not none else 0 %}
+{% set built_min = (stats.get("built_min") if stats is mapping else (stats.built_min if stats.built_min is defined else none)) if stats is defined and stats is not none else none %}
+{% set built_max = (stats.get("built_max") if stats is mapping else (stats.built_max if stats.built_max is defined else none)) if stats is defined and stats is not none else none %}
+{% set built_median = (stats.get("built_median") if stats is mapping else (stats.built_median if stats.built_median is defined else none)) if stats is defined and stats is not none else none %}
 {% block bodyclass %} class="has-pagebar"{% endblock %}
 
-{# 案 B: 紺の帯に県名・見出し・最終確認。数字のタイルが帯に重なる #}
 {% block hero %}
 <div class="hero">
   <div class="container hero-inner">
-    <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li><a href="/{{ muni.prefecture_slug }}/">{{ muni.prefecture }}</a></li><li>{{ muni.name }}</li></ol></nav>
-    <h1>{{ muni.name }}の空き家バンク</h1>
-    <p class="note">{% if muni.crawled %}最終確認 <span data-sitemill-volatile>{{ muni_row.last_fetched }}</span> ・ {% endif %}紹介・仲介は行いません</p>
+    <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li><a href="/{{ pref_slug }}/">{{ pref_name }}</a></li><li>{{ muni_name }}</li></ol></nav>
+    <h1>{{ muni_name }}の空き家バンク</h1>
+    <p class="note">{% if is_crawled and row_last_fetched %}最終確認 <span data-sitemill-volatile>{{ row_last_fetched }}</span> ・ {% endif %}運営: {{ muni_name }}（公式）</p>
   </div>
 </div>
 {% endblock %}
@@ -17,11 +32,11 @@
 {% block pagebar %}
 <nav class="pagebar" aria-label="このページの中">
   <ul>
-    {% if muni.crawled %}<li><a href="#listing-title">{{ ui.icon("list") }}一覧</a></li>{% endif %}
-    <li><a href="#map-title">{{ ui.icon("map") }}地図</a></li>
+    {% if is_crawled %}<li><a href="#listing-title">{{ ui.icon("list") }}一覧</a></li>{% endif %}
     <li><a href="#subsidy-title">{{ ui.icon("tag") }}補助金</a></li>
     {% if pref_peers %}<li><a href="#pref-peers-title">{{ ui.icon("list") }}同県比較</a></li>{% endif %}
-    <li><a href="#window-title">{{ ui.icon("people") }}相談</a></li>
+    <li><a href="#map-title">{{ ui.icon("map") }}地図</a></li>
+    <li><a href="#window-title">{{ ui.icon("people") }}公式</a></li>
   </ul>
 </nav>
 {% endblock %}
@@ -30,133 +45,46 @@
 {% set sim_url = ui.safe_sim_url(muni)|trim %}
 {% if not sim_url and muni_row is defined %}{% set sim_url = ui.safe_sim_url(muni_row)|trim %}{% endif %}
 {% set has_sim_hub = has_simulation_hub | default(false) %}
-{% set bank_label = muni.get("bank_label", "空き家バンク") if muni is mapping else (muni.bank_label if muni.bank_label is defined else "空き家バンク") %}
-{% if muni.crawled %}
-{# 帯に重なる 3 つの数字。残りの数値は「価格と築年の分布」に図と並べて置く #}
-<div class="hero-tiles">
-  <div class="htile"><span class="k">掲載中</span><span class="v">{{ muni_row.count|number }}<span class="u">件</span></span></div>
-  {% if stats.price_min is not none %}
-  <div class="htile is-text"><span class="k">最安</span><span class="v">{{ stats.price_min|yen }}</span></div>
-  {% elif muni_row.rent %}
-  <div class="htile"><span class="k">賃貸</span><span class="v">{{ muni_row.rent|number }}<span class="u">件</span></span></div>
-  {% else %}
-  <div class="htile"><span class="k">売買</span><span class="v">{{ muni_row.sale|number }}<span class="u">件</span></span></div>
-  {% endif %}
-  <div class="htile is-accent"><span class="k">補助制度</span><span class="v">{{ subsidies|length }}<span class="u">件</span></span></div>
-</div>
-{% endif %}
+<style>.summary-table{font-size:.9rem;margin:4px 0}.summary-table th,.summary-table td{padding:6px 9px;vertical-align:middle}.summary-table th{width:6.2em;white-space:nowrap;background:var(--surface-2)}.summary-table .btn{min-height:36px;padding:5px 11px;font-size:.86rem;width:auto}.peer-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 12px;padding:8px 10px;border-radius:10px;background:var(--surface-2);font-size:.84rem}.peer-bar-label{font-weight:700;color:var(--ink)}.peer-bar-list{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}.peer-bar-list a{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700}.peer-bar-list a .n{color:var(--accent-ink)}.peer-bar-list .peer-sim{border-color:var(--navy);color:var(--navy)}.peer-bar-more{margin-left:auto;font-weight:700;white-space:nowrap}</style>
 
 <div class="layout has-cta">
-{% if muni.crawled %}
 <section class="cta-block window-card" aria-labelledby="window-title">
-  <p class="k" id="window-title">{{ bank_label }}（公式）</p>
-  {{ ui.ext_link(muni.bank_url, muni.name ~ "の" ~ bank_label ~ "（公式）") }}
-  <p class="meta">{{ ui.icon("building") }}運営: {{ muni.name }}（公式） ／ 詳細・申込みは公式ページへ</p>
+  <p class="k" id="window-title">{{ muni_name }}の{{ bank_label }}（公式・一次データ）</p>
+  {% if bank_url %}{{ ui.ext_link(bank_url, muni_name ~ "の" ~ bank_label ~ "（公式）") }}{% endif %}
+  {% if not is_crawled and bank_note and ("PDF" in bank_note or "検索画面" in bank_note) %}<p class="meta">{{ bank_note }}</p>{% endif %}
+  {{ ui.muni_summary_table(muni, muni_row, stats, listings, subsidies, sim_url=sim_url, has_simulation_hub=has_sim_hub, owners_url=owners_url) }}
   <p class="meta">
-    {%- if stats.price_min is defined and stats.price_min is not none -%}売買最安 {{ stats.price_min|yen }}{% if stats.price_median is defined and stats.price_median is not none and stats.price_median != stats.price_min %}・中央 {{ stats.price_median|yen }}{% endif %} ／ {% endif -%}
-    {%- if stats.free is defined and stats.free -%}無償 {{ stats.free|number }}件 ／ {% endif -%}
-    {%- if has_subsidy -%}補助 {{ subsidies|length }}件 ／ {% endif -%}
-    <a href="/{{ muni.prefecture_slug }}/">{{ muni.prefecture }}の他市町村を比較</a>
+    <a href="/{{ pref_slug }}/">{{ pref_name }}の他市町村を比較</a>
+    {%- if not is_crawled %} ／ <a href="{{ owners_url }}">{{ pref_name }}の補助制度一覧</a>{% endif -%}
     {%- if sim_url %} ／ <a href="{{ sim_url }}">実質負担額を試算</a>
-    {%- elif has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ muni.prefecture_slug }}">費用試算・近隣比較</a>{% endif -%}
+    {%- elif has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ pref_slug }}">費用試算・近隣比較</a>{% endif -%}
   </p>
 </section>
-{% else %}
-<section class="cta-block window-card" aria-labelledby="window-title-top">
-  <p class="k" id="window-title-top">{{ muni.name }}の{{ bank_label }}・関連比較</p>
-  {% if muni.bank_url %}{{ ui.ext_link(muni.bank_url, muni.name ~ "の" ~ bank_label ~ "公式ページを見る") }}{% endif %}
-  <p class="meta">
-    {%- if has_subsidy -%}<a href="#subsidy-title">確認済みの補助制度 {{ subsidies|length }}件を見る</a> ／ {% endif -%}
-    {%- if pref_peers -%}<a href="#pref-peers-title">{{ muni.prefecture }}の掲載あり {{ pref_peers|length }}市町村と比較する</a>
-    {%- else -%}<a href="/{{ muni.prefecture_slug }}/">{{ muni.prefecture }}の市町村一覧を見る</a>{% endif -%}
-    {%- if sim_url %} ／ <a href="{{ sim_url }}">実質負担額を試算</a>
-    {%- elif has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ muni.prefecture_slug }}">費用試算・近隣比較</a>{% endif -%}
-  </p>
-</section>
-{% endif %}
 
 <div class="main-col">
 
-{% if muni.crawled %}
+{% if is_crawled %}
+{% if listings %}{{ ui.pref_peer_bar(pref_peers, pref_name, pref_slug, has_simulation_hub=has_sim_hub) }}{% endif %}
 <section class="section" aria-labelledby="listing-title">
   {{ ui.section_head("listing-title", "掲載中の物件", "原文抽出・推定値なし") }}
   {% if listings %}
   {% if no_listings_reason == "empty" %}
-  <div class="notice warn" role="note"><p>現在、募集中の物件はありません。以下には過去の掲載（成約済など）を含みます。最新は {{ ui.ext_link(muni.bank_url, "公式ページ", "") }} でご確認ください。</p></div>
+  <div class="notice warn" role="note"><p>現在、募集中の物件はありません。以下には過去の掲載（成約済など）を含みます。最新は {{ ui.ext_link(bank_url, "公式ページ", "") }} でご確認ください。</p></div>
   {% endif %}
   <ul class="lcards">
     {% for r in listings %}{{ ui.listing_item(r, subsidy=has_subsidy) }}{% endfor %}
   </ul>
   {% elif no_listings_reason == "unavailable" %}
-  <p class="surface">現在、物件情報を取り込めていません。{{ ui.ext_link(muni.bank_url, "公式ページを見る", "") }}</p>
+  <p class="surface">現在、物件情報を取り込めていません。{{ ui.ext_link(bank_url, "公式ページを見る", "") }}</p>
   {% else %}
-  <p class="surface">現在、掲載中の物件はありません。最新の情報は {{ ui.ext_link(muni.bank_url, "公式ページ", "") }} でご確認ください。</p>
-  {% endif %}
-</section>
-
-<section class="section" aria-labelledby="subsidy-title">
-  {{ ui.section_head("subsidy-title", "使える補助制度", "確認分・最新は公式へ", accent=true) }}
-  {% if subsidies %}
-  {{ ui.subsidy_groups(subsidies) }}
-  {% else %}
-  <p class="surface">確認済みの補助制度はありません。<a href="{{ owners_url }}">{{ muni.prefecture }}の補助制度一覧を見る</a></p>
-  {% endif %}
-</section>
-{% else %}
-<div class="section">{{ ui.status_card(muni, owners_url=owners_url, sim_url=sim_url, has_simulation_hub=has_sim_hub) }}</div>
-
-{% if external %}
-<section class="section" aria-labelledby="ext-title">
-  {{ ui.section_head("ext-title", "物件を探せるサイト", "自治体以外が運営。本サイトでは要約せずリンクのみ") }}
-  <ul class="link-list surface">{% for e in external %}<li><a href="{{ e.url }}" rel="noopener nofollow" target="_blank">{{ e.label }}{{ ui.icon("ext") }}</a>{% if e.note %}<span class="meta">{{ e.note }}</span>{% endif %}</li>{% endfor %}</ul>
-</section>
-{% endif %}
-
-<section class="section" aria-labelledby="subsidy-title">
-  {{ ui.section_head("subsidy-title", "使える補助制度", "確認分・最新は公式へ", accent=true) }}
-  {% if subsidies %}
-  {{ ui.subsidy_groups(subsidies) }}
-  {% else %}
-  <p class="surface">確認済みの補助制度はありません。<a href="{{ owners_url }}">{{ muni.prefecture }}の補助制度一覧を見る</a></p>
+  <p class="surface">現在、掲載中の物件はありません。最新の情報は {{ ui.ext_link(bank_url, "公式ページ", "") }} でご確認ください。</p>
   {% endif %}
 </section>
 {% endif %}
 
-{% if muni.crawled %}
-{% if chart_price or chart_built %}
-<section class="section" aria-labelledby="dist-title">
-  {{ ui.section_head("dist-title", "価格と築年の分布", "数値が記載されている物件だけを数えています") }}
-  {% set cells = [] %}
-  {% if stats.price_median %}
-    {% set cells = cells + [{"value": stats.price_median|yen, "label": "売買価格の中央値（有償 " ~ stats.paid ~ " 件。最安 " ~ stats.price_min|yen ~ "）", "kind": "text"}] %}
-  {% endif %}
-  {% if stats.free %}
-    {% set cells = cells + [{"value": stats.free|number, "unit": "件", "label": "無償譲渡（価格 0 円の物件）"}] %}
-  {% endif %}
-  {% if stats.built_count >= 2 %}
-    {% set cells = cells + [{"value": stats.built_min ~ "〜" ~ stats.built_max, "unit": "年", "label": "築年の範囲（" ~ stats.built_count ~ " 件に記載。中央 " ~ stats.built_median ~ " 年）", "kind": "range"}] %}
-  {% elif stats.built_count == 1 %}
-    {% set cells = cells + [{"value": stats.built_min, "unit": "年", "label": "築年（1 件に記載）"}] %}
-  {% endif %}
-  {% if cells %}{{ ui.stat_strip(cells, muni.name ~ "の価格と築年") }}{% endif %}
-  <div class="two-col">
-    {% if chart_price %}<div class="chart-card">{{ chart_price|chart }}</div>{% endif %}
-    {% if chart_built %}<div class="chart-card">{{ chart_built|chart }}</div>{% endif %}
-  </div>
-</section>
-{% endif %}
-{% endif %}{# muni.crawled #}
-
-{% if external and muni.crawled %}
-<section class="section" aria-labelledby="ext2-title">
-  {{ ui.section_head("ext2-title", "民間サイトの掲載", "自治体以外が運営。本サイトでは要約せずリンクのみ") }}
-  <ul class="link-list surface">{% for e in external %}<li><a href="{{ e.url }}" rel="noopener nofollow" target="_blank">{{ e.label }}{{ ui.icon("ext") }}</a>{% if e.note %}<span class="meta">{{ e.note }}</span>{% endif %}</li>{% endfor %}</ul>
-</section>
-{% endif %}
-
-{% if pref_peers %}
+{% if (not is_crawled or not listings) and pref_peers %}
 <section class="section" aria-labelledby="pref-peers-title">
-  {{ ui.section_head("pref-peers-title", muni.prefecture ~ "内の他市町村との比較", "掲載中の一次データ（上位 " ~ pref_peers|length ~ " 市町村）") }}
+  {{ ui.section_head("pref-peers-title", pref_name ~ "内の他市町村との比較", "掲載中の一次データ（上位 " ~ pref_peers|length ~ " 市町村）") }}
   <div class="table-wrap">
     <table class="data-table">
       <thead>
@@ -169,11 +97,99 @@
       </thead>
       <tbody>
         {% for p in pref_peers %}
+        {% set p_url = p.get("url", "") if p is mapping else (p.url if p.url is defined else "") %}
+        {% set p_name = p.get("name", "") if p is mapping else (p.name if p.name is defined else "") %}
+        {% set p_count = p.get("count", 0) if p is mapping else (p.count if p.count is defined else 0) %}
+        {% set p_min = p.get("price_min") if p is mapping else (p.price_min if p.price_min is defined else none) %}
+        {% set p_med = p.get("price_median") if p is mapping else (p.price_median if p.price_median is defined else none) %}
+        {% set p_sub = p.get("subsidy_count", 0) if p is mapping else (p.subsidy_count if p.subsidy_count is defined else 0) %}
+        {% set p_sim = ui.safe_sim_url(p)|trim %}
         <tr>
-          <th scope="row"><a href="{{ p.url }}">{{ p.name }}</a>{% if p.sim_url %} ／ <a href="{{ p.sim_url }}">試算</a>{% endif %}</th>
-          <td class="num">{{ p.count|number }}件</td>
-          <td>{% if p.price_min %}{{ p.price_min }}{% if p.price_median and p.price_median != p.price_min %}（中央 {{ p.price_median }}）{% endif %}{% else %}—{% endif %}</td>
-          <td class="num">{{ p.subsidy_count|number }}件</td>
+          <th scope="row"><a href="{{ p_url }}">{{ p_name }}</a>{% if p_sim %} ／ <a href="{{ p_sim }}">試算</a>{% endif %}</th>
+          <td class="num">{{ p_count|number }}件</td>
+          <td>{% if p_min %}{{ p_min }}{% if p_med and p_med != p_min %}（中央 {{ p_med }}）{% endif %}{% else %}—{% endif %}</td>
+          <td class="num">{{ p_sub|number }}件</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="section" aria-labelledby="subsidy-title">
+  {{ ui.section_head("subsidy-title", "使える補助制度", "確認分・最新は公式へ", accent=true) }}
+  {% if subsidies %}
+  {{ ui.subsidy_groups(subsidies) }}
+  {% else %}
+  <p class="surface">確認済みの補助制度はありません。<a href="{{ owners_url }}">{{ pref_name }}の補助制度一覧を見る</a></p>
+  {% endif %}
+</section>
+
+{% if not is_crawled and external %}
+<section class="section" aria-labelledby="ext-title">
+  {{ ui.section_head("ext-title", "物件を探せるサイト", "自治体以外が運営。本サイトでは要約せずリンクのみ") }}
+  <ul class="link-list surface">{% for e in external %}<li><a href="{{ e.url }}" rel="noopener nofollow" target="_blank">{{ e.label }}{{ ui.icon("ext") }}</a>{% if e.note %}<span class="meta">{{ e.note }}</span>{% endif %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% if is_crawled and (chart_price or chart_built) %}
+<section class="section" aria-labelledby="dist-title">
+  {{ ui.section_head("dist-title", "価格と築年の分布", "数値が記載されている物件だけを数えています") }}
+  {% set cells = [] %}
+  {% if price_median is not none and price_min is not none %}
+    {% set cells = cells + [{"value": price_median|yen, "label": "売買価格の中央値（有償 " ~ paid_count ~ " 件。最安 " ~ price_min|yen ~ "）", "kind": "text"}] %}
+  {% endif %}
+  {% if free_count %}
+    {% set cells = cells + [{"value": free_count|number, "unit": "件", "label": "無償譲渡（価格 0 円の物件）"}] %}
+  {% endif %}
+  {% if built_count >= 2 %}
+    {% set cells = cells + [{"value": built_min ~ "〜" ~ built_max, "unit": "年", "label": "築年の範囲（" ~ built_count ~ " 件に記載。中央 " ~ built_median ~ " 年）", "kind": "range"}] %}
+  {% elif built_count == 1 %}
+    {% set cells = cells + [{"value": built_min, "unit": "年", "label": "築年（1 件に記載）"}] %}
+  {% endif %}
+  {% if cells %}{{ ui.stat_strip(cells, muni_name ~ "の価格と築年") }}{% endif %}
+  <div class="two-col">
+    {% if chart_price %}<div class="chart-card">{{ chart_price|chart }}</div>{% endif %}
+    {% if chart_built %}<div class="chart-card">{{ chart_built|chart }}</div>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if external and is_crawled %}
+<section class="section" aria-labelledby="ext2-title">
+  {{ ui.section_head("ext2-title", "民間サイトの掲載", "自治体以外が運営。本サイトでは要約せずリンクのみ") }}
+  <ul class="link-list surface">{% for e in external %}<li><a href="{{ e.url }}" rel="noopener nofollow" target="_blank">{{ e.label }}{{ ui.icon("ext") }}</a>{% if e.note %}<span class="meta">{{ e.note }}</span>{% endif %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% if is_crawled and listings and pref_peers %}
+<section class="section" aria-labelledby="pref-peers-title">
+  {{ ui.section_head("pref-peers-title", pref_name ~ "内の他市町村との比較", "掲載中の一次データ（上位 " ~ pref_peers|length ~ " 市町村）") }}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">市町村</th>
+          <th scope="col" class="num">掲載中</th>
+          <th scope="col">売買最安・中央値</th>
+          <th scope="col" class="num">補助制度</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pref_peers %}
+        {% set p_url = p.get("url", "") if p is mapping else (p.url if p.url is defined else "") %}
+        {% set p_name = p.get("name", "") if p is mapping else (p.name if p.name is defined else "") %}
+        {% set p_count = p.get("count", 0) if p is mapping else (p.count if p.count is defined else 0) %}
+        {% set p_min = p.get("price_min") if p is mapping else (p.price_min if p.price_min is defined else none) %}
+        {% set p_med = p.get("price_median") if p is mapping else (p.price_median if p.price_median is defined else none) %}
+        {% set p_sub = p.get("subsidy_count", 0) if p is mapping else (p.subsidy_count if p.subsidy_count is defined else 0) %}
+        {% set p_sim = ui.safe_sim_url(p)|trim %}
+        <tr>
+          <th scope="row"><a href="{{ p_url }}">{{ p_name }}</a>{% if p_sim %} ／ <a href="{{ p_sim }}">試算</a>{% endif %}</th>
+          <td class="num">{{ p_count|number }}件</td>
+          <td>{% if p_min %}{{ p_min }}{% if p_med and p_med != p_min %}（中央 {{ p_med }}）{% endif %}{% else %}—{% endif %}</td>
+          <td class="num">{{ p_sub|number }}件</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -185,8 +201,8 @@
 <a class="owner-cta owner-cta-inline" href="{{ owners_url }}">
   <span class="owner-cta-body">
     <span class="k">{{ ui.icon("home") }}所有者の方へ</span>
-    <span class="t">{{ muni.name }}の空き家を売る・貸す・解体する</span>
-    <span class="s">{% if has_subsidy %}{{ muni.name }}の補助制度や{% endif %}空き家バンク登録・査定・解体の相談先</span>
+    <span class="t">{{ muni_name }}の空き家を売る・貸す・解体する</span>
+    <span class="s">{% if has_subsidy %}{{ muni_name }}の補助制度や{% endif %}空き家バンク登録・査定・解体の相談先</span>
   </span>
   <span class="owner-cta-action">相談先・手順を見る{{ ui.icon("arrow") }}</span>
 </a>
@@ -199,17 +215,10 @@
 </section>
 
 <div class="side-rest">
-  {% if not muni.crawled %}
-  <section class="window-card" aria-labelledby="window-title">
-    <p class="k" id="window-title">{{ bank_label }}の窓口</p>
-    <p class="meta">{{ ui.icon("building") }}運営: {{ muni.name }}（公式） ／ 内覧・申込みは担当窓口へ</p>
-  </section>
-  {% endif %}
-
   <a class="owner-cta owner-cta-desktop" href="{{ owners_url }}">
     <span class="owner-cta-body">
       <span class="k">{{ ui.icon("home") }}所有者の方へ</span>
-      <span class="t">{{ muni.name }}に空き家をお持ちですか</span>
+      <span class="t">{{ muni_name }}に空き家をお持ちですか</span>
       <span class="s">住む・貸す・売る・登録・解体・管理の 6 つの選択肢と、{% if has_subsidy %}補助制度・{% endif %}査定・解体の流れ</span>
     </span>
     <span class="owner-cta-action">相談先・手順を見る{{ ui.icon("arrow") }}</span>

@@ -1,8 +1,17 @@
 {% extends "base.html" %}
+{% set pref_name = prefecture.get("name", "") if prefecture is mapping else (prefecture.name if prefecture.name is defined else "") %}
+{% set pref_slug = prefecture.get("slug", "") if prefecture is mapping else (prefecture.slug if prefecture.slug is defined else "") %}
 {% set crawled = municipalities|selectattr("crawled")|list %}
 {% set open_munis = crawled|selectattr("count", "gt", 0)|sort(attribute="count", reverse=true)|list %}
 {% set zero_munis = crawled|selectattr("count", "eq", 0)|list %}
-{% set total = stats.listings %}
+{% set total = stats.get("listings", 0) if stats is mapping else (stats.listings if stats.listings is defined else 0) %}
+{% set stats_crawled = stats.get("crawled_municipalities", 0) if stats is mapping else (stats.crawled_municipalities if stats.crawled_municipalities is defined else 0) %}
+{% set stats_open = stats.get("open_municipalities", 0) if stats is mapping else (stats.open_municipalities if stats.open_municipalities is defined else 0) %}
+{% set stats_munis = stats.get("municipalities", 0) if stats is mapping else (stats.municipalities if stats.municipalities is defined else 0) %}
+{% set stats_sub_munis = stats.get("subsidy_municipalities", 0) if stats is mapping else (stats.subsidy_municipalities if stats.subsidy_municipalities is defined else 0) %}
+{% set stats_price_min = stats.get("price_min") if stats is mapping else (stats.price_min if stats.price_min is defined else none) %}
+{% set stats_price_median = stats.get("price_median") if stats is mapping else (stats.price_median if stats.price_median is defined else none) %}
+{% set stats_free = stats.get("free", 0) if stats is mapping else (stats.free if stats.free is defined else 0) %}
 {% set fetched = (open_munis|map(attribute="last_fetched")|list)[0] if open_munis else none %}
 {% set has_sim_hub = has_simulation_hub | default(false) %}
 {% block bodyclass %} class="has-pagebar"{% endblock %}
@@ -10,9 +19,9 @@
 {% block hero %}
 <div class="hero">
   <div class="container hero-inner">
-    <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li>{{ prefecture.name }}</li></ol></nav>
-    <h1>{{ prefecture.name }}の空き家バンク</h1>
-    <p class="note">{% if fetched %}最終取得 <span data-sitemill-volatile>{{ fetched }}</span> ・ {% endif %}巡回中 {{ stats.crawled_municipalities }} 市町村 ・ 紹介・仲介なし</p>
+    <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li>{{ pref_name }}</li></ol></nav>
+    <h1>{{ pref_name }}の空き家バンク物件・補助金比較</h1>
+    <p class="note">{% if fetched %}最終取得 <span data-sitemill-volatile>{{ fetched }}</span> ・ {% endif %}巡回中 {{ stats_crawled }} 市町村 ・ 紹介・仲介なし</p>
   </div>
 </div>
 {% endblock %}
@@ -23,26 +32,55 @@
     <li><a href="#map-title">{{ ui.icon("map") }}市町村別</a></li>
     {% if open_munis %}<li><a href="#open-title">{{ ui.icon("list") }}公開中</a></li>{% endif %}
     <li><a href="#others-title">{{ ui.icon("building") }}その他</a></li>
-    <li><a href="/owners/{{ prefecture.slug }}/">{{ ui.icon("tag") }}補助制度</a></li>
+    <li><a href="/owners/{{ pref_slug }}/">{{ ui.icon("tag") }}補助制度</a></li>
   </ul>
 </nav>
 {% endblock %}
 
 {% block content %}
-{# 帯に重なる 3 つ。中央値・無償・最終取得は「価格と築年の分布」に図と並べて置く #}
+<style>.summary-table{font-size:.9rem;margin:8px 0 0}.summary-table th,.summary-table td{padding:6px 10px;vertical-align:middle}.summary-table th{width:7.5em;white-space:nowrap;background:var(--surface-2)}</style>
 <div class="hero-tiles">
   <div class="htile"><span class="k">掲載物件</span><span class="v">{{ total|number }}<span class="u">件</span></span></div>
-  <div class="htile is-text"><span class="k">物件を公開</span><span class="v">{{ stats.open_municipalities }} / {{ stats.municipalities }}</span></div>
-  <div class="htile is-accent"><span class="k">補助制度あり</span><span class="v">{{ stats.subsidy_municipalities|number }}<span class="u">市町村</span></span></div>
+  <div class="htile is-text"><span class="k">物件を公開</span><span class="v">{{ stats_open }} / {{ stats_munis }}</span></div>
+  <div class="htile is-accent"><span class="k">補助制度あり</span><span class="v">{{ stats_sub_munis|number }}<span class="u">市町村</span></span></div>
 </div>
 
 <p class="meta page-note">
-  {%- if stats.price_min is defined and stats.price_min is not none -%}売買最安 {{ stats.price_min|yen }}{% if stats.price_median is defined and stats.price_median is not none and stats.price_median != stats.price_min %}・中央 {{ stats.price_median|yen }}{% endif %} ／ {% endif -%}
-  {%- if stats.free is defined and stats.free -%}無償 {{ stats.free|number }}件 ／ {% endif -%}
-  {%- if stats.subsidy_municipalities %}<a href="/owners/{{ prefecture.slug }}/">{{ prefecture.name }}の補助制度一覧</a>{% else %}<a href="/owners/">全国の補助制度</a>{% endif -%}
-  {%- if has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ prefecture.slug }}">費用試算・近隣比較</a>{% endif -%}
+  {%- if stats_price_min is not none -%}売買最安 {{ stats_price_min|yen }}{% if stats_price_median is not none and stats_price_median != stats_price_min %}・中央 {{ stats_price_median|yen }}{% endif %} ／ {% endif -%}
+  {%- if stats_free -%}無償 {{ stats_free|number }}件 ／ {% endif -%}
+  {%- if stats_sub_munis %}<a href="/owners/{{ pref_slug }}/">{{ pref_name }}の補助制度一覧</a>{% else %}<a href="/owners/">全国の補助制度</a>{% endif -%}
+  {%- if has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ pref_slug }}">費用試算・近隣比較</a>{% endif -%}
   （本サイト確認分）
 </p>
+
+<div class="table-wrap">
+  <table class="data-table summary-table" data-primary-summary>
+    <tbody>
+      <tr>
+        <th scope="row">掲載件数</th>
+        <td><strong>{{ total|number }}件</strong>（公開 {{ stats_open|number }} / {{ stats_munis|number }} 市町村）</td>
+      </tr>
+      <tr>
+        <th scope="row">売買価格</th>
+        <td>
+          {%- if stats_price_min is not none -%}
+            売買最安 {{ stats_price_min|yen }}{% if stats_price_median is not none and stats_price_median != stats_price_min %}・中央 {{ stats_price_median|yen }}{% endif %}{% if stats_free %}（無償 {{ stats_free|number }}件）{% endif %}
+          {%- elif stats_free -%}
+            無償 {{ stats_free|number }}件
+          {%- else -%}公式確認{%- endif -%}
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">補助制度</th>
+        <td>{{ stats_sub_munis|number }} 市町村で確認（{% if stats_sub_munis %}<a href="/owners/{{ pref_slug }}/">{{ pref_name }}の補助制度一覧</a>{% else %}<a href="/owners/">全国の補助制度</a>{% endif %}）</td>
+      </tr>
+      <tr>
+        <th scope="row">試算・比較</th>
+        <td>{% if has_sim_hub %}<a href="/simulation/#sim-pref-{{ pref_slug }}">費用試算・近隣比較</a> ／ {% endif %}<a href="/land-tax/?pref={{ pref_slug }}">固定資産税試算</a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
 {% set top_munis = open_munis[:5] %}
 {% if top_munis %}
@@ -81,9 +119,61 @@
 <section class="section" aria-labelledby="map-title">
   {{ ui.section_head("map-title", "市町村別の掲載件数", "色が濃いほど多い。升目を押すと市町村ページへ") }}
   <div class="surface">
-    {{ ui.tile_map(municipalities, prefecture.name) }}
+    {{ ui.tile_map(municipalities, pref_name) }}
   </div>
 </section>
+
+{% set opp_codes = ("032158", "312037", "313726", "324493", "325058", "202193", "422096", "434230") %}
+{% set pref_opp_ns = namespace(items=[]) %}
+{% for m in municipalities %}
+  {% set m_code = (m.get("code", "") if m is mapping else (m.code if m.code is defined else ""))|string %}
+  {% if m_code in opp_codes %}{% set pref_opp_ns.items = pref_opp_ns.items + [m] %}{% endif %}
+{% endfor %}
+{% if pref_opp_ns.items %}
+<section class="section" aria-labelledby="pref-opportunity-title">
+  {{ ui.section_head("pref-opportunity-title", pref_name ~ "内の注目自治体比較", "物件数・補助制度・試算リンク") }}
+  <div class="table-wrap">
+    <table class="data-table" data-pref-opportunity-table>
+      <thead>
+        <tr>
+          <th scope="col">市町村</th>
+          <th scope="col" class="num">掲載</th>
+          <th scope="col">売買・賃貸</th>
+          <th scope="col">補助制度</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in pref_opp_ns.items %}
+        {% set m_name = m.get("name", "") if m is mapping else (m.name if m.name is defined else "") %}
+        {% set m_url = m.get("url", "") if m is mapping else (m.url if m.url is defined else "") %}
+        {% set m_crawled = m.get("crawled", false) if m is mapping else (m.crawled if m.crawled is defined else false) %}
+        {% set m_count = m.get("count", 0) if m is mapping else (m.count if m.count is defined else 0) %}
+        {% set m_sale = m.get("sale", 0) if m is mapping else (m.sale if m.sale is defined else 0) %}
+        {% set m_rent = m.get("rent", 0) if m is mapping else (m.rent if m.rent is defined else 0) %}
+        {% set m_sub_mig = m.get("subsidy_migration", false) if m is mapping else (m.subsidy_migration if m.subsidy_migration is defined else false) %}
+        {% set m_sub_reno = m.get("subsidy_renovation", false) if m is mapping else (m.subsidy_renovation if m.subsidy_renovation is defined else false) %}
+        {% set m_sub_demo = m.get("subsidy_demolition", false) if m is mapping else (m.subsidy_demolition if m.subsidy_demolition is defined else false) %}
+        {% set m_sim_url = ui.safe_sim_url(m)|trim %}
+        {% set m_status = ui.tile_status(m)|trim %}
+        {% set sub_ns = namespace(labels=[]) %}
+        {% if m_sub_mig %}{% set sub_ns.labels = sub_ns.labels + ["移住"] %}{% endif %}
+        {% if m_sub_reno %}{% set sub_ns.labels = sub_ns.labels + ["改修"] %}{% endif %}
+        {% if m_sub_demo %}{% set sub_ns.labels = sub_ns.labels + ["解体"] %}{% endif %}
+        <tr>
+          <th scope="row">
+            <a href="{{ m_url }}">{{ m_name }}の空き家バンク（{% if m_crawled %}掲載{{ m_count|number }}件{% else %}{{ m_status }}{% endif %}・補助金比較）</a>
+            {%- if m_sim_url %} ／ <a href="{{ m_sim_url }}">試算</a>{% endif -%}
+          </th>
+          <td class="num">{% if m_crawled %}{{ m_count|number }}件{% else %}{{ m_status }}{% endif %}</td>
+          <td>{% if m_crawled %}売買 {{ m_sale|number }} ／ 賃貸 {{ m_rent|number }}{% else %}—{% endif %}</td>
+          <td>{% if sub_ns.labels %}{{ sub_ns.labels|join("・") }}{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
 
 {% if open_munis %}
 <section class="section" aria-labelledby="open-title">
@@ -97,14 +187,6 @@
 {% if chart_price or chart_built %}
 <section class="section" aria-labelledby="dist-title">
   {{ ui.section_head("dist-title", "価格と築年の分布", "数値が記載されている物件だけを数えています") }}
-  {% set cells = [] %}
-  {% if stats.price_median %}
-    {% set cells = cells + [{"value": stats.price_median|yen, "label": "売買価格の中央値（有償 " ~ stats.paid ~ " 件。最安 " ~ stats.price_min|yen ~ "）", "kind": "text", "bars": {"counts": stats.band_counts, "labels": stats.band_labels, "top": stats.band_top, "title": "売買価格の分布"}}] %}
-  {% endif %}
-  {% if stats.free %}
-    {% set cells = cells + [{"value": stats.free|number, "unit": "件", "label": "無償譲渡（価格 0 円の物件）"}] %}
-  {% endif %}
-  {% if cells %}{{ ui.stat_strip(cells, prefecture.name ~ "の価格") }}{% endif %}
   <div class="two-col">
     {% if chart_price %}<div class="chart-card">{{ chart_price|chart }}</div>{% endif %}
     {% if chart_built %}<div class="chart-card">{{ chart_built|chart }}</div>{% endif %}
@@ -118,36 +200,7 @@
 {% set spa_munis = municipalities|selectattr("bank_status", "eq", "spa_unsupported")|list %}
 <section class="section" aria-labelledby="others-title">
   {{ ui.section_head("others-title", "その他の市町村", "公式リンクのみの市町村") }}
-  {% if zero_munis %}
-  <details class="fold">
-    <summary>巡回中で、いま掲載物件が 0 件 <span class="count">（{{ zero_munis|length }}）</span></summary>
-    <div class="fold-body"><ul class="link-list">{% for m in zero_munis %}<li><a href="{{ m.url }}">{{ m.name }}</a><span class="meta" data-sitemill-volatile>取得 {{ m.last_fetched }}</span></li>{% endfor %}</ul></div>
-  </details>
-  {% endif %}
-  {% if info_munis %}
-  <details class="fold">
-    <summary>登録制で物件を案内している <span class="count">（{{ info_munis|length }}）</span></summary>
-    <div class="fold-body"><ul class="link-list">{% for m in info_munis %}<li><a href="{{ m.url }}">{{ m.name }}</a></li>{% endfor %}</ul></div>
-  </details>
-  {% endif %}
-  {% if none_munis %}
-  <details class="fold">
-    <summary>物件ページを確認できていない <span class="count">（{{ none_munis|length }}）</span></summary>
-    <div class="fold-body"><ul class="link-list">{% for m in none_munis %}<li><a href="{{ m.url }}">{{ m.name }}</a></li>{% endfor %}</ul></div>
-  </details>
-  {% endif %}
-  {% if third_munis %}
-  <details class="fold">
-    <summary>民間の不動産サイトで公開している <span class="count">（{{ third_munis|length }}）</span></summary>
-    <div class="fold-body"><ul class="link-list">{% for m in third_munis %}<li><a href="{{ m.url }}">{{ m.name }}</a></li>{% endfor %}</ul></div>
-  </details>
-  {% endif %}
-  {% if spa_munis %}
-  <details class="fold">
-    <summary>本サイトが未対応の形式 <span class="count">（{{ spa_munis|length }}）</span></summary>
-    <div class="fold-body"><ul class="link-list">{% for m in spa_munis %}<li><a href="{{ m.url }}">{{ m.name }}</a></li>{% endfor %}</ul></div>
-  </details>
-  {% endif %}
+  <p class="meta">内訳：巡回中0件 {{ zero_munis|length }} ／ 登録制 {{ info_munis|length }} ／ 未確認 {{ none_munis|length }} ／ 民間のみ {{ third_munis|length }} ／ 未対応 {{ spa_munis|length }}</p>
   <details class="fold">
     <summary>一覧表で見る <span class="count">（全 {{ municipalities|length }} 市町村）</span></summary>
     <div class="fold-body table-wrap">
