@@ -20,7 +20,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.fukushima.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.fukushima.fukushima.jp/
-    checked_on: '2026-09-11'
+    checked_on: '2026-12-28'
 - id: fukushima-072028
   name: 会津若松市空き家バンク
   operator: 会津若松市
@@ -41,7 +41,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.aizuwakamatsu.fukushima.jp（city/town/vill の地理型ドメイン、自治体に限定）
     url: https://www.city.aizuwakamatsu.fukushima.jp/
-    checked_on: '2026-09-11'
+    checked_on: '2026-12-28'
   pages:
   - url: https://www.city.aizuwakamatsu.fukushima.jp/docs/2018061500016/
     kind: subsidy
@@ -70,7 +70,7 @@ sources:
   operator_evidence:
     quote: 公式ドメイン www.city.koriyama.lg.jp（.lg.jp、地方公共団体専用ドメイン）
     url: https://www.city.koriyama.lg.jp/
-    checked_on: '2026-09-11'
+    checked_on: '2026-12-28'
   pages:
   - url: https://www.city.koriyama.lg.jp/soshiki/128/188771.html
     kind: subsidy
