@@ -3,19 +3,387 @@
    物件ページを巡回しなくなった情報源のレコードは公開しない。ただし既に索引された URL を 404 に
    すると検索結果から来た人が行き止まりになるので、noindex で残して市町村と一次情報へ送る。
    物件の中身（価格・所在地など）は出さない。公開しないと決めたデータだから #}
-{% set muni_bank_url = muni.get("bank_url", "") if muni is mapping else (muni.bank_url if muni.bank_url is defined else "") %}
-{% set muni_bank_label = muni.get("bank_label", "空き家バンク") if muni is mapping else (muni.bank_label if muni.bank_label is defined else "空き家バンク") %}
+{% set muni_name = (muni.get("name", "") if muni is mapping else (muni.name if muni.name is defined else "")) or "" %}
+{% set muni_pref = (muni.get("prefecture", "") if muni is mapping else (muni.prefecture if muni.prefecture is defined else "")) or "" %}
+{% set muni_pref_slug = (muni.get("prefecture_slug", "") if muni is mapping else (muni.prefecture_slug if muni.prefecture_slug is defined else "")) or "" %}
+{% set muni_path = (muni.get("path", "") if muni is mapping else (muni.path if muni.path is defined else "")) or "" %}
+{% set muni_bank_url = (muni.get("bank_url", "") if muni is mapping else (muni.bank_url if muni.bank_url is defined else "")) or "" %}
+{% set muni_bank_label = (muni.get("bank_label", "空き家バンク") if muni is mapping else (muni.bank_label if muni.bank_label is defined else "空き家バンク")) or "空き家バンク" %}
+{% set has_sim_hub = has_simulation_hub | default(false) %}
+{% set safe_owners_url = owners_url | default("/owners/") %}
+{% set base_land_tax_url = "/land-tax/?pref=" ~ muni_pref_slug if muni_pref_slug else "/land-tax/" %}
+{% set land_tax_href = base_land_tax_url ~ "#tax-sim" %}
+{% set norm_muni_path = "/" ~ muni_path.lstrip("/") if muni_path else "" %}
+
+{% set opp_defs = [
+  {"name": "対馬市", "pref": "長崎県", "code": "422096", "url": "/nagasaki/422096/"},
+  {"name": "邑南町", "pref": "島根県", "code": "324493", "url": "/shimane/324493/"},
+  {"name": "倉吉市", "pref": "鳥取県", "code": "312037", "url": "/tottori/312037/"},
+  {"name": "南小国町", "pref": "熊本県", "code": "434230", "url": "/kumamoto/434230/"}
+] %}
+{% set opp_ns = namespace(items=[]) %}
+{% for o in opp_defs %}
+  {% if o.url != norm_muni_path %}{% set opp_ns.items = opp_ns.items + [o] %}{% endif %}
+{% endfor %}
+
 {% block content %}
-<nav class="breadcrumb" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li><a href="/{{ muni.prefecture_slug }}/">{{ muni.prefecture }}</a></li><li><a href="/{{ muni.path }}">{{ muni.name }}</a></li><li>物件 {{ listing_no }}</li></ol></nav>
+{% set resolved_sim_url = ui.safe_sim_url(muni)|trim %}
+<nav class="breadcrumb" aria-label="現在地"><ol><li><a href="/">トップ</a></li>{% if muni_pref_slug %}<li><a href="/{{ muni_pref_slug }}/">{{ muni_pref }}</a></li>{% endif %}{% if muni_path %}<li><a href="/{{ muni_path }}">{{ muni_name }}</a></li>{% endif %}<li>物件 {{ listing_no }}</li></ol></nav>
 <div class="page-head narrow">
   <h1>この物件の掲載は終了しました</h1>
-  <p class="lead">{{ muni.name }}の空き家バンクの物件 {{ listing_no }} は、本サイトでの掲載を終えています。本サイトが{{ muni.name }}の物件ページを巡回しなくなったためで、物件そのものの募集状況を表すものではありません。</p>
+  <p class="lead">{{ muni_name }}の物件 {{ listing_no }} は本サイトでの掲載を終えています（最新の募集状況は公式ページでご確認ください）。</p>
 </div>
+
 <section class="section narrow" aria-labelledby="next-title">
-  {{ ui.section_head("next-title", "最新の情報は") }}
-  <ul class="how surface">
-    {% if muni_bank_url %}<li>{{ ui.icon("ext") }}<span><a href="{{ muni_bank_url }}" rel="noopener">{{ muni.name }}の{{ muni_bank_label }}</a>（自治体の公式ページ）で確認できます。</span></li>{% endif %}
-    <li>{{ ui.icon("pin") }}<span><a href="/{{ muni.path }}">{{ muni.name }}のページ</a>に、窓口と補助制度をまとめています。</span></li>
-  </ul>
+  {{ ui.section_head("next-title", "一次情報・" ~ muni_pref ~ "の在庫比較", "掲載中データへ") }}
+  <div class="surface ls-recirc is-tight" data-pref-inventory-nav data-pref-slug="{{ muni_pref_slug }}" data-muni-path="{{ norm_muni_path }}">
+    <ul class="ls-muni-links">
+      {% if muni_bank_url %}<li><a class="ls-muni-chip is-primary" href="{{ muni_bank_url }}" rel="noopener" target="_blank">{{ muni_name }}の{{ muni_bank_label }}（公式）{{ ui.icon("ext") }}</a></li>{% endif %}
+      {% if muni_path %}<li><a class="ls-muni-chip" href="/{{ muni_path }}">{{ muni_name }}の窓口・補助制度</a></li>{% endif %}
+      {% if muni_pref_slug %}<li><a class="ls-muni-chip" href="/{{ muni_pref_slug }}/">{{ muni_pref }}の空き家一覧</a></li>{% endif %}
+      {% if resolved_sim_url %}<li><a class="ls-muni-chip" href="{{ resolved_sim_url }}">{{ muni_name }}の実質負担額試算</a></li>{% elif has_sim_hub and muni_pref_slug %}<li><a class="ls-muni-chip" href="/simulation/#sim-pref-{{ muni_pref_slug }}">{{ muni_pref }}の費用試算</a></li>{% endif %}
+      <li><a class="ls-muni-chip" href="{{ land_tax_href }}">固定資産税・維持費試算</a></li>
+      <li><a class="ls-muni-chip" href="{{ safe_owners_url }}">所有者向けの案内</a></li>
+    </ul>
+
+    <div data-pref-muni-wrap hidden>
+      <p class="ls-subhead">{{ muni_pref }}内で現在公開中の市町村（実在在庫数・有償最安）</p>
+      <ul class="ls-muni-links" data-pref-muni-list></ul>
+    </div>
+
+    <div data-pref-near-wrap hidden>
+      <p class="ls-subhead">{{ muni_pref }}内で現在公開中の物件</p>
+      <ul class="ls-peer-mini" data-pref-near-listings></ul>
+    </div>
+
+    {% if opp_ns.items %}
+    <div class="ls-opp-bar">
+      <p class="ls-subhead">全国の注目自治体で在庫比較</p>
+      <ul class="ls-opp-links" data-opportunity-nav>
+        {% for o in opp_ns.items %}
+        <li><a class="ls-muni-chip" href="{{ o.url }}" data-opp-code="{{ o.code }}">{{ o.pref }} {{ o.name }}<span class="n" data-opp-count></span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
 </section>
+
+<section class="section narrow" aria-labelledby="quick-sim-title">
+  {{ ui.section_head("quick-sim-title", "購入・改修のクイック試算（プリセット選択）", "推測値なし・任意入力") }}
+  <div class="surface">
+    <div class="ls-sim is-standalone" data-listing-quick-sim data-price-source="none">
+      <div class="ls-sim-result" aria-live="polite">
+        <span class="ls-sim-k">実質負担額の目安（任意入力）</span>
+        <span class="ls-sim-v" data-ls-net>価格を選択または入力</span>
+        <span class="ls-sim-formula" data-ls-formula>公開終了物件の価格は非公開のため、推測値は入れていません。</span>
+        <span class="ls-sim-maint" data-ls-maint>5年維持費目安: 任意選択（0円）</span>
+      </div>
+
+      <div class="ls-sim-grid">
+        <div class="ls-sim-field">
+          <label for="ls-sim-price">検討価格（万円・空欄）</label>
+          <input id="ls-sim-price" type="number" min="0" max="50000" step="10" value="" placeholder="価格を入力（万円）" inputmode="numeric">
+          <div class="ls-sim-chips" role="group" aria-label="検討価格プリセット">
+            <button type="button" class="ls-sim-chip" data-ls-price-man="100" aria-pressed="false">100万円</button>
+            <button type="button" class="ls-sim-chip" data-ls-price-man="300" aria-pressed="false">300万円</button>
+            <button type="button" class="ls-sim-chip" data-ls-price-man="500" aria-pressed="false">500万円</button>
+            <button type="button" class="ls-sim-chip" data-ls-price-man="800" aria-pressed="false">800万円</button>
+            <button type="button" class="ls-sim-chip" data-ls-price-clear aria-pressed="false">クリア</button>
+          </div>
+        </div>
+
+        <div class="ls-sim-field">
+          <span class="ls-sim-label">改修費目安プリセット（任意・初期0円）</span>
+          <div class="ls-sim-chips" role="group" aria-label="改修費目安プリセット">
+            <button type="button" class="ls-sim-chip" data-ls-reno-man="0" aria-pressed="true">0円</button>
+            <button type="button" class="ls-sim-chip" data-ls-reno-man="100" aria-pressed="false">+100万円</button>
+            <button type="button" class="ls-sim-chip" data-ls-reno-man="300" aria-pressed="false">+300万円</button>
+            <button type="button" class="ls-sim-chip" data-ls-reno-man="500" aria-pressed="false">+500万円</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ls-sim-field">
+        <span class="ls-sim-label">5年維持費目安プリセット（任意・初期0円）</span>
+        <div class="ls-sim-chips" role="group" aria-label="5年維持費目安プリセット">
+          <button type="button" class="ls-sim-chip" data-ls-maint-year="0" aria-pressed="true">選択なし（0円）</button>
+          <button type="button" class="ls-sim-chip" data-ls-maint-year="5" aria-pressed="false">年5万円（5年25万円）</button>
+          <button type="button" class="ls-sim-chip" data-ls-maint-year="10" aria-pressed="false">年10万円（5年50万円）</button>
+        </div>
+      </div>
+
+      <div class="ls-sim-actions">
+        {% if resolved_sim_url %}
+        <a class="btn btn-secondary" data-ls-sim-link data-base-href="{{ resolved_sim_url }}" href="{{ resolved_sim_url }}#sim-title">{{ muni_name }}の実質負担額シミュレーターへ</a>
+        {% endif %}
+        <a class="btn btn-ghost" data-ls-tax-link data-base-href="{{ base_land_tax_url }}" href="{{ land_tax_href }}">固定資産税・5年/10年維持費を試算（{{ muni_pref }}）</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  function fmtYen(n) {
+    var r = Math.round(n);
+    if (r <= 0) return "0円";
+    var man = Math.floor(r / 10000), rem = r % 10000;
+    if (man >= 1 && rem === 0) return man.toLocaleString("ja-JP") + "万円";
+    if (r >= 10000) return (Math.round(r / 1000) / 10).toLocaleString("ja-JP") + "万円";
+    return r.toLocaleString("ja-JP") + "円";
+  }
+  function buildUrlWithParams(baseHref, params, hash) {
+    try {
+      var u = new URL(baseHref, window.location.origin);
+      Object.keys(params).forEach(function (k) {
+        var v = params[k];
+        if (v === null || v === undefined || v === "") u.searchParams.delete(k);
+        else u.searchParams.set(k, String(v));
+      });
+      u.hash = hash || "";
+      return u.pathname + u.search + u.hash;
+    } catch (e) {
+      return baseHref;
+    }
+  }
+
+  try {
+    var sim = document.querySelector("[data-listing-quick-sim]");
+    if (sim) {
+      var priceInput = document.getElementById("ls-sim-price");
+      var netEl = sim.querySelector("[data-ls-net]");
+      var formulaEl = sim.querySelector("[data-ls-formula]");
+      var maintEl = sim.querySelector("[data-ls-maint]");
+      var simLink = sim.querySelector("[data-ls-sim-link]");
+      var taxLink = sim.querySelector("[data-ls-tax-link]");
+      var priceChips = Array.prototype.slice.call(sim.querySelectorAll("[data-ls-price-man]"));
+      var priceClear = sim.querySelector("[data-ls-price-clear]");
+      var renoChips = Array.prototype.slice.call(sim.querySelectorAll("[data-ls-reno-man]"));
+      var maintChips = Array.prototype.slice.call(sim.querySelectorAll("[data-ls-maint-year]"));
+      var renoMan = 0, maintYearMan = 0;
+
+      function currentPriceMan() {
+        if (!priceInput) return null;
+        var raw = String(priceInput.value || "").trim();
+        if (raw === "") return null;
+        var n = parseFloat(raw);
+        return isFinite(n) && n >= 0 ? n : null;
+      }
+
+      function recalc() {
+        var pMan = currentPriceMan();
+        var renoYen = Math.round(renoMan * 10000);
+        var maint5Yen = Math.round(maintYearMan * 5 * 10000);
+        priceChips.forEach(function (btn) {
+          var v = parseFloat(btn.getAttribute("data-ls-price-man") || "");
+          btn.setAttribute("aria-pressed", String(pMan !== null && pMan === v));
+        });
+        renoChips.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", String(parseInt(btn.getAttribute("data-ls-reno-man") || "0", 10) === renoMan));
+        });
+        maintChips.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", String(parseInt(btn.getAttribute("data-ls-maint-year") || "0", 10) === maintYearMan));
+        });
+        if (pMan === null) {
+          if (netEl) netEl.textContent = "価格を選択または入力";
+          if (formulaEl) formulaEl.textContent = "公開終了物件の価格は非公開のため、推測値は入れていません。";
+          if (maintEl) {
+            maintEl.textContent = maint5Yen > 0
+              ? "5年維持費目安: " + fmtYen(maint5Yen) + "（年" + maintYearMan + "万円×5年）"
+              : "5年維持費目安: 任意選択（0円）";
+          }
+        } else {
+          var priceYen = Math.round(pMan * 10000);
+          var netYen = Math.max(0, priceYen + renoYen);
+          if (netEl) netEl.textContent = fmtYen(netYen);
+          if (formulaEl) formulaEl.textContent = "検討価格 " + fmtYen(priceYen) + " ＋ 任意改修費 " + fmtYen(renoYen);
+          if (maintEl) {
+            maintEl.textContent = maint5Yen > 0
+              ? "5年維持費目安: " + fmtYen(maint5Yen) + " ／ 取得＋5年合計目安: " + fmtYen(netYen + maint5Yen)
+              : "5年維持費目安: 任意選択（0円）";
+          }
+        }
+        if (simLink) {
+          var simBase = simLink.getAttribute("data-base-href") || simLink.getAttribute("href") || "";
+          if (simBase) {
+            simLink.setAttribute("href", buildUrlWithParams(simBase, {
+              price: pMan !== null ? Math.round(pMan) : null,
+              reno: renoMan > 0 ? renoMan : null
+            }, "#sim-title"));
+          }
+        }
+        if (taxLink) {
+          var taxBase = taxLink.getAttribute("data-base-href") || taxLink.getAttribute("href") || "";
+          if (taxBase) {
+            taxLink.setAttribute("href", buildUrlWithParams(taxBase, {
+              price: pMan !== null ? Math.round(pMan) : null,
+              reno: renoMan > 0 ? renoMan : null,
+              maint: maintYearMan > 0 ? maintYearMan : null
+            }, "#tax-sim"));
+          }
+        }
+      }
+
+      if (priceInput) {
+        priceInput.addEventListener("input", recalc);
+        priceInput.addEventListener("change", recalc);
+      }
+      priceChips.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (priceInput) priceInput.value = btn.getAttribute("data-ls-price-man") || "";
+          recalc();
+        });
+      });
+      if (priceClear) {
+        priceClear.addEventListener("click", function () {
+          if (priceInput) priceInput.value = "";
+          recalc();
+        });
+      }
+      renoChips.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          renoMan = parseInt(btn.getAttribute("data-ls-reno-man") || "0", 10) || 0;
+          recalc();
+        });
+      });
+      maintChips.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          maintYearMan = parseInt(btn.getAttribute("data-ls-maint-year") || "0", 10) || 0;
+          recalc();
+        });
+      });
+      recalc();
+    }
+  } catch (e) {}
+
+  try {
+    var nav = document.querySelector("[data-pref-inventory-nav]");
+    if (nav && window.fetch) {
+      var prefSlug = nav.getAttribute("data-pref-slug") || "";
+      var muniPath = nav.getAttribute("data-muni-path") || "";
+      if (prefSlug) {
+        fetch("/search/" + encodeURIComponent(prefSlug) + ".json", { cache: "no-cache" })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (rows) {
+            if (!Array.isArray(rows) || !rows.length) return;
+            var muniMap = {};
+            rows.forEach(function (r) {
+              if (!r || !r.url || !r.muni) return;
+              var parts = String(r.url).split("/").filter(Boolean);
+              if (parts.length < 2) return;
+              var mp = "/" + parts[0] + "/" + parts[1] + "/";
+              var entry = muniMap[mp];
+              if (!entry) {
+                entry = { name: r.muni, path: mp, count: 0, minPaid: null, freeCount: 0 };
+                muniMap[mp] = entry;
+              }
+              entry.count += 1;
+              if (typeof r.price === "number" && r.price > 0) {
+                if (entry.minPaid === null || r.price < entry.minPaid) entry.minPaid = r.price;
+              } else if (r.price === 0) {
+                entry.freeCount += 1;
+              }
+            });
+
+            var muniListEl = nav.querySelector("[data-pref-muni-list]");
+            var muniWrapEl = nav.querySelector("[data-pref-muni-wrap]");
+            if (muniListEl && muniWrapEl) {
+              var otherMunis = Object.keys(muniMap)
+                .map(function (k) { return muniMap[k]; })
+                .filter(function (m) { return m.path !== muniPath; })
+                .sort(function (a, b) { return (b.count - a.count) || a.name.localeCompare(b.name, "ja"); })
+                .slice(0, 6);
+              if (otherMunis.length) {
+                otherMunis.forEach(function (m) {
+                  var li = document.createElement("li");
+                  var a = document.createElement("a");
+                  a.className = "ls-muni-chip";
+                  a.href = m.path;
+                  a.appendChild(document.createTextNode(m.name + " "));
+                  var nSpan = document.createElement("span");
+                  nSpan.className = "n";
+                  nSpan.textContent = m.count.toLocaleString("ja-JP") + "件";
+                  a.appendChild(nSpan);
+                  if (m.minPaid !== null) {
+                    var pSpan = document.createElement("span");
+                    pSpan.className = "p";
+                    pSpan.textContent = "最安 " + fmtYen(m.minPaid) + "〜";
+                    a.appendChild(pSpan);
+                  } else if (m.freeCount > 0) {
+                    var fSpan = document.createElement("span");
+                    fSpan.className = "p";
+                    fSpan.textContent = "無償 " + m.freeCount + "件";
+                    a.appendChild(fSpan);
+                  }
+                  li.appendChild(a);
+                  muniListEl.appendChild(li);
+                });
+                muniWrapEl.hidden = false;
+              }
+            }
+
+            var nearListEl = nav.querySelector("[data-pref-near-listings]");
+            var nearWrapEl = nav.querySelector("[data-pref-near-wrap]");
+            if (nearListEl && nearWrapEl) {
+              var sorted = rows.filter(function (r) { return r && r.url; }).sort(function (a, b) {
+                var aPaid = typeof a.price === "number" && a.price > 0;
+                var bPaid = typeof b.price === "number" && b.price > 0;
+                if (aPaid !== bPaid) return aPaid ? -1 : 1;
+                return aPaid && bPaid ? a.price - b.price : String(b.updated || "").localeCompare(String(a.updated || ""));
+              }).slice(0, 4);
+              if (sorted.length) {
+                sorted.forEach(function (r) {
+                  var li = document.createElement("li");
+                  var a = document.createElement("a");
+                  a.href = r.url;
+                  var tSpan = document.createElement("span");
+                  tSpan.className = "t";
+                  tSpan.textContent = r.title || (r.muni + " 物件 " + (r.no || ""));
+                  var mSpan = document.createElement("span");
+                  mSpan.className = "m";
+                  mSpan.appendChild(document.createTextNode(r.price_text || "記載なし"));
+                  var sm = document.createElement("small");
+                  sm.textContent = r.muni + (r.deal_label ? "・" + r.deal_label : "");
+                  mSpan.appendChild(sm);
+                  a.appendChild(tSpan);
+                  a.appendChild(mSpan);
+                  li.appendChild(a);
+                  nearListEl.appendChild(li);
+                });
+                nearWrapEl.hidden = false;
+              }
+            }
+          })
+          .catch(function () {});
+      }
+
+      var oppNav = nav.querySelector("[data-opportunity-nav]");
+      if (oppNav) {
+        fetch("/search/index.json", { cache: "no-cache" })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (data) {
+            if (!data || !Array.isArray(data.prefectures)) return;
+            var counts = {};
+            data.prefectures.forEach(function (p) {
+              if (!p || !Array.isArray(p.municipalities)) return;
+              p.municipalities.forEach(function (m) {
+                if (m && m.code && typeof m.count === "number") counts[m.code] = m.count;
+              });
+            });
+            Array.prototype.slice.call(oppNav.querySelectorAll("[data-opp-code]")).forEach(function (a) {
+              var code = a.getAttribute("data-opp-code") || "";
+              var span = a.querySelector("[data-opp-count]");
+              if (span && counts[code] > 0) {
+                span.textContent = counts[code].toLocaleString("ja-JP") + "件";
+              }
+            });
+          })
+          .catch(function () {});
+      }
+    }
+  } catch (e) {}
+})();
+</script>
 {% endblock %}

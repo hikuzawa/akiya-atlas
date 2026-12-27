@@ -8,22 +8,70 @@
 {% set built = by["築年"] if "築年" in by else none %}
 {% set layout = by["間取り"] if "間取り" in by else none %}
 {% set addr = by["所在地"] if "所在地" in by else none %}
-{% set muni_subsidies = muni.get("subsidies", []) if muni is mapping else (muni.subsidies if muni.subsidies is defined else []) %}
+
+{% set muni_name = (muni.get("name", "") if muni is mapping else (muni.name if muni.name is defined else "")) or "" %}
+{% set muni_pref = (muni.get("prefecture", "") if muni is mapping else (muni.prefecture if muni.prefecture is defined else "")) or "" %}
+{% set muni_pref_slug = (muni.get("prefecture_slug", "") if muni is mapping else (muni.prefecture_slug if muni.prefecture_slug is defined else "")) or "" %}
+{% set muni_path = (muni.get("path", "") if muni is mapping else (muni.path if muni.path is defined else "")) or "" %}
+{% set muni_subsidies = (muni.get("subsidies", []) if muni is mapping else (muni.subsidies if muni.subsidies is defined else [])) or [] %}
 {% set muni_contact = muni.get("contact") if muni is mapping else (muni.contact if muni.contact is defined else none) %}
-{% set muni_bank_label = muni.get("bank_label", "空き家バンク") if muni is mapping else (muni.bank_label if muni.bank_label is defined else "空き家バンク") %}
-{% set muni_official_url = muni.get("official_url", "") if muni is mapping else (muni.official_url if muni.official_url is defined else "") %}
+{% set muni_bank_label = (muni.get("bank_label", "空き家バンク") if muni is mapping else (muni.bank_label if muni.bank_label is defined else "空き家バンク")) or "空き家バンク" %}
+{% set muni_official_url = (muni.get("official_url", "") if muni is mapping else (muni.official_url if muni.official_url is defined else "")) or "" %}
+
+{% set listing_no_val = (listing.get("listing_no", "") if listing is mapping else (listing.listing_no if listing.listing_no is defined else "")) or "" %}
+{% set listing_title = (listing.get("display_title", "") if listing is mapping else (listing.display_title if listing.display_title is defined else "")) or "" %}
+{% set listing_deal = (listing.get("deal_label", "") if listing is mapping else (listing.deal_label if listing.deal_label is defined else "")) or "" %}
+{% set listing_primary_url = (listing.get("primary_url", "") if listing is mapping else (listing.primary_url if listing.primary_url is defined else "")) or "" %}
 {% set listing_summary = listing.get("summary") if listing is mapping else (listing.summary if listing.summary is defined else none) %}
-{% set ext_model = extractor | default(none) %}
+{% set listing_price_obj = listing.get("price") if listing is mapping else (listing.price if listing.price is defined else none) %}
+
+{% set safe_row = row | default(none) %}
 {% set insights = listing_insights | default(none) %}
 {% set peers = peer_listings | default([]) %}
+{% set has_sim_hub = has_simulation_hub | default(false) %}
+{% set safe_owners_url = owners_url | default("/owners/") %}
+{% set safe_map = map | default(none) %}
+{% set safe_stale = is_stale | default(false) %}
+{% set ext_model = extractor | default(none) %}
+
+{% set row_price_yen = (safe_row.get("price_yen") if safe_row is mapping else (safe_row.price_yen if safe_row.price_yen is defined else none)) if safe_row is not none else none %}
+{% if row_price_yen is none and listing_price_obj is not none %}
+  {% set lp_ok = listing_price_obj.get("ok", false) if listing_price_obj is mapping else (listing_price_obj.ok if listing_price_obj.ok is defined else false) %}
+  {% set lp_val = listing_price_obj.get("value") if listing_price_obj is mapping else (listing_price_obj.value if listing_price_obj.value is defined else none) %}
+  {% if lp_ok and lp_val is not none %}{% set row_price_yen = lp_val %}{% endif %}
+{% endif %}
+{% set has_numeric_price = (row_price_yen is not none and row_price_yen is not boolean and row_price_yen is number) %}
+{% set init_price_man = ((row_price_yen / 10000)|round(0)|int) if has_numeric_price else none %}
+
+{% set row_floor_m2 = (safe_row.get("floor_area_m2") if safe_row is mapping else (safe_row.floor_area_m2 if safe_row.floor_area_m2 is defined else none)) if safe_row is not none else none %}
+{% set row_land_m2 = (safe_row.get("land_area_m2") if safe_row is mapping else (safe_row.land_area_m2 if safe_row.land_area_m2 is defined else none)) if safe_row is not none else none %}
+{% set has_floor_m2 = (row_floor_m2 is not none and row_floor_m2 is not boolean and row_floor_m2 is number and row_floor_m2 > 0) %}
+{% set has_land_m2 = (row_land_m2 is not none and row_land_m2 is not boolean and row_land_m2 is number and row_land_m2 > 0) %}
+{% set current_listing_url = ((safe_row.get("url", "") if safe_row is mapping else (safe_row.url if safe_row.url is defined else "")) if safe_row is not none else "") or "" %}
+
+{% set ins_has_metrics = (insights.get("has_metrics", false) if insights is mapping else (insights.has_metrics if insights.has_metrics is defined else false)) if insights is not none else false %}
+{% set ins_floor_unit = (insights.get("floor_unit_text") if insights is mapping else (insights.floor_unit_text if insights.floor_unit_text is defined else none)) if insights is not none else none %}
+{% set ins_land_unit = (insights.get("land_unit_text") if insights is mapping else (insights.land_unit_text if insights.land_unit_text is defined else none)) if insights is not none else none %}
+{% set ins_muni_cmp = (insights.get("muni_comparison_text") if insights is mapping else (insights.muni_comparison_text if insights.muni_comparison_text is defined else none)) if insights is not none else none %}
+{% set ins_pref_cmp = (insights.get("pref_comparison_text") if insights is mapping else (insights.pref_comparison_text if insights.pref_comparison_text is defined else none)) if insights is not none else none %}
+{% set ins_sub_name = (insights.get("max_sub_name") if insights is mapping else (insights.max_sub_name if insights.max_sub_name is defined else none)) if insights is not none else none %}
+{% set ins_sub_cap = (insights.get("max_sub_cap_text") if insights is mapping else (insights.max_sub_cap_text if insights.max_sub_cap_text is defined else none)) if insights is not none else none %}
+{% set ins_net_after_sub = (insights.get("net_after_sub_text") if insights is mapping else (insights.net_after_sub_text if insights.net_after_sub_text is defined else none)) if insights is not none else none %}
+{% set ins_land_tax_url = (insights.get("land_tax_url") if insights is mapping else (insights.land_tax_url if insights.land_tax_url is defined else none)) if insights is not none else none %}
+
+{% set peer_urls_ns = namespace(list=[]) %}
+{% for p in peers %}
+  {% set pu = p.get("url", "") if p is mapping else (p.url if p.url is defined else "") %}
+  {% if pu %}{% set peer_urls_ns.list = peer_urls_ns.list + [pu] %}{% endif %}
+{% endfor %}
 {% block bodyclass %} class="has-pagebar"{% endblock %}
 
 {% block hero %}
 <div class="hero">
   <div class="container hero-inner">
-    <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li><a href="/{{ muni.prefecture_slug }}/">{{ muni.prefecture }}</a></li><li><a href="/{{ muni.path }}">{{ muni.name }}</a></li><li>物件 {{ listing.listing_no }}</li></ol></nav>
-    <h1>{{ listing.display_title }}</h1>
-    <p class="note">{{ listing.deal_label }}{% if addr and addr.ok %} ・ {{ ui.icon("pin") }}{{ addr.value }}（番地非公開）{% endif %}</p>
+    <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li>{% if muni_pref_slug %}<li><a href="/{{ muni_pref_slug }}/">{{ muni_pref }}</a></li>{% endif %}{% if muni_path %}<li><a href="/{{ muni_path }}">{{ muni_name }}</a></li>{% endif %}<li>物件 {{ listing_no_val }}</li></ol></nav>
+    <h1>{{ listing_title }}</h1>
+    <p class="note">{{ listing_deal }}{% if addr and addr.ok %} ・ {{ ui.icon("pin") }}{{ addr.value }}（番地非公開）{% endif %}</p>
   </div>
 </div>
 {% endblock %}
@@ -32,14 +80,35 @@
 <nav class="pagebar" aria-label="このページの中">
   <ul>
     <li><a href="#facts-title">{{ ui.icon("doc") }}基本情報</a></li>
-    {% if map %}<li><a href="#map-title">{{ ui.icon("map") }}地図</a></li>{% endif %}
+    <li><a href="#compare-title">{{ ui.icon("yen") }}試算・比較</a></li>
     <li><a href="#subsidy-title">{{ ui.icon("tag") }}補助金</a></li>
+    <li><a href="#peers-title">{{ ui.icon("list") }}在庫比較</a></li>
     <li><a href="#contact-title">{{ ui.icon("people") }}窓口</a></li>
   </ul>
 </nav>
 {% endblock %}
 
 {% block content %}
+{% set resolved_sim_url = (ui.safe_sim_url(insights) or ui.safe_sim_url(muni))|trim %}
+{% set base_land_tax_url = ins_land_tax_url or ("/land-tax/?pref=" ~ muni_pref_slug if muni_pref_slug else "/land-tax/") %}
+{% set lt_ns = namespace(params=[]) %}
+{% if has_numeric_price %}{% set lt_ns.params = lt_ns.params + ["price=" ~ init_price_man] %}{% endif %}
+{% if has_floor_m2 %}{% set lt_ns.params = lt_ns.params + ["floor=" ~ (row_floor_m2|round(0)|int)] %}{% endif %}
+{% if has_land_m2 %}{% set lt_ns.params = lt_ns.params + ["land=" ~ (row_land_m2|round(0)|int)] %}{% endif %}
+{% set lt_sep = "&" if "?" in base_land_tax_url else "?" %}
+{% set land_tax_href = (base_land_tax_url ~ (lt_sep ~ lt_ns.params|join("&") if lt_ns.params else "")) ~ "#tax-sim" %}
+{% set sim_href = (resolved_sim_url ~ ("?price=" ~ init_price_man if has_numeric_price else "") ~ "#sim-title") if resolved_sim_url else "" %}
+{% set norm_muni_path = "/" ~ muni_path.lstrip("/") if muni_path else "" %}
+{% set opp_defs = [
+  {"name": "対馬市", "pref": "長崎県", "pref_slug": "nagasaki", "code": "422096", "url": "/nagasaki/422096/"},
+  {"name": "邑南町", "pref": "島根県", "pref_slug": "shimane", "code": "324493", "url": "/shimane/324493/"},
+  {"name": "倉吉市", "pref": "鳥取県", "pref_slug": "tottori", "code": "312037", "url": "/tottori/312037/"},
+  {"name": "南小国町", "pref": "熊本県", "pref_slug": "kumamoto", "code": "434230", "url": "/kumamoto/434230/"}
+] %}
+{% set opp_ns = namespace(items=[]) %}
+{% for o in opp_defs %}
+  {% if o.url != norm_muni_path %}{% set opp_ns.items = opp_ns.items + [o] %}{% endif %}
+{% endfor %}
 {# 帯に重なる数字。価格は橙の面、面積・築年は白 #}
 <div class="hero-tiles">
   {% if price and price.ok %}
@@ -68,23 +137,22 @@
 <div class="layout has-cta">
 {# 公式の物件ページが、このページで進める先。スマホでは本文より前に置く #}
 <div class="cta-block window-card">
-  {{ ui.ext_link(listing.primary_url, "自治体の物件ページ（公式）") }}
-  <p class="meta">写真・詳細・申込みは公式ページで（紹介・仲介は行いません）</p>
+  {% if listing_primary_url %}{{ ui.ext_link(listing_primary_url, "自治体の物件ページ（公式）") }}{% endif %}
+  <p class="meta">写真・詳細・申込みは自治体公式へ</p>
 </div>
 
 <div class="main-col">
 
 <div class="badges badges-top">
-  {% if muni_subsidies %}{{ ui.badge("accent", "補助制度あり（" ~ muni.name ~ "）", "tag") }}{% endif %}
-  {% if is_stale %}{{ ui.badge("warn", "掲載終了の可能性（最近の巡回で確認できていません）", "warn") }}{% endif %}
+  {% if muni_subsidies %}{{ ui.badge("accent", "補助制度あり（" ~ muni_name ~ "）", "tag") }}{% endif %}
+  {% if safe_stale %}{{ ui.badge("warn", "掲載終了の可能性（最近の巡回で確認できていません）", "warn") }}{% endif %}
 </div>
 
 {% if listing_summary %}
 <section class="section" aria-labelledby="summary-title">
-  {{ ui.section_head("summary-title", "要約") }}
+  {{ ui.section_head("summary-title", "要約", "自動要約・非転載") }}
   <div class="surface">
     <p class="lead">{{ listing_summary }}</p>
-    <p class="meta">自治体ページからの自動要約（本文の転載ではありません）。</p>
   </div>
 </section>
 {% endif %}
@@ -98,7 +166,7 @@
         <dt>{{ f.label }}</dt>
         <dd>
           {% if f.ok %}{{ f.value }}{% if f.show_quote %} <span class="quote">（原文: {{ f.quote }}）</span>{% endif %}{% if f.note == "from_tsubo" %} <span class="meta">坪から換算</span>{% endif %}
-          {% else %}<span class="missing">{{ f.quote }}</span> <span class="meta">（原文のまま。数値化できませんでした）</span>{% endif %}
+          {% else %}<span class="missing">{{ f.quote }}</span> <span class="meta">（原文）</span>{% endif %}
         </dd>
       </div>
       {% endfor %}
@@ -109,83 +177,178 @@
 </section>
 
 <section class="section" aria-labelledby="subsidy-title">
-  {{ ui.section_head("subsidy-title", muni.name ~ "の補助制度", accent=true) }}
+  {{ ui.section_head("subsidy-title", muni_name ~ "の補助制度", accent=true) }}
   {% if muni_subsidies %}
   {{ ui.subsidy_groups(muni_subsidies) }}
   {% else %}<p class="surface">本サイトで確認できた補助制度はまだありません。</p>{% endif %}
 </section>
 
-{% if insights and (insights.has_metrics or insights.sim_url) %}
 <section class="section" aria-labelledby="compare-title">
-  {{ ui.section_head("compare-title", "相場比較・費用試算（一次データ算出）", "公表値からの算出・推測値なし") }}
+  {{ ui.section_head("compare-title", "相場比較・費用試算（一次データ算出）", "実質負担額＆5年維持費クイック試算・推測値なし") }}
   <div class="surface">
-    {% if insights.has_metrics %}
+    {% if ins_has_metrics %}
     <dl class="facts">
-      {% if insights.floor_unit_text %}
-      <div class="row"><dt>延床面積単価</dt><dd>{{ insights.floor_unit_text }} <span class="meta">（価格÷延床面積）</span></dd></div>
+      {% if ins_floor_unit %}
+      <div class="row"><dt>延床面積単価</dt><dd>{{ ins_floor_unit }}</dd></div>
       {% endif %}
-      {% if insights.land_unit_text %}
-      <div class="row"><dt>土地面積単価</dt><dd>{{ insights.land_unit_text }} <span class="meta">（価格÷土地面積）</span></dd></div>
+      {% if ins_land_unit %}
+      <div class="row"><dt>土地面積単価</dt><dd>{{ ins_land_unit }}</dd></div>
       {% endif %}
-      {% if insights.muni_comparison_text %}
-      <div class="row"><dt>市町村内比較</dt><dd>{{ insights.muni_comparison_text }}</dd></div>
+      {% if ins_muni_cmp %}
+      <div class="row"><dt>市町村内比較</dt><dd>{{ ins_muni_cmp }}</dd></div>
       {% endif %}
-      {% if insights.pref_comparison_text %}
-      <div class="row"><dt>都道府県内比較</dt><dd>{{ insights.pref_comparison_text }}</dd></div>
+      {% if ins_pref_cmp %}
+      <div class="row"><dt>都道府県内比較</dt><dd>{{ ins_pref_cmp }}</dd></div>
       {% endif %}
-      {% if insights.max_sub_cap_text %}
-      <div class="row"><dt>補助上限の目安</dt><dd>最大 {{ insights.max_sub_cap_text }}（{{ insights.max_sub_name }}）{% if insights.net_after_sub_text %} ／ 単純控除後の参考額 {{ insights.net_after_sub_text }}{% endif %} <span class="meta">※対象要件・併用可否は自治体要綱で要確認</span></dd></div>
+      {% if ins_sub_cap %}
+      <div class="row"><dt>補助上限の目安</dt><dd>最大 {{ ins_sub_cap }}（{{ ins_sub_name }}）{% if ins_net_after_sub %} ／ 単純控除後の参考額 {{ ins_net_after_sub }}{% endif %}</dd></div>
       {% endif %}
     </dl>
     {% endif %}
-    <p class="meta" style="margin-top:12px">
-      {% if insights.sim_url %}<a href="{{ insights.sim_url }}">{{ muni.name }}の実質負担額・近隣市町村比較シミュレーターへ</a> ／ {% endif %}
-      <a href="{{ insights.land_tax_url }}">固定資産税・土地活用10年収支シミュレーター（{{ muni.prefecture }}）へ</a>
-    </p>
+
+    <div class="ls-sim{% if not ins_has_metrics %} is-standalone{% endif %}" data-listing-quick-sim data-price-source="{{ 'primary' if has_numeric_price else 'none' }}" data-initial-price-yen="{{ row_price_yen|int if has_numeric_price else '' }}" data-sub-cap-text="{{ ins_sub_cap or '' }}">
+      <div class="ls-sim-result" aria-live="polite">
+        {% if has_numeric_price %}
+        <span class="ls-sim-k" data-ls-result-label>実質負担額の目安（初期値: 一次抽出価格）</span>
+        <span class="ls-sim-v" data-ls-net>{{ row_price_yen|yen }}</span>
+        <span class="ls-sim-formula" data-ls-formula>物件価格 {{ row_price_yen|yen }} ＋ 任意改修費 0円 − 補助金 0円</span>
+        {% else %}
+        <span class="ls-sim-k" data-ls-result-label>実質負担額の目安（価格未定・任意入力）</span>
+        <span class="ls-sim-v" data-ls-net>価格を選択または入力</span>
+        <span class="ls-sim-formula" data-ls-formula>価格未定・応相談のため推測値は入れていません。{% if ins_sub_cap %}補助上限の目安: 最大 {{ ins_sub_cap }}{% endif %}</span>
+        {% endif %}
+        <span class="ls-sim-maint" data-ls-maint>5年維持費目安: 任意選択（0円）</span>
+      </div>
+
+      <div class="ls-sim-grid">
+        <div class="ls-sim-field">
+          {% if has_numeric_price %}
+          <label for="ls-sim-price">物件価格（一次抽出値: {{ row_price_yen|yen }}）※万円</label>
+          <input id="ls-sim-price" type="number" min="0" max="50000" step="10" value="{{ init_price_man }}" inputmode="numeric">
+          {% else %}
+          <label for="ls-sim-price">物件価格（万円・未定のため空欄）</label>
+          <input id="ls-sim-price" type="number" min="0" max="50000" step="10" value="" placeholder="価格を入力（万円）" inputmode="numeric">
+          <div class="ls-sim-chips" role="group" aria-label="物件価格プリセット">
+            <button type="button" class="ls-sim-chip" data-ls-price-man="100" aria-pressed="false">100万円</button>
+            <button type="button" class="ls-sim-chip" data-ls-price-man="300" aria-pressed="false">300万円</button>
+            <button type="button" class="ls-sim-chip" data-ls-price-man="500" aria-pressed="false">500万円</button>
+            <button type="button" class="ls-sim-chip" data-ls-price-man="800" aria-pressed="false">800万円</button>
+            <button type="button" class="ls-sim-chip" data-ls-price-man="1000" aria-pressed="false">1,000万円</button>
+            <button type="button" class="ls-sim-chip" data-ls-price-clear aria-pressed="false">クリア</button>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="ls-sim-field">
+          <span class="ls-sim-label">改修費目安プリセット（任意・初期0円）</span>
+          <div class="ls-sim-chips" role="group" aria-label="改修費目安プリセット">
+            <button type="button" class="ls-sim-chip" data-ls-reno-man="0" aria-pressed="true">0円</button>
+            <button type="button" class="ls-sim-chip" data-ls-reno-man="100" aria-pressed="false">+100万円</button>
+            <button type="button" class="ls-sim-chip" data-ls-reno-man="300" aria-pressed="false">+300万円</button>
+            <button type="button" class="ls-sim-chip" data-ls-reno-man="500" aria-pressed="false">+500万円</button>
+          </div>
+        </div>
+      </div>
+
+      {% if ins_sub_cap %}
+      <label class="ls-sim-check" for="ls-sim-apply-sub">
+        <input id="ls-sim-apply-sub" type="checkbox">
+        <span><strong>{{ ins_sub_name }}</strong> 上限 {{ ins_sub_cap }} を控除目安に反映 <span class="meta">※対象要件・併用可否は自治体要綱で要確認</span></span>
+      </label>
+      {% else %}
+      <p class="meta" style="margin:0">補助上限: 公式要確認（0円で試算）</p>
+      {% endif %}
+
+      <div class="ls-sim-field">
+        <span class="ls-sim-label">5年維持費目安プリセット（任意・初期0円）</span>
+        <div class="ls-sim-chips" role="group" aria-label="5年維持費目安プリセット">
+          <button type="button" class="ls-sim-chip" data-ls-maint-year="0" aria-pressed="true">選択なし（0円）</button>
+          <button type="button" class="ls-sim-chip" data-ls-maint-year="5" aria-pressed="false">年5万円（5年25万円）</button>
+          <button type="button" class="ls-sim-chip" data-ls-maint-year="10" aria-pressed="false">年10万円（5年50万円）</button>
+          <button type="button" class="ls-sim-chip" data-ls-maint-year="15" aria-pressed="false">年15万円（5年75万円）</button>
+        </div>
+      </div>
+
+      <div class="ls-sim-actions">
+        {% if resolved_sim_url %}
+        <a class="btn btn-secondary" data-ls-sim-link data-base-href="{{ resolved_sim_url }}" href="{{ sim_href }}">{{ muni_name }}の実質負担額シミュレーター（詳細）</a>
+        {% endif %}
+        <a class="btn btn-ghost" data-ls-tax-link data-base-href="{{ base_land_tax_url }}" href="{{ land_tax_href }}">固定資産税・5年/10年維持費を試算（{{ muni_pref }}）</a>
+      </div>
+    </div>
   </div>
 </section>
-{% endif %}
 
-{% if peers %}
 <section class="section" aria-labelledby="peers-title">
-  {{ ui.section_head("peers-title", muni.name ~ "で公開中の他の物件", "同一自治体内の比較") }}
+  {{ ui.section_head("peers-title", muni_pref ~ "の空き家在庫比較・近隣回遊", "実在在庫数・最低価格（一次データ）") }}
+  {% if peers %}
+  <p class="ls-subhead">{{ muni_name }}で公開中の他の物件</p>
   <ul class="lcards">
     {% for p in peers %}{{ ui.listing_item(p, subsidy=false, show_updated=false) }}{% endfor %}
   </ul>
+  {% endif %}
+
+  <div class="surface ls-recirc{% if not peers %} is-tight{% endif %}" data-pref-inventory-nav data-pref-slug="{{ muni_pref_slug }}" data-muni-path="{{ norm_muni_path }}" data-current-url="{{ current_listing_url }}" data-price-yen="{{ row_price_yen|int if has_numeric_price else '' }}" data-exclude-urls="{{ peer_urls_ns.list|join(',') }}">
+    <p class="ls-nav-row">
+      {% if muni_path %}<a href="/{{ muni_path }}">{{ muni_name }}の物件一覧</a> ／ {% endif %}
+      {% if muni_pref_slug %}<a href="/{{ muni_pref_slug }}/">{{ muni_pref }}の空き家一覧</a> ／ {% endif %}
+      <a href="{{ safe_owners_url }}">{{ muni_pref }}の補助制度一覧</a>
+      {% if resolved_sim_url %} ／ <a href="{{ resolved_sim_url }}">{{ muni_name }}の費用試算</a>{% elif has_sim_hub and muni_pref_slug %} ／ <a href="/simulation/#sim-pref-{{ muni_pref_slug }}">{{ muni_pref }}の費用試算・比較</a>{% endif %}
+    </p>
+
+    <div data-pref-muni-wrap hidden>
+      <p class="ls-subhead">{{ muni_pref }}内で公開中の他市町村（実在在庫数・有償最安）</p>
+      <ul class="ls-muni-links" data-pref-muni-list></ul>
+    </div>
+
+    <div data-pref-near-wrap hidden>
+      <p class="ls-subhead">{% if has_numeric_price %}{{ muni_pref }}内の近隣価格帯の空き家{% else %}{{ muni_pref }}内の公開中物件（最安・新着）{% endif %}</p>
+      <ul class="ls-peer-mini" data-pref-near-listings></ul>
+    </div>
+
+    {% if opp_ns.items %}
+    <div class="ls-opp-bar">
+      <p class="ls-subhead">全国の注目自治体で在庫比較</p>
+      <ul class="ls-opp-links" data-opportunity-nav>
+        {% for o in opp_ns.items %}
+        <li><a class="ls-muni-chip" href="{{ o.url }}" data-opp-code="{{ o.code }}">{{ o.pref }} {{ o.name }}<span class="n" data-opp-count></span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
 </section>
-{% endif %}
 
 </div>{# main-col #}
 
-{% if map %}
+{% if safe_map %}
 <section class="map-block" aria-labelledby="map-title">
   <h2 id="map-title" class="side-h">位置</h2>
   <p class="meta">所在地の記載から検索。番地は掲載していません</p>
-  {{ map|embed }}
+  {{ safe_map|embed }}
 </section>
 {% endif %}
 
 <div class="side-rest">
   <section class="window-card" aria-labelledby="contact-title">
-    <p class="k" id="contact-title">{{ muni.name }}の相談窓口</p>
+    <p class="k" id="contact-title">{{ muni_name }}の相談窓口</p>
     {# 電話番号は持っている市町村だけ出す。今は 0 件なので、実際には公式サイトへの導線だけが出る。
        PII 検査（描画後のページも対象）で許可されていない番号はビルドが止まるため、
        data/reference/municipal_phones.json に登録された番号に限る #}
     {% if muni_contact %}<p class="tel">{{ muni_contact }}</p>{% endif %}
     <dl>
-      <dt>担当</dt><dd>{{ muni.name }}（{{ muni_bank_label }}の運営）</dd>
-      <dt>申込み</dt><dd>物件の内覧・申込みは自治体の窓口で受け付けています</dd>
+      <dt>担当</dt><dd>{{ muni_name }}（{{ muni_bank_label }}の運営）</dd>
     </dl>
-    {{ ui.ext_link(muni_official_url, muni.name ~ "の公式サイトで窓口を確認する", "btn btn-ghost") }}
+    {% if muni_official_url %}{{ ui.ext_link(muni_official_url, muni_name ~ "の公式サイトで窓口を確認する", "btn btn-ghost") }}{% endif %}
   </section>
 
   {# 物件ページは購入・入居を検討する人が読むページなので広告は置かない（ADR 0010）。
      広告リンクが無いので広告表記も出さない。所有者向けの導線は /owners/ に集約する #}
-  <a class="owner-cta" href="{{ owners_url }}">
+  <a class="owner-cta" href="{{ safe_owners_url }}">
     <span class="owner-cta-body">
       <span class="k">{{ ui.icon("home") }}所有者の方へ</span>
-      <span class="t">{{ muni.name }}に空き家をお持ちですか</span>
-      <span class="s">売る・貸す・解体する選択肢と、{{ muni.prefecture }}の補助制度・相談先をまとめています</span>
+      <span class="t">{{ muni_name }}に空き家をお持ちですか</span>
+      <span class="s">売却・賃貸・解体と{{ muni_pref }}の補助制度・相談先</span>
     </span>
     <span class="owner-cta-action">相談先・手順を見る{{ ui.icon("arrow") }}</span>
   </a>
@@ -194,4 +357,329 @@
 </div>{# layout #}
 
 <p class="meta provenance" data-sitemill-volatile>取得日時: {{ fetched_at }}{% if ext_model %} ／ 抽出: {{ ext_model }}（引用の検証と数値化はプログラムで実施）{% endif %}</p>
+
+<script>
+(function () {
+  "use strict";
+  function fmtYen(n) {
+    var r = Math.round(n);
+    if (r <= 0) return "0円";
+    var man = Math.floor(r / 10000), rem = r % 10000;
+    if (man >= 1 && rem === 0) return man.toLocaleString("ja-JP") + "万円";
+    if (r >= 10000) return (Math.round(r / 1000) / 10).toLocaleString("ja-JP") + "万円";
+    return r.toLocaleString("ja-JP") + "円";
+  }
+  function parseYenText(txt) {
+    if (!txt) return 0;
+    var s = String(txt).replace(/,/g, "").replace(/\s+/g, "");
+    var total = 0, matched = false;
+    var mOku = s.match(/(\d+(?:\.\d+)?)億/);
+    if (mOku) { total += parseFloat(mOku[1]) * 100000000; matched = true; }
+    var mMan = s.match(/(\d+(?:\.\d+)?)万/);
+    if (mMan) { total += parseFloat(mMan[1]) * 10000; matched = true; }
+    var mSen = s.match(/(\d+(?:\.\d+)?)千/);
+    if (mSen) { total += parseFloat(mSen[1]) * 1000; matched = true; }
+    if (!matched) {
+      var mYen = s.match(/(\d+(?:\.\d+)?)円/);
+      if (mYen) { total += parseFloat(mYen[1]); matched = true; }
+    }
+    return matched && isFinite(total) ? Math.round(total) : 0;
+  }
+  function buildUrlWithParams(baseHref, params, hash) {
+    try {
+      var u = new URL(baseHref, window.location.origin);
+      Object.keys(params).forEach(function (k) {
+        var v = params[k];
+        if (v === null || v === undefined || v === "") u.searchParams.delete(k);
+        else u.searchParams.set(k, String(v));
+      });
+      u.hash = hash || "";
+      return u.pathname + u.search + u.hash;
+    } catch (e) {
+      return baseHref;
+    }
+  }
+
+  try {
+    var sim = document.querySelector("[data-listing-quick-sim]");
+    if (sim) {
+      var priceSource = sim.getAttribute("data-price-source") || "none";
+      var subCapYen = parseYenText(sim.getAttribute("data-sub-cap-text") || "");
+      var priceInput = document.getElementById("ls-sim-price");
+      var subCheck = document.getElementById("ls-sim-apply-sub");
+      var lblEl = sim.querySelector("[data-ls-result-label]");
+      var netEl = sim.querySelector("[data-ls-net]");
+      var formulaEl = sim.querySelector("[data-ls-formula]");
+      var maintEl = sim.querySelector("[data-ls-maint]");
+      var simLink = sim.querySelector("[data-ls-sim-link]");
+      var taxLink = sim.querySelector("[data-ls-tax-link]");
+      var priceChips = Array.prototype.slice.call(sim.querySelectorAll("[data-ls-price-man]"));
+      var priceClear = sim.querySelector("[data-ls-price-clear]");
+      var renoChips = Array.prototype.slice.call(sim.querySelectorAll("[data-ls-reno-man]"));
+      var maintChips = Array.prototype.slice.call(sim.querySelectorAll("[data-ls-maint-year]"));
+      var renoMan = 0, maintYearMan = 0;
+
+      function currentPriceMan() {
+        if (!priceInput) return null;
+        var raw = String(priceInput.value || "").trim();
+        if (raw === "") return null;
+        var n = parseFloat(raw);
+        return isFinite(n) && n >= 0 ? n : null;
+      }
+
+      function recalc() {
+        var pMan = currentPriceMan();
+        var renoYen = Math.round(renoMan * 10000);
+        var applySub = Boolean(subCheck && subCheck.checked && subCapYen > 0);
+        var subYen = applySub ? subCapYen : 0;
+        var maint5Man = Math.round(maintYearMan * 5);
+        var maint5Yen = maint5Man * 10000;
+
+        priceChips.forEach(function (btn) {
+          var v = parseFloat(btn.getAttribute("data-ls-price-man") || "");
+          btn.setAttribute("aria-pressed", String(pMan !== null && pMan === v));
+        });
+        renoChips.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", String(parseInt(btn.getAttribute("data-ls-reno-man") || "0", 10) === renoMan));
+        });
+        maintChips.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", String(parseInt(btn.getAttribute("data-ls-maint-year") || "0", 10) === maintYearMan));
+        });
+
+        if (pMan === null) {
+          if (lblEl) lblEl.textContent = "実質負担額の目安（価格未定・任意入力）";
+          if (netEl) netEl.textContent = "価格を選択または入力";
+          if (formulaEl) {
+            formulaEl.textContent = "価格未定・応相談のため推測値は入れていません。" + (subCapYen > 0 ? "補助上限の目安: 最大 " + fmtYen(subCapYen) : "");
+          }
+          if (maintEl) {
+            maintEl.textContent = maint5Yen > 0
+              ? "5年維持費目安: " + fmtYen(maint5Yen) + "（年" + maintYearMan + "万円×5年）"
+              : "5年維持費目安: 任意選択（0円）";
+          }
+        } else {
+          var priceYen = Math.round(pMan * 10000);
+          var netYen = Math.max(0, priceYen + renoYen - subYen);
+          if (lblEl) {
+            lblEl.textContent = priceSource === "primary"
+              ? "実質負担額の目安（初期値: 一次抽出価格）"
+              : "実質負担額の目安（任意入力の試算）";
+          }
+          if (netEl) netEl.textContent = fmtYen(netYen);
+          if (formulaEl) {
+            formulaEl.textContent = "物件価格 " + fmtYen(priceYen) + " ＋ 任意改修費 " + fmtYen(renoYen) + " − 補助金 " + fmtYen(subYen);
+          }
+          if (maintEl) {
+            maintEl.textContent = maint5Yen > 0
+              ? "5年維持費目安: " + fmtYen(maint5Yen) + " ／ 取得＋5年合計目安: " + fmtYen(netYen + maint5Yen)
+              : "5年維持費目安: 任意選択（0円）";
+          }
+        }
+
+        if (simLink) {
+          var simBase = simLink.getAttribute("data-base-href") || simLink.getAttribute("href") || "";
+          if (simBase) {
+            simLink.setAttribute("href", buildUrlWithParams(simBase, {
+              price: pMan !== null ? Math.round(pMan) : null,
+              reno: renoMan > 0 ? renoMan : null
+            }, "#sim-title"));
+          }
+        }
+        if (taxLink) {
+          var taxBase = taxLink.getAttribute("data-base-href") || taxLink.getAttribute("href") || "";
+          if (taxBase) {
+            taxLink.setAttribute("href", buildUrlWithParams(taxBase, {
+              price: pMan !== null ? Math.round(pMan) : null,
+              reno: renoMan > 0 ? renoMan : null,
+              maint: maintYearMan > 0 ? maintYearMan : null
+            }, "#tax-sim"));
+          }
+        }
+      }
+
+      if (priceInput) {
+        priceInput.addEventListener("input", recalc);
+        priceInput.addEventListener("change", recalc);
+      }
+      if (subCheck) subCheck.addEventListener("change", recalc);
+      priceChips.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (priceInput) priceInput.value = btn.getAttribute("data-ls-price-man") || "";
+          recalc();
+        });
+      });
+      if (priceClear) {
+        priceClear.addEventListener("click", function () {
+          if (priceInput) priceInput.value = "";
+          recalc();
+        });
+      }
+      renoChips.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          renoMan = parseInt(btn.getAttribute("data-ls-reno-man") || "0", 10) || 0;
+          recalc();
+        });
+      });
+      maintChips.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          maintYearMan = parseInt(btn.getAttribute("data-ls-maint-year") || "0", 10) || 0;
+          recalc();
+        });
+      });
+      recalc();
+    }
+  } catch (e) {}
+
+  try {
+    var nav = document.querySelector("[data-pref-inventory-nav]");
+    if (nav && window.fetch) {
+      var prefSlug = nav.getAttribute("data-pref-slug") || "";
+      var muniPath = nav.getAttribute("data-muni-path") || "";
+      var currentUrl = nav.getAttribute("data-current-url") || "";
+      var excludeRaw = nav.getAttribute("data-exclude-urls") || "";
+      var excludeSet = {};
+      if (currentUrl) excludeSet[currentUrl] = true;
+      excludeRaw.split(",").forEach(function (u) { if (u) excludeSet[u] = true; });
+      var targetPriceRaw = nav.getAttribute("data-price-yen") || "";
+      var targetPrice = targetPriceRaw !== "" ? parseInt(targetPriceRaw, 10) : NaN;
+
+      if (prefSlug) {
+        fetch("/search/" + encodeURIComponent(prefSlug) + ".json", { cache: "no-cache" })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (rows) {
+            if (!Array.isArray(rows) || !rows.length) return;
+            var muniMap = {};
+            rows.forEach(function (r) {
+              if (!r || !r.url || !r.muni) return;
+              var parts = String(r.url).split("/").filter(Boolean);
+              if (parts.length < 2) return;
+              var mp = "/" + parts[0] + "/" + parts[1] + "/";
+              var entry = muniMap[mp];
+              if (!entry) {
+                entry = { name: r.muni, path: mp, count: 0, minPaid: null, freeCount: 0 };
+                muniMap[mp] = entry;
+              }
+              entry.count += 1;
+              if (typeof r.price === "number" && r.price > 0) {
+                if (entry.minPaid === null || r.price < entry.minPaid) entry.minPaid = r.price;
+              } else if (r.price === 0) {
+                entry.freeCount += 1;
+              }
+            });
+
+            var muniListEl = nav.querySelector("[data-pref-muni-list]");
+            var muniWrapEl = nav.querySelector("[data-pref-muni-wrap]");
+            if (muniListEl && muniWrapEl) {
+              var otherMunis = Object.keys(muniMap)
+                .map(function (k) { return muniMap[k]; })
+                .filter(function (m) { return m.path !== muniPath; })
+                .sort(function (a, b) { return (b.count - a.count) || a.name.localeCompare(b.name, "ja"); })
+                .slice(0, 6);
+              if (otherMunis.length) {
+                otherMunis.forEach(function (m) {
+                  var li = document.createElement("li");
+                  var a = document.createElement("a");
+                  a.className = "ls-muni-chip";
+                  a.href = m.path;
+                  a.appendChild(document.createTextNode(m.name + " "));
+                  var nSpan = document.createElement("span");
+                  nSpan.className = "n";
+                  nSpan.textContent = m.count.toLocaleString("ja-JP") + "件";
+                  a.appendChild(nSpan);
+                  if (m.minPaid !== null) {
+                    var pSpan = document.createElement("span");
+                    pSpan.className = "p";
+                    pSpan.textContent = "最安 " + fmtYen(m.minPaid) + "〜";
+                    a.appendChild(pSpan);
+                  } else if (m.freeCount > 0) {
+                    var fSpan = document.createElement("span");
+                    fSpan.className = "p";
+                    fSpan.textContent = "無償 " + m.freeCount + "件";
+                    a.appendChild(fSpan);
+                  }
+                  li.appendChild(a);
+                  muniListEl.appendChild(li);
+                });
+                muniWrapEl.hidden = false;
+              }
+            }
+
+            var nearListEl = nav.querySelector("[data-pref-near-listings]");
+            var nearWrapEl = nav.querySelector("[data-pref-near-wrap]");
+            if (nearListEl && nearWrapEl) {
+              var candidates = rows.filter(function (r) {
+                if (!r || !r.url || excludeSet[r.url]) return false;
+                return true;
+              });
+              candidates.sort(function (a, b) {
+                var aDiffMuni = muniPath && String(a.url).indexOf(muniPath) !== 0 ? 0 : 1;
+                var bDiffMuni = muniPath && String(b.url).indexOf(muniPath) !== 0 ? 0 : 1;
+                var aPaid = typeof a.price === "number" && a.price > 0;
+                var bPaid = typeof b.price === "number" && b.price > 0;
+                if (!isNaN(targetPrice) && targetPrice > 0) {
+                  if (aPaid !== bPaid) return aPaid ? -1 : 1;
+                  if (aPaid && bPaid) {
+                    var da = Math.abs(a.price - targetPrice), db = Math.abs(b.price - targetPrice);
+                    if (da !== db) return da - db;
+                  }
+                  return aDiffMuni - bDiffMuni;
+                }
+                if (aPaid !== bPaid) return aPaid ? -1 : 1;
+                if (aDiffMuni !== bDiffMuni) return aDiffMuni - bDiffMuni;
+                return aPaid && bPaid ? a.price - b.price : String(b.updated || "").localeCompare(String(a.updated || ""));
+              });
+              var picked = candidates.slice(0, 4);
+              if (picked.length) {
+                picked.forEach(function (r) {
+                  var li = document.createElement("li");
+                  var a = document.createElement("a");
+                  a.href = r.url;
+                  var tSpan = document.createElement("span");
+                  tSpan.className = "t";
+                  tSpan.textContent = r.title || (r.muni + " 物件 " + (r.no || ""));
+                  var mSpan = document.createElement("span");
+                  mSpan.className = "m";
+                  mSpan.appendChild(document.createTextNode(r.price_text || "記載なし"));
+                  var sm = document.createElement("small");
+                  sm.textContent = r.muni + (r.deal_label ? "・" + r.deal_label : "");
+                  mSpan.appendChild(sm);
+                  a.appendChild(tSpan);
+                  a.appendChild(mSpan);
+                  li.appendChild(a);
+                  nearListEl.appendChild(li);
+                });
+                nearWrapEl.hidden = false;
+              }
+            }
+          })
+          .catch(function () {});
+      }
+
+      var oppNav = nav.querySelector("[data-opportunity-nav]");
+      if (oppNav) {
+        fetch("/search/index.json", { cache: "no-cache" })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (data) {
+            if (!data || !Array.isArray(data.prefectures)) return;
+            var counts = {};
+            data.prefectures.forEach(function (p) {
+              if (!p || !Array.isArray(p.municipalities)) return;
+              p.municipalities.forEach(function (m) {
+                if (m && m.code && typeof m.count === "number") counts[m.code] = m.count;
+              });
+            });
+            Array.prototype.slice.call(oppNav.querySelectorAll("[data-opp-code]")).forEach(function (a) {
+              var code = a.getAttribute("data-opp-code") || "";
+              var span = a.querySelector("[data-opp-count]");
+              if (span && counts[code] > 0) {
+                span.textContent = counts[code].toLocaleString("ja-JP") + "件";
+              }
+            });
+          })
+          .catch(function () {});
+      }
+    }
+  } catch (e) {}
+})();
+</script>
 {% endblock %}
