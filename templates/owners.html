@@ -12,7 +12,7 @@
   <div class="container hero-inner">
     <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li>所有者の方へ</li></ol></nav>
     <h1>相続した空き家、どうする？</h1>
-    <p class="note">都道府県別の補助制度・実在在庫の横断比較と窓口</p>
+    <p class="note">5年維持費試算・都道府県別の補助制度と相談窓口</p>
   </div>
 </div>
 {% endblock %}
@@ -33,15 +33,27 @@
 {# 広告表記は本文の冒頭（ファーストビュー）に置く。ad_check.py が位置を検査する #}
 {{ ui.ad_notice(ad_offers) }}
 <p class="meta page-note">全国 {{ subsidy_total|number }} 件の補助制度を都道府県別に比較。{% if has_sim_hub %}<a href="/simulation/">実質負担額試算</a>・{% endif %}<a href="/land-tax/">固定資産税・土地活用試算</a>も利用可。個別相談は各自治体窓口へ。</p>
-<div class="cta" style="margin-top:14px">
-  <div class="split">
+
+<section class="surface ls-sim is-standalone" data-owners-quick-calc aria-label="5年間維持費クイック試算" style="margin-top:12px;">
+  <div class="ls-sim-result" aria-live="polite">
     <div>
-      <strong>{{ ui.icon("yen") }} 固定資産税・土地活用 10年収支シミュレーター</strong>
-      <p class="meta" style="margin:4px 0 0">住宅用地特例（1/6）解除による増税リスクと、解体・改修補助金を反映した10年収支を都道府県別に比較できます。</p>
+      <div class="ls-sim-k">5年間 維持費の目安（特例あり・仮入力値）</div>
+      <div class="ls-sim-maint" data-oq-detail>年間税額 58,833円＋管理費 60,000円 ／ 特例解除時の5年増税差 +428,335円</div>
     </div>
-    <a class="btn btn-primary" href="/land-tax/">試算する{{ ui.icon("arrow") }}</a>
+    <div class="ls-sim-v" data-oq-5y>594,165円</div>
   </div>
-</div>
+  <div class="ls-sim-chips" role="group" aria-label="試算用の仮入力プリセット">
+    <button type="button" class="ls-sim-chip" data-oq-preset="standard" aria-pressed="true">地方標準 1,000万円</button>
+    <button type="button" class="ls-sim-chip" data-oq-preset="compact" aria-pressed="false">コンパクト 400万円</button>
+    <button type="button" class="ls-sim-chip" data-oq-preset="wide" aria-pressed="false">広め敷地 1,200万円</button>
+  </div>
+  <p class="meta" style="margin:0;font-size:.82rem;">※初期値は試算用の仮入力値（自由に変更可能）です。特定自治体の公式相場ではありません。</p>
+  <div class="ls-sim-actions">
+    <a class="btn btn-primary" href="/land-tax/">固定資産税・土地活用 10年収支シミュレーター{{ ui.icon("arrow") }}</a>
+    <a class="btn btn-secondary" href="#offers-title">査定・解体・片付け相談先</a>
+    <a class="btn btn-secondary" href="#subsidy-title">都道府県別の補助×在庫比較</a>
+  </div>
+</section>
 
 <section class="section" aria-labelledby="offers-title">
   {{ ui.section_head("offers-title", "相談先", "「広告」は提携先リンク・未提携は準備中") }}
@@ -90,6 +102,18 @@
     {% set opp_ns.items = opp_ns.items + [item] %}
   {% endif %}
 {% endfor %}
+{% set leak_defs = [
+  {"pref": "miyazaki", "pref_name": "宮崎県", "code": "453838", "name": "綾町", "url": "/miyazaki/453838/"},
+  {"pref": "tokyo", "pref_name": "東京都", "code": "132284", "name": "あきる野市", "url": "/tokyo/132284/"},
+  {"pref": "kanagawa", "pref_name": "神奈川県", "code": "142042", "name": "鎌倉市", "url": "/kanagawa/142042/"},
+  {"pref": "okinawa", "pref_name": "沖縄県", "code": "472140", "name": "宮古島市", "url": "/okinawa/472140/"}
+] %}
+{% set leak_ns = namespace(items=[]) %}
+{% for item in leak_defs %}
+  {% if item.pref in pref_slugs_ns.list %}
+    {% set leak_ns.items = leak_ns.items + [item] %}
+  {% endif %}
+{% endfor %}
 
 <section class="section" aria-labelledby="subsidy-title">
   <style>
@@ -115,6 +139,18 @@
     <li>
       <a href="{{ item.url }}" data-opp-code="{{ item.code }}" data-opp-pref="{{ item.pref }}">{{ item.pref_name }} {{ item.name }}<span class="n" data-opp-count>補助{{ pref_subs_ns.map.get(item.pref, 0)|number }}件(県)</span></a>
       {% if has_sim_hub and item.sim %}<a href="{{ item.sim }}">試算</a>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if leak_ns.items %}
+  <p class="group-head">県内比較でよく見られる自治体<b>{{ leak_ns.items|length }}</b></p>
+  <ul class="muni-chips" data-leak-links>
+    {% for item in leak_ns.items %}
+    <li>
+      <a href="{{ item.url }}">{{ item.pref_name }} {{ item.name }}</a>
+      <a href="/{{ item.pref }}/">県内物件</a>
     </li>
     {% endfor %}
   </ul>
@@ -155,7 +191,7 @@
           <th scope="row"><a href="/owners/{{ p_slug }}/">{{ p_name }}</a></th>
           <td class="num">{{ p_subs|number }}件{% if p_munis %}（{{ p_munis|number }}市町村）{% endif %}</td>
           <td class="num"><span data-pref-count>—</span></td>
-          <td><a href="/{{ p_slug }}/">物件一覧</a>{% if p_sim_url %} ／ <a href="{{ p_sim_url }}">試算</a>{% elif has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ p_slug }}">試算</a>{% endif %}</td>
+          <td><a href="/{{ p_slug }}/">物件一覧</a> ／ <a href="/land-tax/?pref={{ p_slug }}#tax-sim">維持費試算</a>{% if p_sim_url %} ／ <a href="{{ p_sim_url }}">試算</a>{% elif has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ p_slug }}">試算</a>{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -174,6 +210,46 @@
   <script>
   (function () {
     "use strict";
+    var OQ_PRESETS = {
+      standard: { landM2: 200, landEval: 10000000, floorM2: 100, houseEval: 1500000, maint: 60000 },
+      compact: { landM2: 150, landEval: 4000000, floorM2: 80, houseEval: 800000, maint: 40000 },
+      wide: { landM2: 350, landEval: 12000000, floorM2: 120, houseEval: 2000000, maint: 80000 }
+    };
+    var oqChips = Array.prototype.slice.call(document.querySelectorAll("[data-oq-preset]"));
+    var oq5y = document.querySelector("[data-oq-5y]");
+    var oqDetail = document.querySelector("[data-oq-detail]");
+    function fmtYen(n) {
+      var r = Math.round(n);
+      if (r === 0) return "0円";
+      return Math.abs(r).toLocaleString("ja-JP") + "円";
+    }
+    function applyOq(key) {
+      var p = OQ_PRESETS[key];
+      if (!p || !oq5y || !oqDetail) return;
+      var resM2 = Math.min(p.landM2, 10 * p.floorM2);
+      var smallM2 = Math.min(resM2, 200);
+      var genM2 = Math.max(0, resM2 - 200);
+      var nonResM2 = Math.max(0, p.landM2 - resM2);
+      var fRatio = (smallM2 / p.landM2) / 6 + (genM2 / p.landM2) / 3 + (nonResM2 / p.landM2) * 0.7;
+      var cRatio = (smallM2 / p.landM2) / 3 + (genM2 / p.landM2) * (2 / 3) + (nonResM2 / p.landM2) * 0.7;
+      var landRes = Math.floor(p.landEval * fRatio * 0.014 + 1e-6) + Math.floor(p.landEval * cRatio * 0.003 + 1e-6);
+      var landVac = Math.floor(p.landEval * 0.7 * 0.014 + 1e-6) + Math.floor(p.landEval * 0.7 * 0.003 + 1e-6);
+      var houseTax = Math.floor(p.houseEval * 0.017 + 1e-6);
+      var annualTax = landRes + houseTax;
+      var total5y = (annualTax + p.maint) * 5;
+      var diff5y = (landVac - landRes) * 5;
+      oq5y.textContent = fmtYen(total5y);
+      oqDetail.textContent = "年間税額 " + fmtYen(annualTax) + "＋管理費 " + fmtYen(p.maint) + " ／ 特例解除時の5年増税差 +" + fmtYen(diff5y);
+    }
+    oqChips.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-oq-preset");
+        oqChips.forEach(function (c) { c.setAttribute("aria-pressed", String(c === btn)); });
+        applyOq(key);
+      });
+    });
+    if (oq5y) applyOq("standard");
+
     var table = document.querySelector("[data-nat-sub-table]");
     if (!table || !table.tBodies[0]) return;
     var tbody = table.tBodies[0];
@@ -272,11 +348,16 @@
 <section class="section" aria-labelledby="options-title">
   {{ ui.section_head("options-title", "6 つの選択肢") }}
   <div class="surface">
-    <figure class="diagram">
-      <div class="diagram-mobile">{% include "partials/flow_options_mobile.svg" %}</div>
-      <div class="diagram-desktop">{% include "partials/flow_options_desktop.svg" %}</div>
-      <figcaption>自動生成の図解（SVG）。目安であり個別の状況で変わります。</figcaption>
-    </figure>
+    <details class="fold">
+      <summary>6つの選択肢の図解を見る（自動生成SVG）</summary>
+      <div class="fold-body">
+        <figure class="diagram">
+          <div class="diagram-mobile">{% include "partials/flow_options_mobile.svg" %}</div>
+          <div class="diagram-desktop">{% include "partials/flow_options_desktop.svg" %}</div>
+          <figcaption>自動生成の図解（SVG）。目安であり個別の状況で変わります。</figcaption>
+        </figure>
+      </div>
+    </details>
     {{ ui.offer_slot(cleanup_offers, "owners-cleanup", "片づけ・残置物撤去・遺品整理の相談先") }}
     {{ ui.offer_slot(reno_offers, "owners-renovation", "住む・貸すための改修の相談先") }}
   </div>
@@ -284,13 +365,23 @@
 
 <section class="section" aria-labelledby="flow-sale-title">
   {{ ui.section_head("flow-sale-title", "売却・賃貸までの流れ") }}
-  <div class="chart-card">{{ flow_sale|chart }}</div>
+  <details class="fold">
+    <summary>売却・賃貸の手順図を見る</summary>
+    <div class="fold-body">
+      <div class="chart-card">{{ flow_sale|chart }}</div>
+    </div>
+  </details>
   {{ ui.offer_slot(flow_sale_offers, "owners-flow-sale", "査定・相談（複数社）の段階で利用可。空き家バンク登録と併用できます。") }}
 </section>
 
 <section class="section" aria-labelledby="flow-demo-title">
   {{ ui.section_head("flow-demo-title", "解体までの流れ") }}
-  <div class="chart-card">{{ flow_demolition|chart }}</div>
+  <details class="fold">
+    <summary>解体の手順図を見る</summary>
+    <div class="fold-body">
+      <div class="chart-card">{{ flow_demolition|chart }}</div>
+    </div>
+  </details>
   {{ ui.offer_slot(flow_demo_offers, "owners-flow-demolition", "見積比較の段階で利用可。補助金の条件は先に自治体窓口でご確認ください。") }}
 </section>
 {% endblock %}

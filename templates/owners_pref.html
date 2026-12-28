@@ -9,6 +9,8 @@
 {% set st_municipalities = stats.get("municipalities", 0) if stats is mapping else (stats.municipalities if stats.municipalities is defined else 0) %}
 {% set st_listings = stats.get("listings", 0) if stats is mapping else (stats.listings if stats.listings is defined else 0) %}
 {% set st_sub_munis = stats.get("subsidy_municipalities", 0) if stats is mapping else (stats.subsidy_municipalities if stats.subsidy_municipalities is defined else 0) %}
+{% set verified_sim_codes = ["032158", "312037", "313726", "325058", "202193", "393070", "422096", "434230"] %}
+{% set focus_codes = verified_sim_codes + ["324493", "453838", "132284", "142042", "472140"] %}
 {% block bodyclass %} class="has-pagebar"{% endblock %}
 
 {% block hero %}
@@ -16,7 +18,7 @@
   <div class="container hero-inner">
     <nav class="breadcrumb on-hero" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li><a href="/owners/">所有者の方へ</a></li><li>{{ pref_name }}</li></ol></nav>
     <h1>{{ pref_name }}で空き家をお持ちの方へ</h1>
-    <p class="note">補助制度・実在在庫の横断比較と公式窓口</p>
+    <p class="note">実在在庫・補助制度の比較、5年維持費試算と公式窓口</p>
   </div>
 </div>
 {% endblock %}
@@ -76,16 +78,27 @@
     {% endif %}
   {% endif %}
 {% endfor %}
-{% set cmp = namespace(rows=[], seen=[]) %}
+{% set cmp = namespace(rows=[], seen=[], focus=[]) %}
 {% for m in municipalities %}
   {% set m_url = m.get("url", "") if m is mapping else (m.url if m.url is defined else "") %}
   {% set m_name = m.get("name", "") if m is mapping else (m.name if m.name is defined else "") %}
   {% set m_code = m.get("code", "") if m is mapping else (m.code if m.code is defined else "") %}
   {% set m_crawled = m.get("crawled", false) if m is mapping else (m.crawled if m.crawled is defined else false) %}
   {% set m_count = m.get("count", 0) if m is mapping else (m.count if m.count is defined else 0) %}
-  {% set m_sim = ui.safe_sim_url(m)|trim %}
   {% set m_subs = sub_map.counts.get(m_url, 0) %}
+  {% set raw_sim = ui.safe_sim_url(m)|trim %}
+  {% set m_sim = raw_sim if raw_sim else ((m_url ~ "simulation/") if (has_sim_hub and m_code in verified_sim_codes and m_url and (m_count > 0 or m_subs > 0)) else "") %}
   {% if m_url %}{% set cmp.seen = cmp.seen + [m_url] %}{% endif %}
+  {% if m_code in focus_codes and m_url %}
+    {% set cmp.focus = cmp.focus + [{
+      "code": m_code,
+      "name": m_name,
+      "url": m_url,
+      "count": m_count,
+      "sub_count": m_subs,
+      "sim_url": m_sim
+    }] %}
+  {% endif %}
   {% if m_count > 0 or m_subs > 0 %}
     {% set cmp.rows = cmp.rows + [{
       "url": m_url,
@@ -117,6 +130,43 @@
 {% endfor %}
 {% set compare_rows = cmp.rows|sort(attribute="sort_key") %}
 
+<section class="surface" data-pref-calc-hub aria-label="{{ pref_name }}の在庫・維持費5年試算・相談サマリー" style="margin-top:14px;display:grid;gap:10px;">
+  <div class="table-wrap">
+    <table class="data-table">
+      <tbody>
+        <tr>
+          <th scope="row">実在在庫</th>
+          <td class="num"><strong>{{ st_listings|number }}件</strong></td>
+          <th scope="row">県内価格帯</th>
+          <td class="num"><span data-pref-price-band>—</span></td>
+          <th scope="row">補助制度</th>
+          <td class="num"><strong>{{ subsidies|length|number }}件</strong>（{{ st_sub_munis|number }}市町村）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ls-sim is-standalone">
+    <div class="ls-sim-result" aria-live="polite">
+      <div>
+        <div class="ls-sim-k">5年間 維持費の目安（特例あり・試算用の仮入力値）</div>
+        <div class="ls-sim-maint" data-pq-detail>年間税額 58,833円＋管理費 60,000円 ／ 特例解除時の5年増税差 +428,335円</div>
+      </div>
+      <div class="ls-sim-v" data-pq-5y>594,165円</div>
+    </div>
+    <div class="ls-sim-chips" role="group" aria-label="試算用の仮入力プリセット">
+      <button type="button" class="ls-sim-chip" data-pq-preset="standard" aria-pressed="true">地方標準 1,000万円</button>
+      <button type="button" class="ls-sim-chip" data-pq-preset="compact" aria-pressed="false">コンパクト 400万円</button>
+      <button type="button" class="ls-sim-chip" data-pq-preset="wide" aria-pressed="false">広め敷地 1,200万円</button>
+    </div>
+    <p class="meta" style="margin:0;font-size:.82rem;">※初期値は試算用の仮入力値（自由に変更可能）です。特定自治体の公式相場ではありません。</p>
+    <div class="ls-sim-actions">
+      <a class="btn btn-primary" href="/land-tax/?pref={{ pref_slug }}#tax-sim">{{ pref_name }}の補助上限で5年・10年試算{{ ui.icon("arrow") }}</a>
+      <a class="btn btn-secondary" href="/owners/#offers-title">査定・解体・改修の相談先</a>
+      <a class="btn btn-secondary" href="/{{ pref_slug }}/">{{ pref_name }}の実在物件一覧</a>
+    </div>
+  </div>
+</section>
+
 <section class="section" aria-labelledby="compare-title">
   <style>
   .sub-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
@@ -127,6 +177,19 @@
   .sub-count{font-size:.86rem;color:var(--ink-2);margin-left:auto}
   </style>
   {{ ui.section_head("compare-title", pref_name ~ "の実在在庫×補助制度 比較", compare_rows|length ~ " 市町村（一次データのみ）") }}
+  {% if cmp.focus %}
+  <div style="margin-bottom:10px;">
+    <p class="ls-subhead">注目市町村（在庫・試算SSR）</p>
+    <ul class="muni-chips listed" data-pref-focus-munis>
+      {% for f in cmp.focus %}
+      <li>
+        <a href="{{ f.url }}">{{ f.name }}{% if f.count %}<span class="n">{{ f.count|number }}件</span>{% endif %}</a>
+        {% if f.sim_url %}<a href="{{ f.sim_url }}">試算SSR</a>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
   {% if compare_rows %}
   <div class="sub-toolbar">
     <div class="sub-chips" role="group" aria-label="比較表の絞り込み">
@@ -159,24 +222,66 @@
           <td class="num">{% if r.crawled %}{{ r.count|number }}件{% else %}—{% endif %}</td>
           <td class="num"><span data-min-price>—</span></td>
           <td>{% if r.sub_count %}{{ r.sub_count }}件{% if r.amount_quote %}（{{ r.amount_quote|truncate(32, True, "…") }}）{% endif %}{% else %}—{% endif %}</td>
-          <td><a href="{{ r.url }}">物件一覧{% if r.count %}（{{ r.count|number }}件）{% endif %}</a>{% if r.sim_url %} ／ <a href="{{ r.sim_url }}">費用試算</a>{% elif has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ pref_slug }}">試算</a>{% endif %}</td>
+          <td><a href="{{ r.url }}">物件一覧{% if r.count %}（{{ r.count|number }}件）{% endif %}</a>{% if r.sim_url %} ／ <a href="{{ r.sim_url }}">費用試算</a>{% elif has_sim_hub %} ／ <a href="/simulation/#sim-pref-{{ pref_slug }}">試算</a>{% endif %} ／ <a href="/land-tax/?pref={{ pref_slug }}#tax-sim">維持費</a></td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  {% else %}
+  <p class="surface">この県で比較できる在庫・補助制度データはまだありません。</p>
+  {% endif %}
   <script>
   (function () {
     "use strict";
+    var PQ_PRESETS = {
+      standard: { landM2: 200, landEval: 10000000, floorM2: 100, houseEval: 1500000, maint: 60000 },
+      compact: { landM2: 150, landEval: 4000000, floorM2: 80, houseEval: 800000, maint: 40000 },
+      wide: { landM2: 350, landEval: 12000000, floorM2: 120, houseEval: 2000000, maint: 80000 }
+    };
+    var pqChips = Array.prototype.slice.call(document.querySelectorAll("[data-pq-preset]"));
+    var pq5y = document.querySelector("[data-pq-5y]");
+    var pqDetail = document.querySelector("[data-pq-detail]");
+    function fmtYenPlain(n) {
+      var r = Math.round(n);
+      if (r === 0) return "0円";
+      return Math.abs(r).toLocaleString("ja-JP") + "円";
+    }
+    function applyPq(key) {
+      var p = PQ_PRESETS[key];
+      if (!p || !pq5y || !pqDetail) return;
+      var resM2 = Math.min(p.landM2, 10 * p.floorM2);
+      var smallM2 = Math.min(resM2, 200);
+      var genM2 = Math.max(0, resM2 - 200);
+      var nonResM2 = Math.max(0, p.landM2 - resM2);
+      var fRatio = (smallM2 / p.landM2) / 6 + (genM2 / p.landM2) / 3 + (nonResM2 / p.landM2) * 0.7;
+      var cRatio = (smallM2 / p.landM2) / 3 + (genM2 / p.landM2) * (2 / 3) + (nonResM2 / p.landM2) * 0.7;
+      var landRes = Math.floor(p.landEval * fRatio * 0.014 + 1e-6) + Math.floor(p.landEval * cRatio * 0.003 + 1e-6);
+      var landVac = Math.floor(p.landEval * 0.7 * 0.014 + 1e-6) + Math.floor(p.landEval * 0.7 * 0.003 + 1e-6);
+      var houseTax = Math.floor(p.houseEval * 0.017 + 1e-6);
+      var annualTax = landRes + houseTax;
+      var total5y = (annualTax + p.maint) * 5;
+      var diff5y = (landVac - landRes) * 5;
+      pq5y.textContent = fmtYenPlain(total5y);
+      pqDetail.textContent = "年間税額 " + fmtYenPlain(annualTax) + "＋管理費 " + fmtYenPlain(p.maint) + " ／ 特例解除時の5年増税差 +" + fmtYenPlain(diff5y);
+    }
+    pqChips.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-pq-preset");
+        pqChips.forEach(function (c) { c.setAttribute("aria-pressed", String(c === btn)); });
+        applyPq(key);
+      });
+    });
+    if (pq5y) applyPq("standard");
+
     var table = document.querySelector("[data-sub-compare-table]");
-    if (!table) return;
-    var tbody = table.tBodies[0];
-    if (!tbody) return;
-    var rows = Array.prototype.slice.call(tbody.rows);
+    var tbody = table && table.tBodies[0] ? table.tBodies[0] : null;
+    var rows = tbody ? Array.prototype.slice.call(tbody.rows) : [];
     var chips = Array.prototype.slice.call(document.querySelectorAll("[data-sub-filter]"));
     var sortSel = document.querySelector("[data-sub-sort]");
     var countEl = document.querySelector("[data-sub-count]");
-    var prefSlug = table.getAttribute("data-pref-slug") || "";
+    var prefSlug = (table && table.getAttribute("data-pref-slug")) || "{{ pref_slug }}";
+    var priceBandEl = document.querySelector("[data-pref-price-band]");
     var active = { in_stock: false, has_subsidy: false, max_price: null };
 
     function fmtYen(n) {
@@ -187,6 +292,7 @@
     }
 
     function apply() {
+      if (!tbody) return;
       var mode = sortSel ? sortSel.value : "count";
       var sorted = rows.slice().sort(function (a, b) {
         var ac = parseInt(a.getAttribute("data-count") || "0", 10);
@@ -244,12 +350,20 @@
         .then(function (items) {
           if (!Array.isArray(items)) return;
           var mins = {};
+          var prices = [];
           items.forEach(function (item) {
             var code = item && item.muni_code;
             var price = item && typeof item.price === "number" ? item.price : 0;
             if (!code || price <= 0) return;
+            prices.push(price);
             if (mins[code] === undefined || price < mins[code]) mins[code] = price;
           });
+          if (priceBandEl && prices.length) {
+            prices.sort(function (a, b) { return a - b; });
+            var mid = Math.floor(prices.length / 2);
+            var med = prices.length % 2 ? prices[mid] : Math.round((prices[mid - 1] + prices[mid]) / 2);
+            priceBandEl.textContent = "最安 " + fmtYen(prices[0]) + " / 中央 " + fmtYen(med);
+          }
           rows.forEach(function (tr) {
             var code = tr.getAttribute("data-code") || "";
             if (!code || mins[code] === undefined) return;
@@ -263,9 +377,6 @@
     }
   })();
   </script>
-  {% else %}
-  <p class="surface">この県で比較できる在庫・補助制度データはまだありません。</p>
-  {% endif %}
 </section>
 
 <section class="section" aria-labelledby="subsidy-title">
