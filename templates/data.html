@@ -1,35 +1,559 @@
 {% extends "base.html" %}
+{% set has_sim_hub = has_simulation_hub | default(false) %}
+{% set total_listings = trust.record_count if (trust is defined and trust is not none and trust.record_count is defined and trust.record_count is not none) else none %}
+{% set updated_dt = none %}
+{% if trust is defined and trust is not none and trust.updated_at is defined and trust.updated_at %}
+  {% set updated_dt = trust.updated_at %}
+{% elif build_time is defined and build_time %}
+  {% set updated_dt = build_time %}
+{% endif %}
+{% set region_map = {
+  "hokkaido": "hokkaido_tohoku", "aomori": "hokkaido_tohoku", "iwate": "hokkaido_tohoku",
+  "miyagi": "hokkaido_tohoku", "akita": "hokkaido_tohoku", "yamagata": "hokkaido_tohoku",
+  "fukushima": "hokkaido_tohoku",
+  "ibaraki": "kanto", "tochigi": "kanto", "gunma": "kanto", "saitama": "kanto",
+  "chiba": "kanto", "tokyo": "kanto", "kanagawa": "kanto",
+  "niigata": "chubu", "toyama": "chubu", "ishikawa": "chubu", "fukui": "chubu",
+  "yamanashi": "chubu", "nagano": "chubu", "gifu": "chubu", "shizuoka": "chubu", "aichi": "chubu",
+  "mie": "kinki", "shiga": "kinki", "kyoto": "kinki", "osaka": "kinki",
+  "hyogo": "kinki", "nara": "kinki", "wakayama": "kinki",
+  "tottori": "chugoku_shikoku", "shimane": "chugoku_shikoku", "okayama": "chugoku_shikoku",
+  "hiroshima": "chugoku_shikoku", "yamaguchi": "chugoku_shikoku", "tokushima": "chugoku_shikoku",
+  "kagawa": "chugoku_shikoku", "ehime": "chugoku_shikoku", "kochi": "chugoku_shikoku",
+  "fukuoka": "kyushu_okinawa", "saga": "kyushu_okinawa", "nagasaki": "kyushu_okinawa",
+  "kumamoto": "kyushu_okinawa", "oita": "kyushu_okinawa", "miyazaki": "kyushu_okinawa",
+  "kagoshima": "kyushu_okinawa", "okinawa": "kyushu_okinawa"
+} %}
+{% set pref_slugs_ns = namespace(list=[]) %}
+{% set pref_subs_ns = namespace(map={}) %}
+{% for p in prefectures %}
+  {% set ps = p.get("slug", "") if p is mapping else (p.slug if p.slug is defined else "") %}
+  {% set pc = (p.get("subsidies", 0) if p is mapping else (p.subsidies if p.subsidies is defined else 0)) or 0 %}
+  {% if ps %}
+    {% set pref_slugs_ns.list = pref_slugs_ns.list + [ps] %}
+    {% set _ = pref_subs_ns.map.update({ps: pc}) %}
+  {% endif %}
+{% endfor %}
+{% set opportunity_defs = [
+  {"pref": "kumamoto", "pref_name": "熊本県", "code": "434230", "name": "南小国町", "url": "/kumamoto/434230/", "sim": "/kumamoto/434230/simulation/"},
+  {"pref": "iwate", "pref_name": "岩手県", "code": "032158", "name": "奥州市", "url": "/iwate/032158/", "sim": "/iwate/032158/simulation/"},
+  {"pref": "tottori", "pref_name": "鳥取県", "code": "312037", "name": "倉吉市", "url": "/tottori/312037/", "sim": "/tottori/312037/simulation/"},
+  {"pref": "tottori", "pref_name": "鳥取県", "code": "313726", "name": "北栄町", "url": "/tottori/313726/", "sim": "/tottori/313726/simulation/"},
+  {"pref": "shimane", "pref_name": "島根県", "code": "325058", "name": "吉賀町", "url": "/shimane/325058/", "sim": "/shimane/325058/simulation/"},
+  {"pref": "shimane", "pref_name": "島根県", "code": "324493", "name": "邑南町", "url": "/shimane/324493/", "sim": ""},
+  {"pref": "kochi", "pref_name": "高知県", "code": "394033", "name": "越知町", "url": "/kochi/394033/", "sim": "/kochi/394033/simulation/"},
+  {"pref": "nagasaki", "pref_name": "長崎県", "code": "422096", "name": "対馬市", "url": "/nagasaki/422096/", "sim": "/nagasaki/422096/simulation/"},
+  {"pref": "nagano", "pref_name": "長野県", "code": "202193", "name": "東御市", "url": "/nagano/202193-tomi/", "sim": "/nagano/202193-tomi/simulation/"}
+] %}
+{% set opp_ns = namespace(items=[]) %}
+{% for item in opportunity_defs %}
+  {% if item.pref in pref_slugs_ns.list %}
+    {% set opp_ns.items = opp_ns.items + [item] %}
+  {% endif %}
+{% endfor %}
 {% block content %}
-<nav class="breadcrumb" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li>データについて</li></ol></nav>
-<div class="page-head narrow">
-  <h1>データについて</h1>
-  <p class="sub">本サイトのデータは、以下の一次情報を巡回して機械的に要約したものです。各行に運営主体の根拠、巡回方針、最終取得日時、ライセンス判定を示します。</p>
+<style>
+.dh-head{margin-bottom:10px}
+.dh-head h1{font-size:clamp(1.35rem,4vw,1.9rem)}
+.dh-summary{margin:4px 0 0;font-size:.9rem;line-height:1.45;color:var(--ink-2)}
+.dh-summary strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.dh-opp-strip{display:flex;align-items:center;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 6px;margin:0 0 8px;scrollbar-width:thin}
+.dh-opp-label{flex:none;font-size:.82rem;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.dh-opp-item{flex:none;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;min-height:34px;border:1px solid var(--navy);border-radius:999px;background:var(--surface);font-size:.82rem;white-space:nowrap}
+.dh-opp-item a{text-decoration:none;font-weight:700;color:var(--ink)}
+.dh-opp-item a:hover{text-decoration:underline}
+.dh-opp-item .n{color:var(--accent-ink);font-size:.78rem;margin-left:3px;font-variant-numeric:tabular-nums}
+.dh-opp-item .n:empty{display:none}
+.dh-opp-item .dh-sim-tag{color:var(--navy);border-left:1px solid var(--line);padding-left:5px;margin-left:2px}
+@media(min-width:48rem){.dh-opp-strip{flex-wrap:wrap;overflow-x:visible}}
+.dh-controls{display:grid;gap:8px;margin:0 0 10px;padding:10px;background:var(--surface-2);border-radius:var(--radius)}
+.dh-regions{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+@media(min-width:48rem){.dh-regions{flex-wrap:wrap;overflow-x:visible}}
+.dh-chip{flex:none;padding:4px 11px;min-height:36px;font:inherit;font-size:.84rem;font-weight:700;border:1px solid var(--navy);border-radius:999px;background:var(--surface);color:var(--navy);cursor:pointer;white-space:nowrap}
+.dh-chip[aria-pressed="true"]{background:var(--navy);color:#fff}
+.dh-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.dh-select{padding:4px 9px;min-height:36px;font:inherit;font-size:.85rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.dh-reset{padding:4px 10px;min-height:36px;font:inherit;font-size:.82rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.dh-count{font-size:.84rem;color:var(--ink-2);margin-left:auto;font-variant-numeric:tabular-nums}
+.dh-table-sec{margin-top:8px}
+.dh-table-sec .data-table{font-size:.9rem}
+.dh-table-sec .data-table th,.dh-table-sec .data-table td{padding:7px 9px;line-height:1.4}
+.dh-sub{display:block;font-size:.76rem;color:var(--ink-2);font-weight:400;white-space:nowrap}
+.dh-links{display:flex;flex-wrap:wrap;gap:4px 9px;white-space:nowrap;font-size:.84rem}
+.dh-related-links{margin:10px 0 0;font-size:.88rem}
+</style>
+<nav class="breadcrumb" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li>全国データ比較・出典</li></ol></nav>
+<div class="page-head dh-head">
+  <h1>全国空き家データ比較・出典一覧</h1>
+  <p class="dh-summary" data-primary-trust-summary>収録 <strong>{{ sources_total|number }}</strong> 自治体{% if total_listings is not none %} ・ 掲載物件 <strong>{{ total_listings|number }}</strong> 件{% endif %}{% if updated_dt %} ・ <span data-sitemill-volatile>最終更新 {{ updated_dt|date_ja }}</span>{% endif %}（一次抽出値のみ・推測値なし）</p>
 </div>
 
-<section class="section narrow" aria-labelledby="sources-title">
-  {{ ui.section_head("sources-title", "出典一覧", sources_total|number ~ " 件") }}
-  {# 全件を 1 ページに置くと gzip 後で 132KB になるので、県ごとに分けて目次にした（ADR 0014） #}
-  <ul class="muni-chips">
-    {% for p in prefectures %}
-    {% set p_slug = p.get("slug", "") if p is mapping else (p.slug if p.slug is defined else "") %}
-    {% set p_name = p.get("name", "") if p is mapping else (p.name if p.name is defined else "") %}
-    {% set p_sources = p.get("sources", 0) if p is mapping else (p.sources if p.sources is defined else 0) %}
-    {% set p_sim_url = ui.safe_sim_url(p)|trim %}
-    <li><a href="/data/{{ p_slug }}/">{{ p_name }}<span class="n">{{ p_sources|number }}</span></a>{% if p_sim_url %}<a href="{{ p_sim_url }}">試算</a>{% endif %}</li>
-    {% endfor %}
-  </ul>
-</section>
+{% if opp_ns.items %}
+<nav class="dh-opp-strip" aria-label="注目の自治体・実質負担試算" data-opportunity-links>
+  <span class="dh-opp-label">注目自治体:</span>
+  {% for item in opp_ns.items %}
+  <span class="dh-opp-item">
+    <a href="{{ item.url }}" data-opp-code="{{ item.code }}" data-opp-pref="{{ item.pref }}">{{ item.pref_name }} {{ item.name }}<span class="n" data-opp-count></span></a>
+    {% if has_sim_hub and item.sim %}<a class="dh-sim-tag" href="{{ item.sim }}">試算</a>{% endif %}
+  </span>
+  {% endfor %}
+</nav>
+{% endif %}
 
+<section class="dh-table-sec" aria-labelledby="sources-title">
+  <h2 id="sources-title" class="visually-hidden">都道府県別データ比較と出典一覧</h2>
+  <div class="dh-controls" data-dh-controls>
+    <div class="dh-regions" role="group" aria-label="地方ブロック">
+      <button type="button" class="dh-chip" data-dh-region="all" aria-pressed="true">全国</button>
+      <button type="button" class="dh-chip" data-dh-region="hokkaido_tohoku" aria-pressed="false">北海道・東北</button>
+      <button type="button" class="dh-chip" data-dh-region="kanto" aria-pressed="false">関東</button>
+      <button type="button" class="dh-chip" data-dh-region="chubu" aria-pressed="false">中部</button>
+      <button type="button" class="dh-chip" data-dh-region="kinki" aria-pressed="false">近畿</button>
+      <button type="button" class="dh-chip" data-dh-region="chugoku_shikoku" aria-pressed="false">中国・四国</button>
+      <button type="button" class="dh-chip" data-dh-region="kyushu_okinawa" aria-pressed="false">九州・沖縄</button>
+    </div>
+    <div class="dh-bar">
+      <select class="dh-select" data-dh-budget aria-label="上限予算">
+        <option value="0">予算指定なし</option>
+        <option value="1000000">上限 100万円</option>
+        <option value="3000000" selected>上限 300万円</option>
+        <option value="5000000">上限 500万円</option>
+        <option value="10000000">上限 1,000万円</option>
+      </select>
+      <button type="button" class="dh-chip" data-dh-subsidy-priority aria-pressed="true">補助金あり優先</button>
+      <select class="dh-select" data-dh-sort aria-label="並び替え">
+        <option value="listings" selected>掲載物件数が多い順</option>
+        <option value="min_price">最低価格が安い順</option>
+        <option value="sub_cap">補助金上限が高い順</option>
+        <option value="net_cost">実質負担目安が低い順</option>
+        <option value="subsidies">補助制度数が多い順</option>
+      </select>
+      <button type="button" class="dh-reset" data-dh-reset>リセット</button>
+      <span class="dh-count" data-dh-count>{{ prefectures|length }}都道府県表示</span>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table" data-data-hub-table data-has-sim-hub="{{ '1' if has_sim_hub else '0' }}">
+      <thead>
+        <tr>
+          <th scope="col">都道府県（出典）</th>
+          <th scope="col" class="num">掲載物件数</th>
+          <th scope="col" class="num">最低価格</th>
+          <th scope="col" class="num">補助金上限</th>
+          <th scope="col" class="num">実質負担目安</th>
+          <th scope="col">詳細・試算</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in prefectures %}
+        {% set p_slug = p.get("slug", "") if p is mapping else (p.slug if p.slug is defined else "") %}
+        {% set p_name = p.get("name", "") if p is mapping else (p.name if p.name is defined else "") %}
+        {% set p_sources = (p.get("sources", 0) if p is mapping else (p.sources if p.sources is defined else 0)) or 0 %}
+        {% set p_subs = (p.get("subsidies", 0) if p is mapping else (p.subsidies if p.subsidies is defined else 0)) or 0 %}
+        {% set p_sim_url = ui.safe_sim_url(p)|trim %}
+        {% set p_region = region_map.get(p_slug, "") %}
+        <tr data-pref="{{ p_slug }}" data-region="{{ p_region }}" data-sources="{{ p_sources }}" data-subs="{{ p_subs }}" data-listings="" data-min-price="" data-sub-cap="" data-net-cost="">
+          <th scope="row"><a href="/data/{{ p_slug }}/">{{ p_name }}</a><span class="dh-sub">{{ p_sources|number }}自治体</span></th>
+          <td class="num"><span data-cell-listings>—</span></td>
+          <td class="num"><span data-cell-min-price>—</span></td>
+          <td class="num"><span data-cell-sub-cap>{% if p_subs > 0 %}{{ p_subs|number }}制度{% else %}—{% endif %}</span></td>
+          <td class="num"><span data-cell-net-cost>—</span></td>
+          <td>
+            <div class="dh-links">
+              <a href="/{{ p_slug }}/">物件</a>
+              {% if p_sim_url %}<a href="{{ p_sim_url }}">試算</a>{% elif has_sim_hub %}<a href="/simulation/#sim-pref-{{ p_slug }}">試算</a>{% endif %}
+              {% if p_subs > 0 %}<a href="/owners/{{ p_slug }}/">補助</a>{% else %}<a href="/owners/">所有者</a>{% endif %}
+              <a href="/land-tax/?pref={{ p_slug }}#tax-sim">維持費</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="meta" data-dh-empty hidden>条件に一致する都道府県はありません。上限予算や地方ブロックを変更してください。</p>
+  <p class="meta dh-related-links" data-related-tools>
+    関連ツール:
+    {% if has_sim_hub %}<a href="/simulation/">市町村別の実質負担額試算一覧</a> ／ {% endif %}<a href="/land-tax/">固定資産税・土地活用試算</a> ／ <a href="/owners/">所有者向け・補助制度比較</a>
+  </p>
+</section>
 
 <section class="section narrow" aria-labelledby="embed-title">
-  {{ ui.section_head("embed-title", "埋め込み・図解の利用元") }}
-  <div class="surface">
-    <ul>
-      <li>地図: Google Maps Embed API（地図データ ©Google）。埋め込み機能を利用し、地図画像の転載はしていません。</li>
-      <li>図解: 本サイトが抽出したデータから自動生成した SVG です。所有者向けページの「6 つの選択肢」の図もコードから生成しています。</li>
-      <li>都道府県ページの市町村の升目図: 地理データは使わず、市町村コード順に升目を並べて件数で色分けしたものです。実際の位置関係とは異なります。</li>
-      <li>写真・動画: 掲載していません。今後、明示的なライセンス（CC BY / CC0 / 政府標準利用規約 2.0 など）が確認できた素材に限り、出典とクレジットを付けて掲載する場合があります。</li>
-    </ul>
-  </div>
+  <details class="fold">
+    <summary id="embed-title">埋め込み・図解の利用元・データ方針</summary>
+    <div class="fold-body">
+      <ul>
+        <li>地図: Google Maps Embed API（地図データ ©Google）。埋め込み機能を利用し、地図画像の転載はしていません。</li>
+        <li>図解: 本サイトが抽出したデータから自動生成した SVG です。所有者向けページの「6 つの選択肢」の図もコードから生成しています。</li>
+        <li>都道府県ページの市町村の升目図: 地理データは使わず、市町村コード順に升目を並べて件数で色分けしたものです。実際の位置関係とは異なります。</li>
+        <li>写真・動画: 掲載していません。今後、明示的なライセンス（CC BY / CC0 / 政府標準利用規約 2.0 など）が確認できた素材に限り、出典とクレジットを付けて掲載する場合があります。</li>
+        <li>数値方針: 掲載物件数・最低価格・補助金上限は一次情報からの抽出値のみを表示し、欠損値は「—」で示します。実質負担目安は同一市町村内で実測の売買最低価格と補助金上限額がともに確認できた場合のみ算出します。</li>
+      </ul>
+    </div>
+  </details>
 </section>
+
+<script>
+(function () {
+  "use strict";
+  var table = document.querySelector("[data-data-hub-table]");
+  if (!table || !table.tBodies[0]) return;
+  var tbody = table.tBodies[0];
+  var rows = Array.prototype.slice.call(tbody.rows);
+  var hasSimHub = table.getAttribute("data-has-sim-hub") === "1";
+  var regionBtns = Array.prototype.slice.call(document.querySelectorAll("[data-dh-region]"));
+  var budgetSel = document.querySelector("[data-dh-budget]");
+  var subPriorityBtn = document.querySelector("[data-dh-subsidy-priority]");
+  var sortSel = document.querySelector("[data-dh-sort]");
+  var resetBtn = document.querySelector("[data-dh-reset]");
+  var countEl = document.querySelector("[data-dh-count]");
+  var emptyEl = document.querySelector("[data-dh-empty]");
+
+  var state = {
+    region: "all",
+    budgetMax: budgetSel ? parseInt(budgetSel.value || "0", 10) : 3000000,
+    subsidyPriority: subPriorityBtn ? subPriorityBtn.getAttribute("aria-pressed") === "true" : true,
+    sortBy: sortSel ? sortSel.value : "listings"
+  };
+
+  var prefData = {};
+  var muniCapByCode = {};
+  var prefMaxCap = {};
+  var inFlight = {};
+  var queue = [];
+  var activeFetch = 0;
+
+  function parseYenText(text) {
+    if (!text) return null;
+    var s = String(text).replace(/,/g, "").replace(/\s+/g, "");
+    var m = s.match(/(\d+(?:\.\d+)?)\s*(億|万|千)?\s*円/);
+    if (!m) return null;
+    var n = parseFloat(m[1]);
+    if (isNaN(n) || n <= 0) return null;
+    var unit = m[2] || "";
+    if (unit === "億") return Math.round(n * 100000000);
+    if (unit === "万") return Math.round(n * 10000);
+    if (unit === "千") return Math.round(n * 1000);
+    return Math.round(n);
+  }
+
+  function fmtYen(v) {
+    if (v === null || isNaN(v)) return "—";
+    if (v === 0) return "0円";
+    if (v >= 10000) {
+      var man = v / 10000;
+      var text = Number.isInteger(man) ? man.toLocaleString("ja-JP") : (Math.round(man * 10) / 10).toLocaleString("ja-JP");
+      return text + "万円";
+    }
+    return Math.round(v).toLocaleString("ja-JP") + "円";
+  }
+
+  function numAttr(tr, attr) {
+    var raw = tr.getAttribute(attr);
+    if (raw === null || raw === "") return NaN;
+    var n = Number(raw);
+    return isNaN(n) ? NaN : n;
+  }
+
+  function hasSubsidy(tr) {
+    var subs = numAttr(tr, "data-subs");
+    var cap = numAttr(tr, "data-sub-cap");
+    return (!isNaN(subs) && subs > 0) || (!isNaN(cap) && cap > 0);
+  }
+
+  function compareMetric(a, b, attr, asc) {
+    var av = numAttr(a, attr);
+    var bv = numAttr(b, attr);
+    var aOk = !isNaN(av);
+    var bOk = !isNaN(bv);
+    if (aOk && bOk) {
+      if (av !== bv) return asc ? av - bv : bv - av;
+      return 0;
+    }
+    if (aOk) return -1;
+    if (bOk) return 1;
+    return 0;
+  }
+
+  function updateNetCostForRow(tr) {
+    var slug = tr.getAttribute("data-pref") || "";
+    var pd = prefData[slug];
+    var cell = tr.querySelector("[data-cell-net-cost]");
+    if (!pd || !pd.muniMinPrice) {
+      tr.setAttribute("data-net-cost", "");
+      if (cell) cell.textContent = "—";
+      return;
+    }
+    var best = null;
+    Object.keys(pd.muniMinPrice).forEach(function (code) {
+      var cap = muniCapByCode[code];
+      var price = pd.muniMinPrice[code];
+      if (typeof cap === "number" && cap > 0 && typeof price === "number" && price > 0) {
+        var net = Math.max(0, price - cap);
+        if (best === null || net < best) best = net;
+      }
+    });
+    if (best !== null) {
+      tr.setAttribute("data-net-cost", String(best));
+      if (cell) cell.textContent = fmtYen(best) + "〜";
+    } else {
+      tr.setAttribute("data-net-cost", "");
+      if (cell) cell.textContent = "—";
+    }
+  }
+
+  function updateListingsCell(tr) {
+    var slug = tr.getAttribute("data-pref") || "";
+    var total = numAttr(tr, "data-listings");
+    var cell = tr.querySelector("[data-cell-listings]");
+    if (!cell || isNaN(total)) return;
+    var pd = prefData[slug];
+    if (state.budgetMax > 0 && pd && pd.prices) {
+      var matched = 0;
+      for (var i = 0; i < pd.prices.length; i += 1) {
+        if (pd.prices[i] <= state.budgetMax) matched += 1;
+      }
+      cell.innerHTML = total.toLocaleString("ja-JP") + '件<span class="dh-sub">予算内 ' + matched.toLocaleString("ja-JP") + "件</span>";
+    } else {
+      cell.textContent = total.toLocaleString("ja-JP") + "件";
+    }
+  }
+
+  function apply() {
+    var sorted = rows.slice().sort(function (a, b) {
+      if (state.subsidyPriority) {
+        var as = hasSubsidy(a) ? 1 : 0;
+        var bs = hasSubsidy(b) ? 1 : 0;
+        if (as !== bs) return bs - as;
+      }
+      var diff = 0;
+      if (state.sortBy === "min_price") diff = compareMetric(a, b, "data-min-price", true);
+      else if (state.sortBy === "sub_cap") diff = compareMetric(a, b, "data-sub-cap", false);
+      else if (state.sortBy === "net_cost") diff = compareMetric(a, b, "data-net-cost", true);
+      else if (state.sortBy === "subsidies") diff = compareMetric(a, b, "data-subs", false);
+      else diff = compareMetric(a, b, "data-listings", false);
+      if (diff !== 0) return diff;
+      var fb = compareMetric(a, b, "data-listings", false);
+      if (fb !== 0) return fb;
+      return (a.getAttribute("data-pref") || "").localeCompare(b.getAttribute("data-pref") || "");
+    });
+
+    var shown = 0;
+    sorted.forEach(function (tr) {
+      var slug = tr.getAttribute("data-pref") || "";
+      var region = tr.getAttribute("data-region") || "";
+      var ok = state.region === "all" || region === state.region;
+      var pd = prefData[slug];
+      if (ok && state.budgetMax > 0 && pd && pd.loaded) {
+        var matched = 0;
+        for (var i = 0; i < pd.prices.length; i += 1) {
+          if (pd.prices[i] <= state.budgetMax) matched += 1;
+        }
+        if (matched === 0) ok = false;
+      }
+      updateListingsCell(tr);
+      tr.hidden = !ok;
+      if (ok) shown += 1;
+      tbody.appendChild(tr);
+    });
+    if (countEl) countEl.textContent = shown.toLocaleString("ja-JP") + "都道府県表示";
+    if (emptyEl) emptyEl.hidden = shown > 0;
+  }
+
+  function pumpQueue() {
+    while (activeFetch < 4 && queue.length > 0) {
+      var tr = queue.shift();
+      var slug = tr.getAttribute("data-pref") || "";
+      if (!slug || prefData[slug] || inFlight[slug]) continue;
+      inFlight[slug] = true;
+      activeFetch += 1;
+      (function (row, key) {
+        fetch("/search/" + key + ".json", { cache: "no-cache" })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (items) {
+            if (!Array.isArray(items)) return;
+            var prices = [];
+            var muniMinPrice = {};
+            var freeCount = 0;
+            items.forEach(function (it) {
+              if (!it || typeof it.price !== "number" || isNaN(it.price)) return;
+              if (it.price === 0) {
+                freeCount += 1;
+                return;
+              }
+              if (it.price > 0) {
+                prices.push(it.price);
+                var code = it.muni_code ? String(it.muni_code) : "";
+                if (code && (muniMinPrice[code] === undefined || it.price < muniMinPrice[code])) {
+                  muniMinPrice[code] = it.price;
+                }
+              }
+            });
+            var minPrice = prices.length ? Math.min.apply(null, prices) : null;
+            prefData[key] = { loaded: true, prices: prices, freeCount: freeCount, muniMinPrice: muniMinPrice, minPrice: minPrice };
+            var minCell = row.querySelector("[data-cell-min-price]");
+            if (minPrice !== null) {
+              row.setAttribute("data-min-price", String(minPrice));
+              if (minCell) minCell.textContent = fmtYen(minPrice);
+            } else if (freeCount > 0) {
+              row.setAttribute("data-min-price", "");
+              if (minCell) minCell.textContent = "無償あり";
+            }
+            updateNetCostForRow(row);
+            apply();
+          })
+          .catch(function () {})
+          .finally(function () {
+            activeFetch -= 1;
+            delete inFlight[key];
+            pumpQueue();
+          });
+      })(tr, slug);
+    }
+  }
+
+  function enqueueVisiblePrefData() {
+    rows.forEach(function (tr) {
+      var slug = tr.getAttribute("data-pref") || "";
+      var total = numAttr(tr, "data-listings");
+      if (!slug || prefData[slug] || inFlight[slug] || isNaN(total) || total <= 0) return;
+      if (state.region !== "all" && tr.getAttribute("data-region") !== state.region) return;
+      if (queue.indexOf(tr) === -1) queue.push(tr);
+    });
+    pumpQueue();
+  }
+
+  regionBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.region = btn.getAttribute("data-dh-region") || "all";
+      regionBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+      apply();
+      enqueueVisiblePrefData();
+    });
+  });
+
+  if (budgetSel) {
+    budgetSel.addEventListener("change", function () {
+      state.budgetMax = parseInt(budgetSel.value || "0", 10) || 0;
+      apply();
+    });
+  }
+
+  if (subPriorityBtn) {
+    subPriorityBtn.addEventListener("click", function () {
+      state.subsidyPriority = !state.subsidyPriority;
+      subPriorityBtn.setAttribute("aria-pressed", String(state.subsidyPriority));
+      apply();
+    });
+  }
+
+  if (sortSel) {
+    sortSel.addEventListener("change", function () {
+      state.sortBy = sortSel.value || "listings";
+      apply();
+    });
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      state.region = "all";
+      state.budgetMax = 0;
+      state.subsidyPriority = false;
+      state.sortBy = "listings";
+      regionBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-dh-region") === "all")); });
+      if (budgetSel) budgetSel.value = "0";
+      if (subPriorityBtn) subPriorityBtn.setAttribute("aria-pressed", "false");
+      if (sortSel) sortSel.value = "listings";
+      apply();
+      enqueueVisiblePrefData();
+    });
+  }
+
+  apply();
+
+  if (!window.fetch) return;
+
+  fetch("/search/index.json", { cache: "no-cache" })
+    .then(function (res) { return res.ok ? res.json() : null; })
+    .then(function (data) {
+      if (!data || !Array.isArray(data.prefectures)) return;
+      var prefCounts = {};
+      var muniCounts = {};
+      data.prefectures.forEach(function (pref) {
+        if (!pref || !pref.slug) return;
+        prefCounts[pref.slug] = typeof pref.count === "number" ? pref.count : 0;
+        if (Array.isArray(pref.municipalities)) {
+          pref.municipalities.forEach(function (m) {
+            if (m && m.code && typeof m.count === "number") muniCounts[String(m.code)] = m.count;
+          });
+        }
+      });
+      rows.forEach(function (tr) {
+        var slug = tr.getAttribute("data-pref") || "";
+        if (prefCounts[slug] === undefined) return;
+        tr.setAttribute("data-listings", String(prefCounts[slug]));
+        var cell = tr.querySelector("[data-cell-listings]");
+        if (cell) cell.textContent = prefCounts[slug].toLocaleString("ja-JP") + "件";
+        if (prefCounts[slug] === 0) prefData[slug] = { loaded: true, prices: [], freeCount: 0, muniMinPrice: {}, minPrice: null };
+      });
+      document.querySelectorAll("[data-opp-code]").forEach(function (a) {
+        var code = a.getAttribute("data-opp-code") || "";
+        var span = a.querySelector("[data-opp-count]");
+        if (span && muniCounts[code] !== undefined && muniCounts[code] > 0) {
+          span.textContent = muniCounts[code].toLocaleString("ja-JP") + "件";
+        }
+      });
+      apply();
+      enqueueVisiblePrefData();
+    })
+    .catch(function () {});
+
+  if (hasSimHub && window.DOMParser) {
+    fetch("/simulation/", { cache: "no-cache" })
+      .then(function (res) { return res.ok ? res.text() : null; })
+      .then(function (html) {
+        if (!html) return;
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        doc.querySelectorAll("[id^='sim-pref-section-']").forEach(function (sec) {
+          var slug = sec.id.replace("sim-pref-section-", "");
+          var maxCap = null;
+          sec.querySelectorAll("[data-sim-item]").forEach(function (li) {
+            var a = li.querySelector("a[href]");
+            var href = a ? a.getAttribute("href") || "" : "";
+            var cm = href.match(/^\/[^/]+\/(\d{6})(?:-[^/]+)?\/simulation\/$/);
+            var capVal = null;
+            li.querySelectorAll(".n").forEach(function (sp) {
+              var txt = sp.textContent || "";
+              if (/^上限/.test(txt)) {
+                var parsed = parseYenText(txt);
+                if (parsed !== null) capVal = parsed;
+              }
+            });
+            if (capVal !== null) {
+              if (cm) muniCapByCode[cm[1]] = capVal;
+              if (maxCap === null || capVal > maxCap) maxCap = capVal;
+            }
+          });
+          if (maxCap !== null) prefMaxCap[slug] = maxCap;
+        });
+        rows.forEach(function (tr) {
+          var slug = tr.getAttribute("data-pref") || "";
+          var cap = prefMaxCap[slug];
+          if (typeof cap === "number" && cap > 0) {
+            tr.setAttribute("data-sub-cap", String(cap));
+            var cell = tr.querySelector("[data-cell-sub-cap]");
+            var subs = numAttr(tr, "data-subs");
+            if (cell) {
+              cell.innerHTML = "最大 " + fmtYen(cap) + (!isNaN(subs) && subs > 0 ? '<span class="dh-sub">' + subs.toLocaleString("ja-JP") + "制度</span>" : "");
+            }
+          }
+          updateNetCostForRow(tr);
+        });
+        apply();
+      })
+      .catch(function () {});
+  }
+})();
+</script>
 {% endblock %}
