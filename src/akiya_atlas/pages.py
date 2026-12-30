@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
+import re
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
+from urllib.parse import urlsplit
 
 from sitemill.build.pii import PiiFinding, default_jp_gov_policy, find_phones, scan_text
 from sitemill.build.site import BuildError, date_ja, datetime_ja, m2, yen
@@ -28,9 +31,14 @@ from akiya_atlas.env_config import resolve_adsense_client_id, resolve_ga4_measur
 from akiya_atlas.land_tax import build_land_tax_page
 from akiya_atlas.schema import FIELD_LABELS, Listing, Municipality, Subsidy
 from akiya_atlas.simulation import (
+    OPPORTUNITY_MUNI_CODES,
     build_simulation_pages,
     simulation_url_path,
     subsidy_sim_rows,
+)
+
+PRIORITY_OPPORTUNITY_MUNI_CODES: frozenset[str] = OPPORTUNITY_MUNI_CODES | frozenset(
+    {"394033", "204323"}
 )
 
 PRICE_EDGES = [1_000_000, 3_000_000, 5_000_000, 10_000_000]
@@ -132,8 +140,298 @@ def visible_listings(
     return [ls for ls in listings if not is_hidden(listing_url_path(muni, ls), hidden)]
 
 
+def canonical_url_path(path: str) -> str:
+    """サイト内パスを先頭/末尾スラッシュ統一・連続スラッシュ縮約した正規形へ変換する。"""
+    p = re.sub(r"/+", "/", path.replace("\\", "/").strip())
+    if not p.startswith("/"):
+        p = "/" + p
+    if p == "/index.html":
+        return "/"
+    if p.endswith("/index.html"):
+        return p[: -len("index.html")]
+    if p != "/" and not p.endswith("/"):
+        last = p.rsplit("/", 1)[-1]
+        if "." not in last:
+            p += "/"
+    return p
+
+
+def _resolve_internal_url(
+    url: str | None, existing_urls: set[str], *, fallback: str | None = None
+) -> str | None:
+    """サイト内 URL を実在 URL 集合と照合し、正規化またはフォールバックする。"""
+    if not url or not str(url).strip():
+        if fallback:
+            return _resolve_internal_url(fallback, existing_urls)
+        return None
+    raw = str(url).strip()
+    if raw.startswith(("http://", "https://", "mailto:", "tel:", "#", "javascript:")):
+        return raw
+    parts = urlsplit(raw)
+    norm_path = canonical_url_path(parts.path or "/")
+    if norm_path in existing_urls:
+        out = norm_path
+        if parts.query:
+            out += f"?{parts.query}"
+        if parts.fragment:
+            out += f"#{parts.fragment}"
+        return out
+    if fallback:
+        return _resolve_internal_url(fallback, existing_urls)
+    return None
+
+
+def _filter_dict_rows_by_url(
+    rows: list[Any], existing_urls: set[str], *, key: str = "url"
+) -> list[Any]:
+    out: list[Any] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            out.append(row)
+            continue
+        resolved = _resolve_internal_url(row.get(key), existing_urls)
+        if resolved is None:
+            continue
+        out.append({**row, key: resolved})
+    return out
+
+
+def reconcile_pages_and_internal_links(pages: list[Page]) -> list[Page]:
+    """生成対象の実在 HTML URL 集合を基準に sitemap 収録と内部リンクを完全照合する。"""
+    unique_pages: list[Page] = []
+    seen_paths: set[str] = set()
+    for page in pages:
+        norm_file_path = re.sub(r"/+", "/", page.meta.path.replace("\\", "/").lstrip("/"))
+        if norm_file_path in seen_paths:
+            continue
+        seen_paths.add(norm_file_path)
+        page.meta.path = norm_file_path
+        unique_pages.append(page)
+
+    existing_urls: set[str] = {canonical_url_path(p.meta.url_path) for p in unique_pages}
+    has_sim_hub = "/simulation/" in existing_urls
+
+    for page in unique_pages:
+        norm_url = canonical_url_path(page.meta.url_path)
+        if not page.meta.noindex and (
+            page.meta.path == "404.html"
+            or not page.meta.path.endswith(".html")
+            or norm_url not in existing_urls
+        ):
+            page.meta.noindex = True
+
+        ctx = page.context
+        if "has_simulation_hub" in ctx:
+            ctx["has_simulation_hub"] = bool(ctx["has_simulation_hub"]) and has_sim_hub
+
+        if isinstance(ctx.get("owners_url"), str):
+            ctx["owners_url"] = (
+                _resolve_internal_url(ctx["owners_url"], existing_urls, fallback="/owners/")
+                or "/owners/"
+            )
+
+        if isinstance(ctx.get("muni_row"), dict) and "url" in ctx["muni_row"]:
+            mr = ctx["muni_row"]
+            ctx["muni_row"] = {
+                **mr,
+                "url": _resolve_internal_url(mr.get("url"), existing_urls),
+            }
+
+        for list_key in (
+            "listings",
+            "recent",
+            "peer_listings",
+            "priced_listings",
+            "municipalities",
+        ):
+            val = ctx.get(list_key)
+            if isinstance(val, list):
+                ctx[list_key] = _filter_dict_rows_by_url(val, existing_urls, key="url")
+
+        if isinstance(ctx.get("initial_listing"), dict):
+            init_row = ctx["initial_listing"]
+            resolved_init = _resolve_internal_url(init_row.get("url"), existing_urls)
+            if resolved_init is not None:
+                ctx["initial_listing"] = {**init_row, "url": resolved_init}
+            else:
+                priced = ctx.get("priced_listings")
+                ctx["initial_listing"] = (
+                    priced[0] if (isinstance(priced, list) and priced) else None
+                )
+
+        if isinstance(ctx.get("pref_peers"), list):
+            new_peers = []
+            for row in ctx["pref_peers"]:
+                if not isinstance(row, dict):
+                    new_peers.append(row)
+                    continue
+                url = _resolve_internal_url(row.get("url"), existing_urls)
+                if url is None:
+                    continue
+                updated = {**row, "url": url}
+                if "sim_url" in updated:
+                    updated["sim_url"] = _resolve_internal_url(
+                        updated.get("sim_url"), existing_urls
+                    )
+                new_peers.append(updated)
+            ctx["pref_peers"] = new_peers
+
+        if isinstance(ctx.get("listing_insights"), dict):
+            ins = dict(ctx["listing_insights"])
+            if "sim_url" in ins:
+                ins["sim_url"] = _resolve_internal_url(ins.get("sim_url"), existing_urls)
+            if "land_tax_url" in ins:
+                ins["land_tax_url"] = _resolve_internal_url(ins.get("land_tax_url"), existing_urls)
+            ctx["listing_insights"] = ins
+
+        if isinstance(ctx.get("prefectures"), list):
+            tmpl = page.template
+            if tmpl == "index.html":
+                ctx["prefectures"] = _filter_dict_rows_by_url(
+                    ctx["prefectures"], existing_urls, key="url"
+                )
+            elif tmpl == "owners.html":
+                ctx["prefectures"] = [
+                    r
+                    for r in ctx["prefectures"]
+                    if not isinstance(r, dict)
+                    or canonical_url_path(f"/owners/{r.get('slug', '')}/") in existing_urls
+                ]
+            elif tmpl == "data.html":
+                ctx["prefectures"] = [
+                    r
+                    for r in ctx["prefectures"]
+                    if not isinstance(r, dict)
+                    or canonical_url_path(f"/data/{r.get('slug', '')}/") in existing_urls
+                ]
+            elif tmpl == "simulation_index.html":
+                new_groups = []
+                for group in ctx["prefectures"]:
+                    if not isinstance(group, dict):
+                        new_groups.append(group)
+                        continue
+                    pref_url = _resolve_internal_url(group.get("pref_url"), existing_urls)
+                    if pref_url is None:
+                        continue
+                    raw_items = group.get("items") or []
+                    new_items = []
+                    for item in raw_items:
+                        if not isinstance(item, dict):
+                            new_items.append(item)
+                            continue
+                        item_url = _resolve_internal_url(item.get("url"), existing_urls)
+                        if item_url is None:
+                            continue
+                        updated_item = {**item, "url": item_url}
+                        if "simulation_url" in updated_item:
+                            updated_item["simulation_url"] = _resolve_internal_url(
+                                updated_item.get("simulation_url"), existing_urls
+                            )
+                        if "muni_url" in updated_item:
+                            updated_item["muni_url"] = _resolve_internal_url(
+                                updated_item.get("muni_url"), existing_urls
+                            )
+                        new_items.append(updated_item)
+                    if new_items:
+                        new_groups.append({**group, "pref_url": pref_url, "items": new_items})
+                ctx["prefectures"] = new_groups
+
+        for rel_key in ("peers", "opportunity_links", "opportunity_items"):
+            rows = ctx.get(rel_key)
+            if not isinstance(rows, list):
+                continue
+            new_rows = []
+            for row in rows:
+                if not isinstance(row, dict):
+                    new_rows.append(row)
+                    continue
+                muni_url = _resolve_internal_url(row.get("muni_url"), existing_urls)
+                if muni_url is None:
+                    continue
+                updated = {**row, "muni_url": muni_url}
+                if "sim_url" in updated:
+                    updated["sim_url"] = _resolve_internal_url(
+                        updated.get("sim_url"), existing_urls
+                    )
+                if "simulation_url" in updated:
+                    updated["simulation_url"] = _resolve_internal_url(
+                        updated.get("simulation_url"), existing_urls
+                    )
+                new_rows.append(updated)
+            ctx[rel_key] = new_rows
+
+        if isinstance(ctx.get("sources"), list):
+            new_srcs = []
+            for src in ctx["sources"]:
+                if not isinstance(src, dict):
+                    new_srcs.append(src)
+                    continue
+                updated_src = dict(src)
+                if "municipality_url" in updated_src:
+                    updated_src["municipality_url"] = _resolve_internal_url(
+                        updated_src.get("municipality_url"), existing_urls
+                    )
+                if "simulation_url" in updated_src:
+                    updated_src["simulation_url"] = _resolve_internal_url(
+                        updated_src.get("simulation_url"), existing_urls
+                    )
+                new_srcs.append(updated_src)
+            ctx["sources"] = new_srcs
+
+        if isinstance(ctx.get("subsidies"), list):
+            new_subs = []
+            for sub in ctx["subsidies"]:
+                if not isinstance(sub, dict) or "muni_url" not in sub:
+                    new_subs.append(sub)
+                    continue
+                new_subs.append(
+                    {
+                        **sub,
+                        "muni_url": _resolve_internal_url(sub.get("muni_url"), existing_urls),
+                    }
+                )
+            ctx["subsidies"] = new_subs
+
+        if isinstance(ctx.get("pref_benchmarks"), list):
+            new_bms = []
+            for bm in ctx["pref_benchmarks"]:
+                if not isinstance(bm, dict):
+                    new_bms.append(bm)
+                    continue
+                resolved_owners = (
+                    _resolve_internal_url(
+                        bm.get("owners_pref_url"), existing_urls, fallback="/owners/"
+                    )
+                    or "/owners/"
+                )
+                new_bms.append({**bm, "owners_pref_url": resolved_owners})
+            ctx["pref_benchmarks"] = new_bms
+            if "pref_benchmarks_json" in ctx:
+                ctx["pref_benchmarks_json"] = json.dumps(new_bms, ensure_ascii=False)
+
+        if page.trust.sources:
+            new_trust_sources: list[SourceLink] = []
+            for link in page.trust.sources:
+                if link.url.startswith("/"):
+                    resolved_link = _resolve_internal_url(
+                        link.url, existing_urls, fallback="/data/"
+                    )
+                    if resolved_link is None:
+                        continue
+                    new_trust_sources.append(
+                        SourceLink(
+                            label=link.label, url=resolved_link, fetched_at=link.fetched_at
+                        )
+                    )
+                else:
+                    new_trust_sources.append(link)
+            page.trust.sources = new_trust_sources
+
+    return unique_pages
+
+
 def listing_url_path(muni: Municipality, ls: Listing) -> str:
-    return f"/{muni.path}{ls.slug}/"
+    return canonical_url_path(f"/{muni.path}{ls.slug}/")
 
 
 def hidden_listing_counts(ds: Dataset, hidden: tuple[str, ...]) -> dict[str, int]:
@@ -615,8 +913,6 @@ def _pii_policy(ws: Workspace) -> Any:
     allow = _municipal_phones(ws)
     path = ws.data_dir / "reference" / "municipal_phones.json"
     if path.is_file():
-        import json
-
         allow.update(str(x) for x in json.loads(path.read_text(encoding="utf-8")))
     return default_jp_gov_policy(allow_phones=allow)
 
@@ -912,6 +1208,9 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
         # 成約済（closed）は現行・掲載終了候補が 1 件も無いときだけ「過去の掲載」として載せる。
         # 個別ページも作らない（売却済み物件のページで索引を膨らませない）
         shown = [ls for ls in listings if not ls.is_closed] or listings
+        shown_ids = {ls.record_id for ls in shown}
+        closed_unshown = [ls for ls in listings if ls.record_id not in shown_ids]
+        ended_listings = [*retired, *closed_unshown]
         updated_candidates = [d for d in (_dt(ls.last_seen_at) for ls in listings) if d is not None]
         fetched = ds.last_fetched(muni.id)
         if fetched is not None:
@@ -962,7 +1261,11 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                     count=len(active),
                     updated=max(updated_candidates) if updated_candidates else None,
                 ),
-                priority=0.8,
+                priority=(
+                    0.9
+                    if (muni_indexable and muni.code in PRIORITY_OPPORTUNITY_MUNI_CODES)
+                    else 0.8
+                ),
                 changefreq="daily",
                 noindex=not muni_indexable,
             )
@@ -1031,9 +1334,10 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                     noindex=not ls_indexable,
                 )
             )
-        for ls in retired:
+        for ls in ended_listings:
             # 404 の代わりに 200 + noindex。Cloudflare Pages の静的配信では 410 を返せない。
-            # noindex のページはサイトマップにも出ない（sitemill build/site.py）
+            # noindex のページはサイトマップにも出ない（sitemill build/site.py）。
+            # 退役物件に加え、一覧から外れた成約済・商談中物件も終了案内を残して 404 を防ぐ。
             pages.append(
                 _page(
                     ctx,
@@ -1044,7 +1348,12 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                         f"{muni.name}の空き家バンク物件 {ls.listing_no} は、"
                         "本サイトでの掲載を終了しました。"
                     ),
-                    context={"muni": muni, "listing_no": ls.listing_no},
+                    context={
+                        "muni": muni,
+                        "listing_no": ls.listing_no,
+                        "owners_url": _owners_url(muni.prefecture_slug),
+                        "allow_adsense": False,
+                    },
                     trust_signals=trust(
                         ctx,
                         sources=source_links(ctx, muni),
@@ -1236,7 +1545,7 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
         )
     )
     pages.extend(sim_pages)
-    return pages
+    return reconcile_pages_and_internal_links(pages)
 
 
 def prefecture_rows(ctx: Ctx) -> list[dict[str, Any]]:
