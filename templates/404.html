@@ -1,17 +1,186 @@
 {% extends "base.html" %}
+{% set has_sim_hub = has_simulation_hub | default(false) %}
+{% set opp_munis = [
+  {"pref": "熊本県", "name": "南小国町", "code": "434230", "url": "/kumamoto/434230/", "kw": "kumamoto 熊本 南小国"},
+  {"pref": "島根県", "name": "吉賀町", "code": "325058", "url": "/shimane/325058/", "kw": "shimane 島根 吉賀"},
+  {"pref": "島根県", "name": "邑南町", "code": "324493", "url": "/shimane/324493/", "kw": "shimane 島根 邑南"},
+  {"pref": "鳥取県", "name": "倉吉市", "code": "312037", "url": "/tottori/312037/", "kw": "tottori 鳥取 倉吉"},
+  {"pref": "鳥取県", "name": "北栄町", "code": "313726", "url": "/tottori/313726/", "kw": "tottori 鳥取 北栄"},
+  {"pref": "長崎県", "name": "対馬市", "code": "422096", "url": "/nagasaki/422096/", "kw": "nagasaki 長崎 対馬"},
+  {"pref": "長野県", "name": "東御市", "code": "202193", "url": "/nagano/202193-tomi/", "kw": "nagano 長野 東御"},
+  {"pref": "高知県", "name": "芸西村", "code": "393070", "url": "/kochi/393070/", "kw": "kochi 高知 芸西"}
+] %}
+{% set pref_shortcuts = [
+  {"slug": "kumamoto", "name": "熊本県"},
+  {"slug": "shimane", "name": "島根県"},
+  {"slug": "tottori", "name": "鳥取県"},
+  {"slug": "nagasaki", "name": "長崎県"},
+  {"slug": "nagano", "name": "長野県"},
+  {"slug": "kochi", "name": "高知県"},
+  {"slug": "iwate", "name": "岩手県"}
+] %}
 {% block content %}
 <nav class="breadcrumb" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li>ページが見つかりません</li></ol></nav>
 <div class="page-head narrow">
   <h1>ページが見つかりません（404）</h1>
-  <p class="sub">お探しのページは移動または削除された可能性があります。URL をご確認ください。</p>
+  <p class="meta page-note">掲載終了またはURL変更の可能性があります。一次データ比較・試算・主要自治体へ直接移動できます。</p>
 </div>
-<div class="surface narrow">
-  <ul>
-    <li><a href="/">トップページ</a>から探す</li>
-    <li><a href="/#search">物件を検索する</a></li>
-    <li><a href="/owners/">所有者向けの案内</a>を見る</li>
-    <li><a href="/data/">データについて</a>を見る</li>
-    <li><a href="/about/">運営者情報</a>を見る</li>
-  </ul>
+<div class="surface narrow ls-recirc is-tight" data-recovery-hub>
+  <div class="ls-sim-result" data-path-recovery hidden aria-live="polite">
+    <span class="ls-sim-k" data-path-recovery-label>アクセス先に関連する候補</span>
+    <div class="ls-muni-links" data-path-recovery-links></div>
+  </div>
+  <div class="ls-sim-chips" role="group" aria-label="移動先の絞り込み" data-recovery-filters>
+    <button type="button" class="ls-sim-chip" data-recovery-filter="all" aria-pressed="true">すべて</button>
+    <button type="button" class="ls-sim-chip" data-recovery-filter="tools" aria-pressed="false">比較・試算</button>
+    <button type="button" class="ls-sim-chip" data-recovery-filter="owners" aria-pressed="false">所有者向け</button>
+    <button type="button" class="ls-sim-chip" data-recovery-filter="areas" aria-pressed="false">主要自治体・県</button>
+  </div>
+  <div data-recovery-section="tools">
+    <ul class="ls-peer-mini" data-recovery-tools>
+      <li data-recovery-item data-group="tools" data-kw="data 全国 比較 都道府県 出典 補助金"><a href="/data/"><span class="t">全国空き家データ比較</span><span class="m">都道府県別・出典</span></a></li>
+      {% if has_sim_hub %}<li data-recovery-item data-group="tools" data-kw="simulation 試算 実質負担 改修 補助金 比較"><a href="/simulation/"><span class="t">実質負担額試算・比較</span><span class="m">価格＋改修−補助</span></a></li>{% endif %}
+      <li data-recovery-item data-group="tools owners" data-kw="land-tax 固定資産税 維持費 5年 10年 活用 試算"><a href="/land-tax/"><span class="t">固定資産税・5年維持費試算</span><span class="m">税・維持費・活用</span></a></li>
+      <li data-recovery-item data-group="owners" data-kw="owners 所有者 相談 売却 賃貸 解体 補助"><a href="/owners/"><span class="t">空き家所有者向けの案内</span><span class="m">補助制度・相談枠</span></a></li>
+      <li data-recovery-item data-group="tools" data-kw="search 検索 物件 価格 賃貸 売買"><a href="/#search"><span class="t">全国の空き家物件を検索</span><span class="m">条件・価格帯</span></a></li>
+    </ul>
+  </div>
+  <div class="ls-opp-bar" data-recovery-section="munis">
+    <p class="ls-subhead">注目自治体へ直接移動</p>
+    <ul class="ls-opp-links" data-opportunity-nav>
+      {% for o in opp_munis %}
+      <li data-recovery-item data-group="areas" data-kw="{{ o.kw }}"><a class="ls-muni-chip" href="{{ o.url }}" data-opp-code="{{ o.code }}">{{ o.pref }} {{ o.name }}<span class="n" data-opp-count></span></a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="ls-opp-bar" data-recovery-section="prefs">
+    <p class="ls-subhead">都道府県一覧から探す</p>
+    <ul class="ls-muni-links">
+      {% for p in pref_shortcuts %}
+      <li data-recovery-item data-group="areas" data-kw="{{ p.slug }} {{ p.name }}"><a class="ls-muni-chip" href="/{{ p.slug }}/">{{ p.name }}</a></li>
+      {% endfor %}
+      <li data-recovery-item data-group="areas" data-kw="all 全国 都道府県"><a class="ls-muni-chip is-primary" href="/#pref-title">全国47都道府県一覧</a></li>
+    </ul>
+  </div>
 </div>
+<script>
+(function () {
+  "use strict";
+  try {
+    var hub = document.querySelector("[data-recovery-hub]");
+    if (!hub) return;
+
+    var filterBtns = Array.prototype.slice.call(hub.querySelectorAll("[data-recovery-filter]"));
+    var items = Array.prototype.slice.call(hub.querySelectorAll("[data-recovery-item]"));
+    var secTools = hub.querySelector('[data-recovery-section="tools"]');
+    var secMunis = hub.querySelector('[data-recovery-section="munis"]');
+    var secPrefs = hub.querySelector('[data-recovery-section="prefs"]');
+
+    function applyFilter(mode) {
+      filterBtns.forEach(function (btn) {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-recovery-filter") === mode));
+      });
+      items.forEach(function (el) {
+        if (mode === "all") {
+          el.hidden = false;
+          return;
+        }
+        var groups = (el.getAttribute("data-group") || "").split(/\s+/);
+        el.hidden = groups.indexOf(mode) === -1;
+      });
+      if (secTools) secTools.hidden = mode === "areas";
+      if (secMunis) secMunis.hidden = mode !== "all" && mode !== "areas";
+      if (secPrefs) secPrefs.hidden = mode !== "all" && mode !== "areas";
+    }
+
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyFilter(btn.getAttribute("data-recovery-filter") || "all");
+      });
+    });
+
+    if (!window.fetch) return;
+    fetch("/search/index.json", { cache: "no-cache" })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        if (!data || !Array.isArray(data.prefectures)) return;
+        var counts = {};
+        var prefBySlug = {};
+        data.prefectures.forEach(function (p) {
+          if (!p || !p.slug) return;
+          prefBySlug[p.slug] = p;
+          if (!Array.isArray(p.municipalities)) return;
+          p.municipalities.forEach(function (m) {
+            if (m && m.code && typeof m.count === "number") counts[m.code] = m.count;
+          });
+        });
+        Array.prototype.slice.call(hub.querySelectorAll("[data-opp-code]")).forEach(function (a) {
+          var code = a.getAttribute("data-opp-code") || "";
+          var span = a.querySelector("[data-opp-count]");
+          if (span && counts[code] > 0) {
+            span.textContent = counts[code].toLocaleString("ja-JP") + "件";
+          }
+        });
+
+        var box = hub.querySelector("[data-path-recovery]");
+        var linksEl = hub.querySelector("[data-path-recovery-links]");
+        if (!box || !linksEl) return;
+
+        var rawPath = (window.location.pathname || "/").toLowerCase();
+        var segs = rawPath.split("/").filter(Boolean);
+        var added = {};
+        var foundCount = 0;
+
+        function addChip(href, label, primary) {
+          if (!href || added[href]) return;
+          added[href] = true;
+          var a = document.createElement("a");
+          a.className = "ls-muni-chip" + (primary ? " is-primary" : "");
+          a.href = href;
+          a.textContent = label;
+          linksEl.appendChild(a);
+          foundCount += 1;
+        }
+
+        var toolLinks = Array.prototype.slice.call(hub.querySelectorAll("[data-recovery-tools] a"));
+        var oppLinks = Array.prototype.slice.call(hub.querySelectorAll("a[data-opp-code]"));
+
+        if (segs.length && prefBySlug[segs[0]]) {
+          var pref = prefBySlug[segs[0]];
+          addChip("/" + pref.slug + "/", pref.name + "の一覧へ", true);
+          if (segs.length >= 2) {
+            var oppPrefix = "/" + segs[0] + "/" + segs[1];
+            var oppAnchor = oppLinks.filter(function (a) {
+              return (a.getAttribute("href") || "").indexOf(oppPrefix) === 0;
+            })[0];
+            if (oppAnchor) {
+              var oppText = (oppAnchor.textContent || "").trim();
+              if (oppText) addChip(oppAnchor.getAttribute("href"), oppText, false);
+            }
+          }
+        }
+
+        var kwRules = [
+          { re: /sim/, href: "/simulation/" },
+          { re: /tax/, href: "/land-tax/" },
+          { re: /owner/, href: "/owners/" },
+          { re: /subsid/, href: "/owners/" },
+          { re: /data/, href: "/data/" }
+        ];
+        kwRules.forEach(function (rule) {
+          if (!rule.re.test(rawPath)) return;
+          var toolLink = toolLinks.filter(function (a) {
+            return a.getAttribute("href") === rule.href;
+          })[0];
+          if (!toolLink) return;
+          var tEl = toolLink.querySelector(".t");
+          addChip(rule.href, (tEl ? tEl.textContent : toolLink.textContent) || rule.href, false);
+        });
+
+        if (foundCount > 0) box.hidden = false;
+      })
+      .catch(function () {});
+  } catch (e) {}
+})();
+</script>
 {% endblock %}
