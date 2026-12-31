@@ -1107,7 +1107,7 @@ def execute_email_command(
         "-c",
         "user.name=Akiya Atlas AI Agent",
         "-c",
-        f"user.email={cfg.smtp_user or 'noreply@akiya-atlas.com'}",
+        "user.email=44916468+hikuzawa@users.noreply.github.com",
     ]
 
     store.upsert_command_run(

@@ -244,7 +244,7 @@ def _commit_and_push_data(ws: Workspace) -> tuple[str, bool]:
         "-c",
         "user.name=Akiya Atlas Agy Agent",
         "-c",
-        f"user.email={cfg.smtp_user or 'sitemill-bot@users.noreply.github.com'}",
+        "user.email=44916468+hikuzawa@users.noreply.github.com",
     ]
     existing_paths = [p for p in DATA_COMMIT_PATHS if (root / p).exists()]
     if not existing_paths:
