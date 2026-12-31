@@ -34,7 +34,7 @@ from sitemill.settings import Workspace
 
 from akiya_atlas import ad_check, publish_check
 from akiya_atlas.agy_provider import make_agy_provider
-from akiya_atlas.env_config import MailerSettings, get_setting, resolve_adsense_client_id
+from akiya_atlas.env_config import get_setting, resolve_adsense_client_id
 
 DATA_COMMIT_PATHS = (
     "data/state",
@@ -239,7 +239,6 @@ def _deploy_dist(ws: Workspace, *, pushed: bool) -> str:
 def _commit_and_push_data(ws: Workspace) -> tuple[str, bool]:
     """変更された `data/` をシークレット検査の上でコミットし `origin/main` へ push する。"""
     root = ws.root
-    cfg = MailerSettings.load(root)
     git_author = [
         "-c",
         "user.name=Akiya Atlas Agy Agent",

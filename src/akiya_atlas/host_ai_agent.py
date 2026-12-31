@@ -1102,7 +1102,6 @@ def execute_email_command(
     root = ws.root
     site_url = ws.site.base_url
     agy_bin = resolve_agy_binary(root)
-    cfg = MailerSettings.load(root)
     git_author = [
         "-c",
         "user.name=Akiya Atlas AI Agent",
