@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from datetime import UTC, datetime
 from pathlib import Path
@@ -401,8 +402,8 @@ def test_data_hub_subtraction_first_view_and_lastmod_stability(ws: Workspace) ->
     assert summary_start < opp_at < controls_at < table_at < embed_at
     assert "<details class=\"fold\">" in html[table_at:embed_at]
 
-    # 日付が変わっても lastmod の指紋は動かない
-    later = html.replace("最終更新 2026年", "最終更新 2030年")
+    # 日付が変わっても lastmod の指紋は動かない（年が変わっても壊れないよう正規表現で置換）
+    later = re.sub(r"最終更新 \d{4}年", "最終更新 2030年", html)
     assert later != html
     assert fingerprint(later) == fingerprint(html)
 
