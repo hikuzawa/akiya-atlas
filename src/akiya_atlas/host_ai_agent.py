@@ -509,6 +509,13 @@ def _build_status_email_html(
         "padding:12px 22px;font-size:11px;color:#64748b;"
     )
     safe_url = escape(site_url)
+    summary_html = (
+        f'<div style="font-size:13px;font-weight:800;color:#0f172a;margin-bottom:6px;">'
+        f"{escape(summary_title)}</div>"
+        f'<div style="{sum_s}">{escape(summary_body)}</div>'
+        if (summary_title or summary_body)
+        else ""
+    )
     return (
         '<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8" /></head>'
         f'<body style="{body_s}">'
@@ -521,9 +528,7 @@ def _build_status_email_html(
         '<div style="font-size:12px;font-weight:700;color:#64748b;margin-bottom:4px;">'
         "受信したご指示</div>"
         f'<div style="{inst_s}">{escape(instruction)}</div>'
-        '<div style="font-size:13px;font-weight:800;color:#0f172a;margin-bottom:6px;">'
-        f"{escape(summary_title)}</div>"
-        f'<div style="{sum_s}">{escape(summary_body)}</div>'
+        f"{summary_html}"
         f"{details_table}"
         "</td></tr>"
         f'<tr><td style="{foot_s}">'
@@ -1158,24 +1163,18 @@ def execute_email_command(
                 to_addr=cmd.from_email,
                 in_reply_to=cmd.message_id,
                 references=cmd.references or cmd.message_id,
-                subject=f"[AI受付] Re: {cmd.subject}",
+                subject=f"[受付] Re: {cmd.subject}",
                 html=_build_status_email_html(
-                    badge_text="AI 受付完了",
+                    badge_text="受付完了",
                     badge_color="#1B3A6B",
-                    title="ご指示を受け付けました。AIによる実装と公開前検査を開始します",
+                    title="ご指示を受け付けました。対応を開始します",
                     instruction=cmd.instruction,
-                    summary_title="処理フロー",
-                    summary_body=(
-                        "1. Git最新化＆バックアップ\n"
-                        "2. Antigravity (agy) による自動実装\n"
-                        "3. 品質ゲート検証 (ruff / pytest / build / ad-check / publish-check)\n"
-                        "4. 通過時のみ GitHub push ＆ Cloudflare Pages 配置を起動"
-                        "（失敗時は自動ロールバック）"
-                    ),
+                    summary_title="",
+                    summary_body="",
                     site_url=site_url,
                 ),
                 text=(
-                    "ご指示を受け付けました。AIによる修正・検査・本番反映を開始します。\n\n"
+                    "ご指示を受け付けました。対応を開始します。\n\n"
                     f"指示:\n{cmd.instruction}"
                 ),
             )
