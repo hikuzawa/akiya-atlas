@@ -3,7 +3,7 @@
   "command": "recheck",
   "errors": [],
   "extraction_metrics": null,
-  "finished_at": "2026-12-31T18:46:49Z",
+  "finished_at": "2027-01-01T18:45:35Z",
   "llm": {
     "cached_calls": 0,
     "calls": 0,
@@ -19,11 +19,11 @@
       "checked": 20,
       "fail": 0,
       "ok": 20,
-      "requests": 73,
+      "requests": 70,
       "reselected": 0,
       "skip": 0,
       "unreachable": 0
     }
   },
-  "started_at": "2026-12-31T18:46:20Z"
+  "started_at": "2027-01-01T18:45:07Z"
 }
