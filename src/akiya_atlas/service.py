@@ -544,6 +544,7 @@ class AkiyaAtlasService:
             )
             if dropped:
                 log.info("%s %s: 日付を築年にしていた %d 件を外した", source.id, url, dropped)
+        seen_ids: set[str] = set()
         for item in items:
             content = item_to_content(
                 item, source=source, municipality_code=code, url=url, kind=kind
@@ -552,6 +553,7 @@ class AkiyaAtlasService:
                 counts["skipped"] += 1
                 continue
             rid = record_id_for(source.id, content["listing_no"])
+            seen_ids.add(rid)
             result = store.upsert(
                 rid,
                 content,
@@ -560,6 +562,15 @@ class AkiyaAtlasService:
                 merge=merge_content,
             )
             counts[result] += 1
+        if kind == "listing_index" and seen_ids:
+            removed = 0
+            for rid, rec in store.records.items():
+                if rec.get("status") == "active" and rec.get("source_url") == url and rid not in seen_ids:
+                    rec["status"] = "stale"
+                    rec.setdefault("history", []).append({"at": now.isoformat(), "event": "removed_from_source"})
+                    removed += 1
+            if removed:
+                counts["removed_to_stale"] = removed
         store.save()
         log.info("%s %s: %s", source.id, url, counts)
         return counts
