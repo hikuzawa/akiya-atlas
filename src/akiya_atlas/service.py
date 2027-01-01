@@ -565,9 +565,15 @@ class AkiyaAtlasService:
         if kind == "listing_index" and seen_ids:
             removed = 0
             for rid, rec in store.records.items():
-                if rec.get("status") == "active" and rec.get("source_url") == url and rid not in seen_ids:
+                if (
+                    rec.get("status") == "active"
+                    and rec.get("source_url") == url
+                    and rid not in seen_ids
+                ):
                     rec["status"] = "stale"
-                    rec.setdefault("history", []).append({"at": now.isoformat(), "event": "removed_from_source"})
+                    rec.setdefault("history", []).append(
+                        {"at": now.isoformat(), "event": "removed_from_source"}
+                    )
                     removed += 1
             if removed:
                 counts["removed_to_stale"] = removed
