@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="breadcrumb" aria-label="現在地"><ol><li><a href="/">トップ</a></li><li>プライバシーポリシー</li></ol></nav>
+<div class="page-head narrow">
+  <h1>プライバシーポリシー</h1>
+  <p class="sub">{{ site.name }}における個人情報、Cookie、アクセス解析、および広告配信の取り扱いについて記載しています。</p>
+</div>
+
+<section class="section narrow" aria-labelledby="pp-contact-title">
+  {{ ui.section_head("pp-contact-title", "お問い合わせフォームと個人情報の取り扱い") }}
+  <div class="surface">
+    <p>お問い合わせフォームに入力された内容（お名前、メールアドレス、種別、お問い合わせ内容、送信日時）は、Google フォームを通じて運営者の Google スプレッドシートに保存し、お問い合わせへの対応と記録のために利用します。</p>
+    <p>自動返信の文面作成と内容の分類には AI（Anthropic 社の Claude）を使用しており、お問い合わせ内容は Anthropic 社の API に送信されます。自動返信メールにはその旨を明記しています。</p>
+    <p>掲載内容の訂正・削除のご依頼など対応が必要な内容は、対応記録として一部（対象の URL と本文）を運営者の非公開作業管理ツール（GitHub Issue）に転記します。お名前とメールアドレスは転記しません。</p>
+    <p>お預かりした情報は対応完了後も記録として一定期間保管し、法令に基づく場合を除いて第三者には提供しません。情報の削除をご希望の場合は、<a href="/about/#operator-title">お問い合わせフォーム</a>からお知らせください。</p>
+  </div>
+</section>
+
+<section class="section narrow" aria-labelledby="pp-ads-title">
+  {{ ui.section_head("pp-ads-title", "広告配信・第三者配信事業者と Cookie") }}
+  <div class="surface">
+    {% set has_ready_offers = (offers|selectattr("ready")|list|length > 0) %}
+    {% if has_adsense and has_ready_offers %}
+    <p>本サイトでは運営維持のため Google AdSense による広告配信を行っているほか、所有者向けページ（/owners/・/land-tax/）にのみ提携アフィリエイトリンクを掲載し、ページ冒頭およびリンク横に広告である旨を明記しています（物件個別ページにはアフィリエイトリンクを掲載していません）。広告配信やリンク先での申込みにより当サイトが報酬を受け取ることがありますが、掲載する自治体情報の選定や並び順には影響しません。</p>
+    {% elif has_adsense %}
+    <p>本サイトでは運営維持のため Google AdSense による広告を配信しています（掲載する自治体情報の選定や並び順には影響しません）。</p>
+    {% elif has_ready_offers %}
+    <p>広告（アフィリエイトリンク）は所有者向けページ（/owners/・/land-tax/）にのみ掲載し、ページ冒頭およびリンク横に広告である旨を明記しています。物件個別ページには広告を掲載していません。</p>
+    {% else %}
+    <p>広告（アフィリエイトリンク）は現在掲載していません。掲載する場合は、そのページの冒頭とリンクの横に広告である旨を明記します。</p>
+    {% endif %}
+    {% if has_adsense %}
+    <p>Google を含む第三者配信事業者は Cookie を使用して、当サイトや他のウェブサイトへの過去のアクセス情報に基づき広告を配信します。Google が広告 Cookie を使用することにより、ユーザーの興味に応じた広告（パーソナライズド広告）を表示できます。</p>
+    <p>パーソナライズド広告は <a href="https://adssettings.google.com/" rel="noopener nofollow" target="_blank">Google の広告設定</a> または <a href="https://www.aboutads.info/" rel="noopener nofollow" target="_blank">www.aboutads.info</a> から無効にできます。Google によるデータの使用については <a href="https://policies.google.com/technologies/partner-sites" rel="noopener nofollow" target="_blank">Google のポリシーと規約</a> をご覧ください。</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section narrow" aria-labelledby="pp-analytics-title">
+  {{ ui.section_head("pp-analytics-title", "アクセス解析・外部埋め込み") }}
+  <div class="surface">
+    <ul>
+      <li>{% if has_ga4 or has_adsense %}本サイトではアクセス状況の把握や運営維持のために{% if has_ga4 %} Google Analytics（GA4）{% endif %}{% if has_ga4 and has_adsense %}・{% endif %}{% if has_adsense %} Google AdSense{% endif %} および Cloudflare Web Analytics を使用しています。Cookie 等を用いて個人を特定しない形で閲覧状況の集計や広告配信を行います。Cloudflare Web Analytics は Cookie を使用せず、個人を特定する情報も収集しません。{% else %}{% if analytics or analytics_auto %}アクセス状況の把握に Cloudflare Web Analytics を使用しています。Cookie は使用せず、個人を特定する情報も収集しません。{% else %}本サイトはアクセス解析用 Cookie を使用していません。{% endif %}{% endif %}</li>
+      <li>{% if has_maps %}地図を表示するページでは Google Maps の埋め込みを使用しています。表示時に Google への通信が発生し、Google のプライバシーポリシーが適用されます。{% else %}地図は Google Maps への外部リンクとして掲載しており、ページを開いただけでは Google への通信は発生しません。{% endif %}</li>
+    </ul>
+    {% if has_ga4 %}
+    <div id="analytics-optout" style="margin-top:1rem;padding:0.85rem 1rem;border:1px solid var(--line, #d8dee9);border-radius:8px;">
+      <p class="meta" style="margin:0 0 0.5rem 0;"><strong>Google Analytics 計測の設定（このブラウザ）:</strong> <span id="pp-optout-status">確認中…</span></p>
+      <p style="margin:0;display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <a class="btn btn-ghost" href="/privacy/?optout=1#analytics-optout" rel="nofollow">計測を無効にする（除外 ON）</a>
+        <a class="btn btn-ghost" href="/privacy/?optout=0#analytics-optout" rel="nofollow">通常の計測に戻す（除外 OFF）</a>
+      </p>
+    </div>
+    <script>
+    (function(){var el=document.getElementById("pp-optout-status");if(!el)return;el.textContent=window.__aaAnalyticsOptout?"現在、このブラウザからの計測は無効（除外モード ON）です":"現在、通常の計測が有効です";})();
+    </script>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section narrow" aria-labelledby="pp-operator-title">
+  {{ ui.section_head("pp-operator-title", "運営者・お問い合わせ・免責") }}
+  <div class="surface">
+    <p>本サイトの運営者情報・掲載方針・免責事項・巡回ボットの仕様は <a href="/about/">運営者情報ページ</a> に記載しています。ご不明点や削除・訂正のご依頼は下記フォームからご連絡ください。</p>
+    <p>
+      {%- if site.operator.contact.startswith("http") %}
+      <a href="{{ site.operator.contact }}" rel="noopener" target="_blank">{{ contact_label }}{{ ui.icon("ext") }}<span class="visually-hidden">（外部サイトが開きます）</span></a>
+      {%- else %}{{ site.operator.contact }}{% endif %}
+    </p>
+  </div>
+</section>
+{% endblock %}

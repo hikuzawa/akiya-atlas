@@ -616,6 +616,7 @@ def build_simulation_pages(
                     "opportunity_links": opp_links,
                     "updated_label": date_ja(updated_at) if updated_at else None,
                     "owners_url": owners_url_fn(muni.prefecture_slug),
+                    "allow_adsense": bool(sim_subsidies),
                 },
                 trust_signals=trust(
                     ctx,

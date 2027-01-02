@@ -202,6 +202,7 @@ def test_build_generates_all_pages_with_trust_and_no_photos(ws: Workspace) -> No
         "owners/index.html",
         "land-tax/index.html",
         "about/index.html",
+        "privacy/index.html",
         "data/index.html",
         "data/nagano/index.html",
         "404.html",
@@ -214,8 +215,8 @@ def test_build_generates_all_pages_with_trust_and_no_photos(ws: Workspace) -> No
     ]
     for rel in expected:
         assert (dist / rel).is_file(), rel
-    # 方針B: ASP転送ページは停止中 + /land-tax/ 追加で 15 枚（ADR 0010・0012・0014）
-    assert report.stages["build"]["pages"] == 15
+    # 方針B: ASP転送ページは停止中 + /land-tax/ + /privacy/ 追加で 16 枚（ADR 0010・0012・0014）
+    assert report.stages["build"]["pages"] == 16
 
     # 補助制度のある県には所有者向けページを作り、市町村ページの導線をそちらに向ける（ADR 0012）
     pref_owners = (dist / "owners/nagano/index.html").read_text(encoding="utf-8")

@@ -179,6 +179,7 @@ def test_adsense_tag_and_noindex_quality_gates(ws: Workspace) -> None:
     ad_disabled = [
         "404.html",
         "about/index.html",
+        "privacy/index.html",
         "data/index.html",
         "data/nagano/index.html",
         "nagano/202193-tomi/8/index.html",

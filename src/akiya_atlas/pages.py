@@ -1517,6 +1517,19 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
     pages.append(
         _page(
             ctx,
+            path="privacy/index.html",
+            template="privacy.html",
+            title="プライバシーポリシー",
+            description="空き家アトラスにおける個人情報・Cookie・アクセス解析・広告配信の取り扱い。",
+            context={"allow_adsense": False},
+            trust_signals=trust(ctx, sources=trust_sources(all_sources), count=len(all_active)),
+            priority=0.3,
+            changefreq="monthly",
+        )
+    )
+    pages.append(
+        _page(
+            ctx,
             path="data/index.html",
             template="data.html",
             title="データについて（出典・取得日時・ライセンス）",
