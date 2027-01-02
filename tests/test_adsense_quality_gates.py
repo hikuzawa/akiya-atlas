@@ -170,7 +170,6 @@ def test_adsense_tag_and_noindex_quality_gates(ws: Workspace) -> None:
         "land-tax/index.html",
         "nagano/index.html",
         "nagano/202193-tomi/index.html",
-        "nagano/202193-tomi/322/index.html",
     ]
     for rel in ad_enabled:
         html = (dist / rel).read_text(encoding="utf-8")
@@ -182,6 +181,7 @@ def test_adsense_tag_and_noindex_quality_gates(ws: Workspace) -> None:
         "privacy/index.html",
         "data/index.html",
         "data/nagano/index.html",
+        "nagano/202193-tomi/322/index.html",
         "nagano/202193-tomi/8/index.html",
         "nagano/202177-saku/293/index.html",
         "nagano/209999-empty/index.html",

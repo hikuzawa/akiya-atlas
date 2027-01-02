@@ -1314,7 +1314,10 @@ def build_pages(ws: Workspace, ds: Dataset, *, now: datetime) -> list[Page]:
                         "fetched_at": datetime_ja(_dt(ls.last_seen_at)),
                         "extractor": (prov.get("extractor") or {}).get("model"),
                         "is_stale": ls.status != "active",
-                        "allow_adsense": ls_indexable,
+                        # AdSense審査対策（案B）: 写真なし・機械抽出要約中心の個別物件ページは
+                        # SEO索引（noindex=not ls_indexable）を維持したまま広告タグを一時停止。
+                        # 承認後に市町村比較・試算ページの実績を見て再有効化を判断する。
+                        "allow_adsense": False,
                         "listing_insights": insights,
                         "peer_listings": peer_listings,
                     },
